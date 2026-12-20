@@ -112,6 +112,11 @@ a.btn{text-decoration:none}
 .rk{width:100%;border-collapse:collapse;font-size:1.25rem;margin-top:.8rem}.rk th,.rk td{padding:.55rem .7rem;text-align:left;border-bottom:1px solid var(--line)}
 .rk th{color:var(--mut);font-size:1.05rem;font-weight:500}.rk td.n{font-variant-numeric:tabular-nums}.rk tr.me td{color:var(--acc);font-weight:700}
 .btn.yt{background:#e11d48;border-color:#e11d48;color:#fff}
+.earn{flex:1 1 100%;display:flex;flex-wrap:wrap;align-items:center;gap:.4rem .6rem;padding:.7rem .9rem;margin:0 0 .5rem;border:2px solid #fbbf24;border-radius:12px;background:rgba(251,191,36,.12);font-size:1.05rem}
+.earn b{flex:1 1 100%;color:#fbbf24;font-size:1.2rem}
+.earn span{padding:.25rem .6rem;border-radius:999px;background:rgba(255,255,255,.12);font-weight:700}
+.earn i{font-style:normal;color:#fbbf24;font-weight:900}
+.earn small{flex:1 1 100%;opacity:.8;font-size:.85rem}
 #gear{background:rgba(255,255,255,.06);border-radius:.9rem;padding:.9rem 1.1rem;font-size:1.2rem;line-height:1.7}
 .shopg{display:grid;grid-template-columns:repeat(auto-fill,minmax(26rem,1fr));gap:.8rem}
 .item{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:.9rem;padding:.9rem 1.1rem;display:flex;flex-direction:column;gap:.3rem}
@@ -633,7 +638,7 @@ const EVT={
   w:()=>float('물 한 컵!','#60a5fa'),i:()=>float('이온음료 한 컵!','#fb923c'),s:()=>float('스펀지! 체온 -0.3°C','#67e8f9')
 };
 function drain(){const ev=S.ev.splice(0);for(const e of ev){const f=EVT[e[0]];if(f)f(e[1],e[2],e[3])}}
-function tick(){if(S.over)return;bot(1);SIM.step(S);drain();if(S.end)finish(S.end)}
+function tick(){if(S.over)return;const _t0=S.target;bot(1);if(S.demo){if(S.botT==null)S.botT=S.target;const _n=performance.now();if(Math.abs(S.target-S.botT)>=5&&_n-(S.botFl||0)>1300){const up=S.target<S.botT;float((up?'스피드 업!':'페이스 다운')+(PORT?'':' '+fmtP(S.target)+'/km'),up?'#fb7185':'#7dd3fc');S.botT=S.target;S.botFl=_n}}SIM.step(S);drain();if(S.end)finish(S.end)}
 function doAct(code){
   if(!S||!running||S.over)return;if(paused&&code!=='u'&&code!=='d')return;
   const ok=SIM.act(S,code);drain();
@@ -1010,7 +1015,7 @@ function shareText(res){
   if(PROMO.channel)t+='\n'+PROMO.channel+(PROMO.url?' '+PROMO.url:'');
   return t+'\n#마라톤 #러닝 #달리기';
 }
-function chanHtml(){return PROMO.url?`<a class="btn yt" href="${PROMO.url}" target="_blank" rel="noopener">▶ ${PROMO.channel||'유튜브 채널'} 보러가기</a>`:''}
+function chanHtml(label){return PROMO.url?`<a class="btn yt" href="${PROMO.url}" target="_blank" rel="noopener">▶ ${label||((PROMO.channel||'유튜브 채널')+' 보러가기')}</a>`:''}
 function share(btn){
   const t=S.share,box=btn.parentNode;
   const fb=()=>{let ta=box.parentNode.querySelector('textarea');if(!ta){ta=document.createElement('textarea');ta.readOnly=true;ta.setAttribute('aria-label','공유 문구');ta.style.cssText='width:100%;min-height:8rem;margin-top:.8rem;font:inherit;font-size:1.15rem;background:#0b1220;color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:.6rem;padding:.6rem';box.after(ta)}ta.value=t;ta.focus();ta.select()};
@@ -1175,9 +1180,9 @@ function openQuiz(){
   const card=$('#quizCard'),left=quizLeft();
   $('#quiz').classList.remove('hide');
   const close=()=>{$('#quiz').classList.add('hide');buildStart()};
-  if(!left.length){card.innerHTML=`<h1>러닝 퀴즈 완료!</h1><p class="sub2">10문제의 보상을 모두 받았습니다. 보유 <span class="coin">${SV.coins} 코인</span></p><p style="font-size:1.25rem;line-height:1.6"><b>코인을 더 모으려면</b><br>① 훈련 완주: 최대 60 · 120 · 300 코인<br>② 대회 입상: 최대 150(10km) · 240(하프) · 450(풀) 코인</p><p class="disc">아래 채널 버튼은 보상과 무관합니다. 퀴즈에 나온 내용을 영상으로 더 보고 싶을 때 누르세요.</p><div style="margin-top:1rem;display:flex;gap:.8rem;flex-wrap:wrap"><button class="btn pri" id="closeQuiz">닫기</button>${chanHtml()}</div>`;$('#closeQuiz').onclick=close;return}
+  if(!left.length){card.innerHTML=`<h1>러닝 퀴즈 완료!</h1><p class="sub2">10문제의 보상을 모두 받았습니다. 보유 <span class="coin">${SV.coins} 코인</span></p><p style="font-size:1.25rem;line-height:1.6"><b>코인을 더 모으려면</b><br>① 훈련 완주: 최대 60 · 120 · 300 코인<br>② 대회 입상: 최대 150(10km) · 240(하프) · 450(풀) 코인</p><p class="disc">퀴즈 코인은 모두 받았습니다. 아래 채널 버튼에는 추가 코인이 없고, 훈련·대회에서 코인을 더 버는 전략을 영상으로 볼 수 있습니다.</p><div style="margin-top:1rem;display:flex;gap:.8rem;flex-wrap:wrap"><button class="btn pri" id="closeQuiz">닫기</button>${chanHtml()}</div>`;$('#closeQuiz').onclick=close;return}
   const q=left[0],n=QUIZ.length-left.length+1,vid=PROMO.videos&&PROMO.videos[q.id];
-  card.innerHTML=`<p class="sub2" style="margin:0">러닝 퀴즈 ${n} / ${QUIZ.length} · 정답 +${QREW} 코인, 오답 +${QWRONG} 코인</p><h1 style="font-size:2.4rem;margin-top:.4rem">${q.q}</h1><div class="qa">${q.a.map((a,i)=>`<button class="btn" data-i="${i}">${a}</button>`).join('')}</div><div id="qExp"></div><div style="display:flex;gap:.8rem;flex-wrap:wrap;margin-top:1rem"><button class="btn" id="closeQuiz">닫기</button>${vid?`<a class="btn yt" href="${vid}" target="_blank" rel="noopener">▶ 힌트 영상 보기</a>`:''}</div>`;
+  card.innerHTML=`<p class="sub2" style="margin:0">러닝 퀴즈 ${n} / ${QUIZ.length} · 정답 +${QREW} 코인, 오답 +${QWRONG} 코인</p><h1 style="font-size:2.4rem;margin-top:.4rem">${q.q}</h1><div class="qa">${q.a.map((a,i)=>`<button class="btn" data-i="${i}">${a}</button>`).join('')}</div><div id="qExp"></div><div style="display:flex;gap:.8rem;flex-wrap:wrap;margin-top:1rem"><button class="btn" id="closeQuiz">닫기</button>${vid?`<a class="btn yt" href="${vid}" target="_blank" rel="noopener">▶ 힌트 영상 보고 맞히기 (정답 +${QREW} 코인)</a>`:''}</div>`;
   $('#closeQuiz').onclick=close;
   let sent=false;
   card.querySelectorAll('.qa .btn').forEach(b=>b.onclick=()=>{
@@ -1196,7 +1201,7 @@ function openQuiz(){
 }
 function missionHtml(){
   const left=quizLeft().length;
-  return `<p class="disc" style="flex:1 1 100%;margin:0 0 .3rem"><b>코인 얻는 법</b> ① 훈련 완주(최대 60·120·300) ② 대회 입상(최대 150·240·450) ③ 러닝 퀴즈 10문제(정답 +40, 오답 +10). 퀴즈 힌트는 ${PROMO.channel||'채널'} 영상에 있어요.</p><label for="nick">닉네임 (랭킹 표시용)<input id="nick" type="text" maxlength="12" value="${esc(SV.nick)}"></label><button class="btn" id="quizBtn" ${srvMode()?'':'disabled'}>러닝 퀴즈 ${!srvMode()?'· 온라인 전용':left?'· 남은 '+left+'문제':'· 완료'}</button>${SUPA.url?'<button class="btn" id="rankBtn">랭킹 보기</button>':''}${chanHtml()}`;
+  return `<p class="disc" style="flex:1 1 100%;margin:0 0 .3rem"><b>코인 얻는 법</b> ① 훈련 완주(최대 60·120·300) ② 대회 입상(최대 150·240·450) ③ 러닝 퀴즈 10문제(정답 +40, 오답 +10). </p>${srvMode()&&left&&PROMO.url?`<div class="earn"><b>🪙 퀴즈로 최대 +${left*QREW} 코인</b><span>① ${PROMO.channel||'채널'} 영상에서 힌트 보기</span><i>→</i><span>② 러닝 퀴즈 풀기</span><i>→</i><span>③ 정답 1문제당 +${QREW} 코인</span><small>코인은 퀴즈 정답으로 받습니다. 영상 버튼을 누르는 것만으로는 코인이 들어오지 않아요.</small></div>`:''}<label for="nick">닉네임 (랭킹 표시용)<input id="nick" type="text" maxlength="12" value="${esc(SV.nick)}"></label><button class="btn" id="quizBtn" ${srvMode()?'':'disabled'}>${!srvMode()?'러닝 퀴즈 · 온라인 전용':left?'② 퀴즈 풀고 코인 받기 · 남은 '+left+'문제':'러닝 퀴즈 · 완료'}</button>${SUPA.url?'<button class="btn" id="rankBtn">랭킹 보기</button>':''}${chanHtml(srvMode()&&left?'① 퀴즈 힌트 영상 보기 ('+(PROMO.channel||'채널')+')':'')}`;
 }
 /* ---------- 상점 ---------- */
 function openShop(){
