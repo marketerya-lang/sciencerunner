@@ -581,7 +581,7 @@ function mkOthers(){
   return fs.map((f,i)=>({n:race&&i<3?nm[i]:'',pace:R.goal*f,col:cols[i],ph:i*1.7,lane:i%3,off:[20,-40,-90,-150,-210,-270,-330][i],ti:i,bib:String(11+i*7),st:{store:100,Tc:37,M:0,stopT:0,shoe:SHOES[race&&i<3?'light':i%2?'cush':'entry'],bib:String(11+i*7)}}));
 }
 let GHOST=null;
-const ghostOn=()=>!!GHOST&&S&&!S.demo&&GHOST.mode===cfg.m&&(cfg.m!=='full'||GHOST.course===cfg.c);
+const ghostOn=()=>!!GHOST&&S&&(!S.demo||self.__vsDemo)&&GHOST.mode===cfg.m&&(cfg.m!=='full'||GHOST.course===cfg.c);
 function ghostD(t){
   const g=GHOST,tr=g.track.d,n=tr.length-1;
   if(g.finished&&t>=g.T)return 1e9;
