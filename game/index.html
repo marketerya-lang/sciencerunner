@@ -627,14 +627,19 @@ const EVT={
   nogel:()=>toast('nogel','젤이 없어요',cfg.m==='full'?'다음 젤 보급소(20km, 30km)를 기다리세요.':'가져온 젤을 다 썼어요. 훈련으로 코인을 모아 상점에서 준비하세요.','warn'),
   caf2:()=>toast('caf2','카페인 과다','카페인을 겹쳐 먹어 속이 불편합니다. 많이 먹는다고 더 빨라지지 않아요.','warn','caf'),
   caf1:()=>toast('caf1','카페인 젤 사용','약 60분간 힘든 느낌이 줄어듭니다. 실제 대회 전에 훈련에서 먼저 시험해 보세요.','good','caf'),
-  gel:(t,own,full)=>{if(own&&SV.gels[t]>0){SV.gels[t]--;save()}if(full)float('에너지 가득! 낭비','#9ca3af');else float('+'+GELS[t].name,'#fbbf24')},
+  gel:(t,own,full)=>{if(own&&SV.gels[t]>0){SV.gels[t]--;save()}if(full)float('에너지 가득! 낭비','#9ca3af');else float(GELS[t].name+' 충전!','#fbbf24')},
   gutheavy:()=>toast('gutheavy','위 속 탄수화물이 너무 많아요','젤 사이 간격이 짧습니다. 한 번에 흡수할 수 있는 양에는 한계가 있어요.','warn','fuel'),
   nost:()=>toast('nost','급수대가 아니에요','W·E·S는 급수대 구간 안에서만 쓸 수 있어요.','warn'),
-  w:()=>float('+물','#60a5fa'),i:()=>float('+이온음료','#fb923c'),s:()=>float('체온 -0.3°C','#67e8f9')
+  w:()=>float('물 한 컵!','#60a5fa'),i:()=>float('이온음료 한 컵!','#fb923c'),s:()=>float('스펀지! 체온 -0.3°C','#67e8f9')
 };
 function drain(){const ev=S.ev.splice(0);for(const e of ev){const f=EVT[e[0]];if(f)f(e[1],e[2],e[3])}}
 function tick(){if(S.over)return;bot(1);SIM.step(S);drain();if(S.end)finish(S.end)}
-function doAct(code){if(!S||!running||S.over)return;if(paused&&code!=='u'&&code!=='d')return;SIM.act(S,code);drain()}
+function doAct(code){
+  if(!S||!running||S.over)return;if(paused&&code!=='u'&&code!=='d')return;
+  const ok=SIM.act(S,code);drain();
+  if(code==='u')float(ok?'스피드 업!'+(PORT?'':' '+fmtP(S.target)+'/km'):'더 빠르게는 안 돼요','#fb7185');
+  else if(code==='d')float(ok?'페이스 다운'+(PORT?'':' '+fmtP(S.target)+'/km'):'더 느리게는 안 돼요','#7dd3fc');
+}
 function actGel(){doAct('g')}
 function actDrink(type){doAct(type)}
 function actPace(d){doAct(d<0?'u':'d')}
@@ -675,7 +680,7 @@ function toast(id,title,body,kind,caseId){
   setTimeout(()=>el.remove(),/^(nost|nogel|offl)$/.test(id)?2500:PORT?6000:11000);
 }
 const floats=[];
-function float(text,color){floats.push({text,color,y:0,life:0})}
+function float(text,color){if(floats.length&&floats[floats.length-1].life<.25)floats.forEach(f=>f.life+=.44);if(floats.length>5)floats.shift();floats.push({text,color,y:0,life:0})}
 
 /* ---------- 코치 ---------- */
 function coach(){
@@ -905,9 +910,11 @@ function drawScene(dtr){
         const nm='도전 상대 '+GHOST.nick;cx.font='900 24px "Noto Sans KR"';cx.textAlign='center';const tw=cx.measureText(nm).width+24;cx.fillStyle='#facc15';cx.fillRect(x-tw/2,912-345,tw,36);cx.fillStyle='#111827';cx.fillText(nm,x,912-319)}}}}
     drawRunner(RX,930,phase,sp,S);
     /* 떠다니는 텍스트 */
-    cx.font='900 34px "Noto Sans KR"';cx.textAlign='center';
-    for(let i=floats.length-1;i>=0;i--){const f=floats[i];f.life+=dtr;f.y=f.life*70;if(f.life>1.8){floats.splice(i,1);continue}
-      cx.globalAlpha=1-f.life/1.8;cx.fillStyle='#000';cx.fillText(f.text,RX+2,640-f.y+2-i*0);cx.fillStyle=f.color;cx.fillText(f.text,RX,640-f.y)}
+    cx.textAlign='center';cx.lineJoin='round';
+    for(let i=floats.length-1;i>=0;i--){const f=floats[i];f.life+=dtr||.016;f.y=f.life*95;if(f.life>1.8){floats.splice(i,1);continue}
+      const k=Math.min(1,f.life/.12),sz=28+16*k-4*Math.min(1,Math.max(0,f.life-.12)/.2);cx.font='900 '+sz+'px "Noto Sans KR"';
+      const fx=Math.max(RX,cx.measureText(f.text).width/2+12),fy=630-f.y;
+      cx.globalAlpha=f.life<1.1?1:1-(f.life-1.1)/.7;cx.lineWidth=8;cx.strokeStyle='rgba(8,12,24,.85)';cx.strokeText(f.text,fx,fy);cx.fillStyle=f.color;cx.fillText(f.text,fx,fy)}
     cx.globalAlpha=1;cx.textAlign='left';
   }
   /* 비네팅 */
