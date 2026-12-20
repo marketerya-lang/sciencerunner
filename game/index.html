@@ -1015,7 +1015,7 @@ function shareText(res){
   if(PROMO.channel)t+='\n'+PROMO.channel+(PROMO.url?' '+PROMO.url:'');
   return t+'\n#마라톤 #러닝 #달리기';
 }
-function chanHtml(label){return PROMO.url?`<a class="btn yt" href="${PROMO.url}" target="_blank" rel="noopener">▶ ${label||((PROMO.channel||'유튜브 채널')+' 보러가기')}</a>`:''}
+function chanHtml(label){return PROMO.url?`<a class="btn yt" href="${PROMO.url}" target="_blank" rel="noopener">▶ ${label||(typeof srvMode==='function'&&srvMode()&&quizLeft().length?'퀴즈 힌트 영상 보기 · 정답 +'+QREW+' 코인':((PROMO.channel||'유튜브 채널')+' 보러가기'))}</a>`:''}
 function share(btn){
   const t=S.share,box=btn.parentNode;
   const fb=()=>{let ta=box.parentNode.querySelector('textarea');if(!ta){ta=document.createElement('textarea');ta.readOnly=true;ta.setAttribute('aria-label','공유 문구');ta.style.cssText='width:100%;min-height:8rem;margin-top:.8rem;font:inherit;font-size:1.15rem;background:#0b1220;color:#fff;border:1px solid rgba(255,255,255,.3);border-radius:.6rem;padding:.6rem';box.after(ta)}ta.value=t;ta.focus();ta.select()};
