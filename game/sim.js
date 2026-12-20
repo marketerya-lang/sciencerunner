@@ -68,6 +68,8 @@ const GELS={
 };
 const BELT={name:'러닝 벨트',tier:'보조 장비',price:150,fx:'젤 휴대 2개 → 6개',d:'주머니에는 젤이 2개만 들어갑니다. 장거리에는 벨트가 필요해요.'};
 const KTC=1-Math.exp(-1/1200);
+/* 케이던스(분당 걸음 수): 속도에 따른 적정값. v2 설정에서만 계산에 반영한다 */
+const cadOpt=t=>clamp(150+1.7*3600/t,156,190);
 function profCalc(p){
   p=p||{};
   const h=clamp(+p.h||170,130,210),w=clamp(+p.w||65,35,150),K=clamp(+p.km||0,0,200);
@@ -91,10 +93,10 @@ function create(c){
   const course=c.m==='full'?c.c:'std';
   if(!COURSES[course]||c.bag.length>6||c.bag.some(t=>!GELS[t]))return null;
   const pc=c.r==='me'?profCalc(c.prof):null,goal=goalOf(c.m,c.r,c.prof);
-  const E={m:c.m,MO,DIST:MO.dist,ST:MO.st,GELST:MO.gelst,CAP:MO.cap,goal,T:WEATHERS[c.w].T,pm:pc?pc.m:1,pw:pc?pc.w:70,hills:c.m==='full'?COURSES[course].hills:[],shoe:SHOES[c.shoe]};
+  const E={m:c.m,MO,DIST:MO.dist,ST:MO.st,GELST:MO.gelst,CAP:MO.cap,goal,T:WEATHERS[c.w].T,pm:pc?pc.m:1,pw:pc?pc.w:70,hills:c.m==='full'?COURSES[course].hills:[],shoe:SHOES[c.shoe],cad:c.v>=2?1:0};
   const bag=c.bag.map(t=>({t,own:c.demo?0:1}));
   return {E,log:[],ev:[],end:null,T:0,v:0,used:{},
-    t:0,d:0,target:goal,store:100,gut:0,gels:bag.length,bag,shoe:E.shoe,carbG:0,fastT:0,cafT:0,gelCount:0,gelWashed:0,gelEarlyWaste:0,lastGelT:-9999,pending:[],
+    t:0,d:0,target:goal,cad:2*Math.round(cadOpt(goal)*0.965/2),store:100,gut:0,gels:bag.length,bag,shoe:E.shoe,carbG:0,fastT:0,cafT:0,gelCount:0,gelWashed:0,gelEarlyWaste:0,lastGelT:-9999,pending:[],
     waterIn:0,ionIn:0,sweat:0,Tc:37.1,M:0,GI:0,stopT:0,vomits:0,wasted:0,grade:0,
     cups:{w:0,i:0,s:0},stCnt:{},stGel:{},kmTimes:[0],eff:1,pace:goal,parts:{},midT:0,
     minStore:100,maxTc:37.1,minNa:140,maxM:0,maxGI:0,maxDef:0,maxOver:0,over:false,lastDrinkT:-9999,lastDrinkType:''};
@@ -125,6 +127,8 @@ function step(S){
   const E=S.E,MO=E.MO,DIST=E.DIST,dt=1;
   const dv=derived(S),I=E.goal/S.target,P=effParts(S,dv);
   S.parts=P;
+  let cm=1,ce=1;
+  if(E.cad){const o=cadOpt(S.target),x=(S.cad-o)/o;cm=x<0?1-3*x:1-1.5*Math.min(x,.06);ce=1+2*Math.max(0,x-.05)+Math.max(0,-x-.05)}
   const g=gradeOf(E.hills,S.d/1000),gv=g>0?1-0.03*g:1+0.012*-g,ge=g>0?1+0.045*g:1-0.02*-g;S.grade=g;
   const eff=Math.max(0.4,P.glyco*P.dehy*P.heat*P.na*P.gi*P.musc)*(S.cafT>0?1.02:1);
   S.fastT-=dt;S.cafT-=dt;
@@ -139,7 +143,7 @@ function step(S){
   while(S.kmTimes.length<=k)S.kmTimes.push(S.t);
   if(!S.midT&&S.d>=DIST/2)S.midT=S.t;
   const km=S.d/1000;
-  const perKm=MO.burn*E.shoe.e*ge*Math.pow(I,1.6)*(1+0.012*Math.max(0,E.T-12));
+  const perKm=MO.burn*E.shoe.e*ge*ce*Math.pow(I,1.6)*(1+0.012*Math.max(0,E.T-12));
   S.store=Math.max(0,S.store-perKm*dd/1000);
   if(S.gut>0){const a=Math.min(S.gut,(S.fastT>0?1.9:1.3)/60*dt);S.gut-=a;const q=a*0.27,room=100-S.store,u=Math.min(q,room);S.store+=u;S.wasted+=q-u}
   const lph=(0.55+0.035*(E.T-10))*(0.55+0.45*I*I);
@@ -148,7 +152,7 @@ function step(S){
   S.Tc+=(tT-S.Tc)*KTC;
   let rate=0.9*(1+0.5*smooth(25,35,km))*(S.store<20?1.4:1)*(dv.def>3?1.3:1);
   rate+=55*Math.pow(Math.max(0,I-1),1.5)*(km<DIST/4000?1.5:1);
-  rate*=MO.mm*E.shoe.m*E.pm*gMus(g);
+  rate*=MO.mm*E.shoe.m*E.pm*gMus(g)*cm;
   if(I<0.93)rate-=0.35;
   S.M=Math.max(0,S.M+rate*dd/1000);
   if(S.gut>35)S.GI+=(S.gut-35)*0.45*dt/60;
@@ -169,7 +173,7 @@ function markWashed(S,type){
   S.lastDrinkT=S.t;S.lastDrinkType=type;
   for(const p of S.pending){if(!p.washed){p.washed=true;S.gelWashed++;if(type==='i')S.GI+=5}}
 }
-/* 조작 한 번: g 젤, w 물, i 이온음료, s 스펀지, u 빠르게(-5초), d 느리게(+5초). 실제로 적용된 조작만 기록한다. */
+/* 조작 한 번: g 젤, w 물, i 이온음료, s 스펀지, u 빠르게(-5초), d 느리게(+5초), c 케이던스 +2, k 케이던스 -2. 실제로 적용된 조작만 기록한다. */
 function act(S,code){
   if(S.over)return false;
   const E=S.E;
@@ -177,6 +181,12 @@ function act(S,code){
     const nt=clamp(S.target+(code==='u'?-5:5),E.goal-90,E.goal+150);
     if(nt===S.target)return false;
     S.target=nt;S.log.push([S.t,code]);return true;
+  }
+  if(code==='c'||code==='k'){
+    if(!E.cad)return false;
+    const n=clamp(S.cad+(code==='c'?2:-2),150,200);
+    if(n===S.cad)return false;
+    S.cad=n;S.log.push([S.t,code]);return true;
   }
   if(code==='g'){
     if(S.gels<=0){S.ev.push(['nogel']);return false}
@@ -212,7 +222,7 @@ function replay(c,log){
   const S=create(c);if(!S)return null;
   if(!Array.isArray(log)||log.length>30000)return null;
   let prev=0;
-  for(const a of log){if(!Array.isArray(a)||a.length!==2||!Number.isInteger(a[0])||a[0]<prev||a[0]>30000||typeof a[1]!=='string'||'gwisud'.indexOf(a[1])<0||a[1].length!==1)return null;prev=a[0]}
+  for(const a of log){if(!Array.isArray(a)||a.length!==2||!Number.isInteger(a[0])||a[0]<prev||a[0]>30000||typeof a[1]!=='string'||'gwisudck'.indexOf(a[1])<0||a[1].length!==1)return null;prev=a[0]}
   let i=0;
   while(!S.over){
     while(i<log.length&&log[i][0]<=S.t){act(S,log[i][1]);i++}
@@ -240,6 +250,6 @@ function result(S){
   else if(ok){const Tg=E.goal*E.DIST/1000;place=1+[.975,.995,1.03].filter(x=>x*Tg<S.T).length;earn=Math.round((PRIZE[place]||30)*PMUL[E.m])}
   return {finished:ok,why:S.end,T:S.T,d:Math.min(S.d,E.DIST),M:S.maxM,score,n,place,earn,gels:S.gelCount,w:S.cups.w,i:S.cups.i,used:S.used};
 }
-return {ZONE,WASHWIN,MODES,RUNNERS,WEATHERS,COURSES,FACT,SHOES,GELS,BELT,gMus,profCalc,goalOf,gradeOf,makeBag,create,derived,effParts,zone,nextSt,cnt,step,act,replay,checks,result};
+return {ZONE,WASHWIN,MODES,RUNNERS,WEATHERS,COURSES,FACT,SHOES,GELS,BELT,gMus,cadOpt,profCalc,goalOf,gradeOf,makeBag,create,derived,effParts,zone,nextSt,cnt,step,act,replay,checks,result};
 })();
 export default SIM;
