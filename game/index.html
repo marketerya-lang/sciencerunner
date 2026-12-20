@@ -87,6 +87,15 @@ kbd{font:700 1rem inherit;background:rgba(255,255,255,.16);border-radius:.4rem;p
 .opts .btn{flex-direction:column;align-items:flex-start;gap:.1rem;min-height:4.4rem;padding:.4rem 1.1rem}
 .opts .btn small{font-weight:400;font-size:1rem;color:var(--mut)}
 .cols{display:grid;grid-template-columns:1fr 1fr;gap:1.6rem}
+.lbl{margin:.5rem 0 .1rem!important;font-size:1.05rem!important;color:var(--mut)!important;font-weight:700}
+.btn.sm{min-height:3rem;font-size:1.1rem;padding:0 1rem}
+.more{margin:1.2rem 0 .4rem;border-top:1px solid var(--line);padding-top:.8rem}
+.more summary{cursor:pointer;font-size:1.2rem;font-weight:700;color:var(--mut);padding:.4rem 0}
+.more[open] summary{margin-bottom:.6rem}
+.gobar{position:sticky;bottom:.6rem;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-top:1rem;padding:.8rem 1rem .8rem 1.3rem;border-radius:1.2rem;background:#16233d;border:1px solid var(--line);box-shadow:0 .6rem 1.6rem rgba(0,0,0,.45)}
+.gobar span{font-size:1.2rem;color:#dbe4f0;min-width:0}
+.gobar .btn.pri{flex:0 0 auto;font-size:1.7rem;min-height:4.6rem;padding:0 2.2rem}
+@media (max-width:600px){.gobar{flex-direction:column;align-items:stretch;gap:.5rem;padding:.7rem}.gobar span{text-align:center;font-size:1.05rem}.gobar .btn.pri{width:100%}}
 .keys{display:grid;grid-template-columns:auto 1fr;gap:.5rem 1rem;font-size:1.25rem;align-items:center}
 .disc{font-size:1.05rem;color:var(--mut);margin-top:1rem}
 #big{position:fixed;inset:0;display:none;align-items:center;justify-content:center;font-size:12rem;font-weight:900;z-index:4;pointer-events:none;text-shadow:0 .5rem 3rem rgba(0,0,0,.6)}
@@ -203,52 +212,54 @@ a.btn{text-decoration:none}
 
 <div class="ov" id="start"><div class="card">
   <h1>마라톤 완주 챌린지</h1>
-  <p class="sub2">10km · 하프 · 풀 중 종목을 골라 부상 없이 완주하고, 기록에 따라 시상대에 올라보세요. 페이스, 에너지젤, 급수 타이밍이 전부입니다. 실제 연구·대회 사례를 바탕으로 만든 달리기 학습용 게임입니다.</p>
+  <p class="sub2">페이스 · 에너지젤 · 급수 타이밍으로 부상 없이 완주하는 달리기 학습 게임</p>
   <div id="vsBox" class="case" style="display:none;border-left:.4rem solid #facc15;font-size:1.25rem;line-height:1.5"></div>
-  <div style="display:flex;gap:.8rem;flex-wrap:wrap;margin:.9rem 0 .2rem;align-items:center">
-    <button class="btn pri" id="goBtn">출발!</button>
-    <button class="btn" id="demoGood">자동 시연: 모범 전략</button>
-    <button class="btn" id="demoBad">자동 시연: 흔한 실수</button>
-    <button class="btn" id="casesBtn">실제 사례 보기</button>
-    <span id="promo"></span>
-  </div>
   <div class="cols">
     <div>
-      <h2>1. 훈련으로 코인 모으기</h2>
+      <h2>1. 종목</h2>
+      <p class="lbl">훈련 (코인 모으기)</p>
       <div class="opts" id="optT"></div>
-      <h2>또는 대회 참가</h2>
+      <p class="lbl">대회</p>
       <div class="opts" id="optM"></div>
       <p id="modeDesc" class="sub2" style="margin:.2rem 0 0;font-size:1.15rem"></p>
-      <div id="courseBox"><h2>코스 선택 (풀마라톤)</h2>
+      <div id="courseBox"><p class="lbl">코스</p>
       <div class="opts" id="optC"></div>
       <p id="courseDesc" class="sub2" style="margin:.2rem 0 0;font-size:1.15rem"></p></div>
-      <h2>2. 러너 부문</h2>
+      <h2>2. 러너</h2>
       <div class="opts" id="optR"></div>
-      <h2>3. 날씨</h2>
-      <div class="opts" id="optW"></div>
-      <h2>4. 시간 배속</h2>
-      <div class="opts" id="optS"></div>
-    </div>
-    <div>
-      <h2>조작</h2>
-      <div class="keys"><span><kbd>↑</kbd> <kbd>↓</kbd></span><span>목표 페이스 5초씩 빠르게/느리게</span>
-      <span><kbd>G</kbd></span><span>에너지젤 먹기 (물로 씻어내야 위장이 편해요)</span>
-      <span><kbd>W</kbd> <kbd>E</kbd> <kbd>S</kbd></span><span>급수대 안에서만: 물 / 이온음료 / 스펀지(체온↓)</span>
-      <span><kbd>Space</kbd></span><span>일시정지</span></div>
-      <h2>내 프로필 (러너 부문에서 "내 프로필" 선택 시 적용)</h2>
+      <div id="pfBox" style="display:none">
       <div class="pf">
         <label for="pfH">키 (cm)<input id="pfH" type="number" inputmode="numeric" min="130" max="210"></label>
         <label for="pfW">체중 (kg)<input id="pfW" type="number" inputmode="numeric" min="35" max="150"></label>
         <label for="pfK">주간 마일리지 (km)<input id="pfK" type="number" inputmode="numeric" min="0" max="200"></label>
         <label for="pfP">훈련 페이스 (선택)<input id="pfP" type="text" placeholder="예: 6:00" maxlength="5"></label>
       </div>
-      <div id="pfOut"></div>
+      <div id="pfOut"></div></div>
+      <h2>3. 날씨</h2>
+      <div class="opts" id="optW"></div>
+    </div>
+    <div>
       <h2>내 장비</h2>
       <div id="gear"></div>
-      <h2>미션 · 랭킹</h2>
+      <h2>코인 · 랭킹</h2>
       <div id="mission"></div>
     </div>
   </div>
+  <details class="more"><summary>조작법 · 배속 · 자동 시연</summary>
+    <div class="keys"><span><kbd>↑</kbd> <kbd>↓</kbd></span><span>목표 페이스 5초씩 빠르게/느리게</span>
+    <span><kbd>G</kbd></span><span>에너지젤 먹기 (물로 씻어내야 위장이 편해요)</span>
+    <span><kbd>W</kbd> <kbd>E</kbd> <kbd>S</kbd></span><span>급수대 안에서만: 물 / 이온음료 / 스펀지(체온↓)</span>
+    <span><kbd>Space</kbd></span><span>일시정지</span></div>
+    <p class="lbl">시간 배속 (달리는 중에도 바꿀 수 있어요)</p>
+    <div class="opts" id="optS"></div>
+    <p class="lbl">직접 달리지 않고 보기</p>
+    <div style="display:flex;gap:.6rem;flex-wrap:wrap">
+      <button class="btn sm" id="demoGood">자동 시연: 모범 전략</button>
+      <button class="btn sm" id="demoBad">자동 시연: 흔한 실수</button>
+      <button class="btn sm" id="casesBtn">실제 사례 보기</button>
+    </div><span id="promo" hidden></span>
+  </details>
+  <div class="gobar"><span id="goSum"></span><button class="btn pri" id="goBtn">▶ 달리기 시작</button></div>
   <p class="disc">게임은 학습을 위해 단순화된 모델이며 개인차가 큽니다. 의학적 조언이 아닙니다. 실제 대회에서는 훈련 중 검증한 전략만 사용하세요.</p>
 </div></div>
 
@@ -600,7 +611,7 @@ function vsBox(){
   if(!GHOST){if(!e.dataset.err)e.style.display='none';return}
   const same=GHOST.mode===cfg.m&&(cfg.m!=='full'||GHOST.course===cfg.c);
   e.style.display='block';
-  e.innerHTML=`<b style="color:#facc15">도전장 도착!</b> <b>${esc(GHOST.nick)}</b>의 ${GHOST.mode==='full'?COURSES[GHOST.course].full:MODES[GHOST.mode].name} 기록 <b>${ghostRes(GHOST)}</b><br>`+(same?'같은 종목·코스·날씨로 맞춰 두었습니다. <b>출발!</b>을 누르면 상대가 노란색 러너로 함께 달립니다.':'지금 고른 종목이 도전장과 달라 상대가 나오지 않습니다. <a href="#" id="vsBack">도전 종목으로 되돌리기</a>');
+  e.innerHTML=`<b style="color:#facc15">도전장 도착!</b> <b>${esc(GHOST.nick)}</b>의 ${GHOST.mode==='full'?COURSES[GHOST.course].full:MODES[GHOST.mode].name} 기록 <b>${ghostRes(GHOST)}</b><br>`+(same?'같은 종목·코스·날씨로 맞춰 두었습니다. <b>달리기 시작</b>을 누르면 상대가 노란색 러너로 함께 달립니다.':'지금 고른 종목이 도전장과 달라 상대가 나오지 않습니다. <a href="#" id="vsBack">도전 종목으로 되돌리기</a>');
   const b=$('#vsBack');if(b)b.onclick=ev=>{ev.preventDefault();ghostCfg();applyCfg();buildStart()};
 }
 function ghostCfg(){const g=GHOST;cfg.m=g.mode;if(g.mode==='full')cfg.c=g.course;if(WEATHERS[g.weather])cfg.w=g.weather;if(g.runner!=='me'&&RUNNERS[g.runner])cfg.r=g.runner}
@@ -1201,7 +1212,7 @@ function openQuiz(){
 }
 function missionHtml(){
   const left=quizLeft().length;
-  return `<p class="disc" style="flex:1 1 100%;margin:0 0 .3rem"><b>코인 얻는 법</b> ① 훈련 완주(최대 60·120·300) ② 대회 입상(최대 150·240·450) ③ 러닝 퀴즈 10문제(정답 +40, 오답 +10). </p>${srvMode()&&left&&PROMO.url?`<div class="earn"><b>🪙 퀴즈로 최대 +${left*QREW} 코인</b><span>① ${PROMO.channel||'채널'} 영상에서 힌트 보기</span><i>→</i><span>② 러닝 퀴즈 풀기</span><i>→</i><span>③ 정답 1문제당 +${QREW} 코인</span><small>코인은 퀴즈 정답으로 받습니다. 영상 버튼을 누르는 것만으로는 코인이 들어오지 않아요.</small></div>`:''}<label for="nick">닉네임 (랭킹 표시용)<input id="nick" type="text" maxlength="12" value="${esc(SV.nick)}"></label><button class="btn" id="quizBtn" ${srvMode()?'':'disabled'}>${!srvMode()?'러닝 퀴즈 · 온라인 전용':left?'② 퀴즈 풀고 코인 받기 · 남은 '+left+'문제':'러닝 퀴즈 · 완료'}</button>${SUPA.url?'<button class="btn" id="rankBtn">랭킹 보기</button>':''}${chanHtml(srvMode()&&left?'① 퀴즈 힌트 영상 보기 ('+(PROMO.channel||'채널')+')':'')}`;
+  return `<p class="disc" style="flex:1 1 100%;margin:0 0 .3rem"><b>코인 얻는 법</b> 훈련 완주 · 대회 입상 · 러닝 퀴즈</p>${srvMode()&&left&&PROMO.url?`<div class="earn"><b>🪙 퀴즈로 최대 +${left*QREW} 코인</b><span>① ${PROMO.channel||'채널'} 영상에서 힌트 보기</span><i>→</i><span>② 러닝 퀴즈 풀기</span><i>→</i><span>③ 정답 1문제당 +${QREW} 코인</span><small>코인은 퀴즈 정답으로 받습니다 (영상 버튼만 눌러서는 들어오지 않아요).</small></div>`:''}<label for="nick">닉네임 (랭킹 표시용)<input id="nick" type="text" maxlength="12" value="${esc(SV.nick)}"></label><button class="btn" id="quizBtn" ${srvMode()?'':'disabled'}>${!srvMode()?'러닝 퀴즈 · 온라인 전용':left?'② 퀴즈 풀고 코인 받기 · 남은 '+left+'문제':'러닝 퀴즈 · 완료'}</button>${SUPA.url?'<button class="btn" id="rankBtn">랭킹 보기</button>':''}${chanHtml(srvMode()&&left?'① 퀴즈 힌트 영상 보기 ('+(PROMO.channel||'채널')+')':'')}`;
 }
 /* ---------- 상점 ---------- */
 function openShop(){
@@ -1272,6 +1283,8 @@ function buildStart(){
   $('#nick').addEventListener('input',e=>{SV.nick=e.target.value.trim().slice(0,12)||'러너';save()});
   pfOut();vsBox();
   $('#modeDesc').textContent=MO.desc;
+  $('#pfBox').style.display=cfg.r==='me'?'block':'none';
+  $('#goSum').innerHTML='<b>'+MO.name+'</b>'+(cfg.m==='full'&&cfg.c!=='std'?' · '+COURSES[cfg.c].name:'')+' · '+RUNNERS[cfg.r].name+' · '+WEATHERS[cfg.w].name;
   optBtns($('#optR'),RUNNERS,'r',(o,k)=>`${o.name}<small>${k==='me'?'예상':'목표'} ${fmtT(goalFor(k)*DIST/1000)} · ${fmtP(goalFor(k))}/km</small>`);
   optBtns($('#optW'),WEATHERS,'w',o=>`${o.name}<small>${o.desc}</small>`);
   const el=$('#optS');el.innerHTML='';
