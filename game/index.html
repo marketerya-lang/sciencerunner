@@ -199,6 +199,7 @@ a.btn{text-decoration:none}
 <div class="ov" id="start"><div class="card">
   <h1>마라톤 완주 챌린지</h1>
   <p class="sub2">10km · 하프 · 풀 중 종목을 골라 부상 없이 완주하고, 기록에 따라 시상대에 올라보세요. 페이스, 에너지젤, 급수 타이밍이 전부입니다. 실제 연구·대회 사례를 바탕으로 만든 달리기 학습용 게임입니다.</p>
+  <div id="vsBox" class="case" style="display:none;border-left:.4rem solid #facc15;font-size:1.25rem;line-height:1.5"></div>
   <div style="display:flex;gap:.8rem;flex-wrap:wrap;margin:.9rem 0 .2rem;align-items:center">
     <button class="btn pri" id="goBtn">출발!</button>
     <button class="btn" id="demoGood">자동 시연: 모범 전략</button>
@@ -579,6 +580,44 @@ function mkOthers(){
   const fs=race?[.975,.995,1.03,1.07,1.12,1.18,1.26]:[.97,1.0,1.04,1.09,1.16];
   return fs.map((f,i)=>({n:race&&i<3?nm[i]:'',pace:R.goal*f,col:cols[i],ph:i*1.7,lane:i%3,off:[20,-40,-90,-150,-210,-270,-330][i],ti:i,bib:String(11+i*7),st:{store:100,Tc:37,M:0,stopT:0,shoe:SHOES[race&&i<3?'light':i%2?'cush':'entry'],bib:String(11+i*7)}}));
 }
+let GHOST=null;
+const ghostOn=()=>!!GHOST&&S&&!S.demo&&GHOST.mode===cfg.m&&(cfg.m!=='full'||GHOST.course===cfg.c);
+function ghostD(t){
+  const g=GHOST,tr=g.track.d,n=tr.length-1;
+  if(g.finished&&t>=g.T)return 1e9;
+  const x=t/30,i=Math.floor(x);
+  if(i>=n)return g.finished?lerp(tr[n],g.dist,clamp((t-30*n)/Math.max(1,g.T-30*n),0,1)):tr[n];
+  return lerp(tr[i],tr[i+1],x-i);
+}
+const ghostRes=g=>g.finished?fmtT(g.T)+' 완주':g.km.toFixed(1)+'km에서 중도 포기';
+function vsBox(){
+  const e=$('#vsBox');if(!e)return;
+  if(!GHOST){if(!e.dataset.err)e.style.display='none';return}
+  const same=GHOST.mode===cfg.m&&(cfg.m!=='full'||GHOST.course===cfg.c);
+  e.style.display='block';
+  e.innerHTML=`<b style="color:#facc15">도전장 도착!</b> <b>${esc(GHOST.nick)}</b>의 ${GHOST.mode==='full'?COURSES[GHOST.course].full:MODES[GHOST.mode].name} 기록 <b>${ghostRes(GHOST)}</b><br>`+(same?'같은 종목·코스·날씨로 맞춰 두었습니다. <b>출발!</b>을 누르면 상대가 노란색 러너로 함께 달립니다.':'지금 고른 종목이 도전장과 달라 상대가 나오지 않습니다. <a href="#" id="vsBack">도전 종목으로 되돌리기</a>');
+  const b=$('#vsBack');if(b)b.onclick=ev=>{ev.preventDefault();ghostCfg();applyCfg();buildStart()};
+}
+function ghostCfg(){const g=GHOST;cfg.m=g.mode;if(g.mode==='full')cfg.c=g.course;if(WEATHERS[g.weather])cfg.w=g.weather;if(g.runner!=='me'&&RUNNERS[g.runner])cfg.r=g.runner}
+function loadGhost(){
+  const id=new URLSearchParams(location.search).get('vs');
+  if(!id||!/^\d{1,12}$/.test(id)||!SUPA.url)return;
+  fetch(SUPA.url.replace(/\/$/,'')+'/rest/v1/marathon_runs?id=eq.'+id+'&select=id,nickname,mode,course,runner,weather,shoe,finished,time_sec,distance_km,track',{headers:{apikey:SUPA.key}})
+   .then(r=>r.ok?r.json():Promise.reject()).then(rows=>{
+    const r=rows[0];if(!r||!r.track||!Array.isArray(r.track.d)||r.track.d.length<2||!MODES[r.mode])throw 0;
+    GHOST={id:r.id,nick:r.nickname||'러너',mode:r.mode,course:COURSES[r.course]?r.course:'std',runner:r.runner,weather:r.weather,finished:r.finished,T:r.time_sec,dist:MODES[r.mode].dist,km:+r.distance_km,track:r.track,st:{store:100,Tc:37,M:0,stopT:0,shoe:SHOES[r.shoe]||SHOES.cush,bib:'VS'}};
+    ghostCfg();applyCfg();buildStart();
+   }).catch(()=>{GHOST=null;const e=$('#vsBox');if(e){e.dataset.err=1;e.style.display='block';e.textContent='도전장을 불러오지 못했습니다. 링크를 다시 확인해 주세요.'}});
+}
+function vsVerdict(ok){
+  const g=GHOST,me=Math.round(S.T),tie=ok&&g.finished&&me===g.T,win=ok?(!g.finished||me<g.T):(!g.finished&&S.d/1000>g.km),w=tie?'무승부':win?'승리':'패배';
+  return {win,html:`<p style="text-align:center;font-size:1.5rem;font-weight:900;margin:.4rem 0;color:${tie?'var(--warn)':win?'var(--ok)':'var(--bad)'}">도전 결과: ${w}${win&&!tie?'!':''} · ${esc(g.nick)} ${ghostRes(g)}</p>`,txt:g.nick+'의 도전장에 '+w+' · '};
+}
+function sendVs(btn){
+  const t=S.vsText;
+  if(navigator.share){navigator.share({text:t}).catch(()=>{});return}
+  const old=S.share;S.share=t;share(btn);S.share=old;
+}
 const rankNow=()=>1+S.others.slice(0,3).filter(o=>S.t*1000/o.pace>S.d).length;
 const derived=()=>SIM.derived(S),inZoneStation=()=>SIM.zone(S),nextStation=()=>SIM.nextSt(S),cnt=()=>SIM.cnt(S);
 const EVT={
@@ -704,7 +743,7 @@ function hud(){
   $('#distv').textContent=km.toFixed(1);
   $('#timev').textContent=fmtT(S.t);
   const remain=(DIST-S.d)/1000,eta=S.t+remain*(isFinite(S.pace)&&S.pace<5000?S.pace:S.target);
-  $('#eta').textContent=fmtT(eta)+(MO.train?'':' · 현재 '+rankNow()+'위');
+  $('#eta').textContent=fmtT(eta)+(MO.train?'':' · 현재 '+rankNow()+'위')+(ghostOn()?(()=>{const gd=ghostD(S.t);if(gd>=DIST)return ' · 상대 완주';const gap=Math.round(gd-S.d);return ' · 상대보다 '+Math.abs(gap)+'m '+(gap>0?'뒤':'앞')})():'');
   $('#trackfill').style.width=(S.d/DIST*100)+'%';
   $('#runnerdot').style.left=(S.d/DIST*100)+'%';
   $('#tgtv').textContent=fmtP(S.target);
@@ -860,7 +899,10 @@ function drawScene(dtr){
       for(const o of S.others){const od=tt*1000/o.pace+o.off;if(od>=DIST)continue;const x=sx(od);if(x<-220||x>LW+220)continue;
         const sc=.74+.06*o.lane,yy=868+o.lane*16;
         cx.save();cx.translate(x,yy);cx.scale(sc,sc);drawRunner(0,0,phase*Math.min(1.3,R.goal/o.pace)+o.ph,1,o.st,o.col);cx.restore();
-        if(o.n){cx.font='700 22px "Noto Sans KR"';cx.textAlign='center';const tw=cx.measureText(o.n).width+20,ny=yy-335*sc-o.ti*34;cx.fillStyle='rgba(15,23,42,.8)';cx.fillRect(x-tw/2,ny-24,tw,32);cx.fillStyle='#fff';cx.fillText(o.n,x,ny)}}}
+        if(o.n){cx.font='700 22px "Noto Sans KR"';cx.textAlign='center';const tw=cx.measureText(o.n).width+20,ny=yy-335*sc-o.ti*34;cx.fillStyle='rgba(15,23,42,.8)';cx.fillRect(x-tw/2,ny-24,tw,32);cx.fillStyle='#fff';cx.fillText(o.n,x,ny)}}
+      if(ghostOn()){const gd=ghostD(tt);if(gd<DIST){const x=sx(gd);if(x>-220&&x<LW+220){
+        cx.save();cx.translate(x,912);cx.scale(.92,.92);cx.globalAlpha=.8;drawRunner(0,0,phase+2.2,1,GHOST.st,'#facc15');cx.restore();
+        const nm='도전 상대 '+GHOST.nick;cx.font='900 24px "Noto Sans KR"';cx.textAlign='center';const tw=cx.measureText(nm).width+24;cx.fillStyle='#facc15';cx.fillRect(x-tw/2,912-345,tw,36);cx.fillStyle='#111827';cx.fillText(nm,x,912-319)}}}}
     drawRunner(RX,930,phase,sp,S);
     /* 떠다니는 텍스트 */
     cx.font='900 34px "Noto Sans KR"';cx.textAlign='center';
@@ -880,7 +922,7 @@ function drawScene(dtr){
 function drawRunner(x,y,ph,sp,st,col){
   const bonk=st.store<25,hot=st.Tc>39.4,inj=st.M>70;
   const tier=Math.max(0,Object.values(SHOES).indexOf(st.shoe));
-  const skin='#f0c9a4',base=col||(cfg.r==='pro'?'#2563eb':cfg.r==='beg'?'#10b981':'#ff8a4c'),shirt=tier===0?'#e7e5e4':base,short=tier===4?'#0f172a':'#1e293b';
+  const skin='#f0c9a4',base=col||(cfg.r==='pro'?'#2563eb':cfg.r==='beg'?'#10b981':'#ff8a4c'),shirt=tier===0&&!col?'#e7e5e4':base,short=tier===4?'#0f172a':'#1e293b';
   cx.save();cx.translate(x,y);cx.scale(1.6,1.6);
   cx.fillStyle='rgba(0,0,0,.25)';cx.beginPath();cx.ellipse(0,0,46,8,0,0,7);cx.fill();
   const lean=bonk?.30:.12+.1*(sp-1),bob=Math.abs(Math.sin(ph))*4*(st.stopT>0?0:1);
@@ -991,8 +1033,9 @@ function finish(why){
   let coinHtml='';
   if(S.demo)coinHtml='<p class="sub2">자동 시연은 표준 장비(쿠션 러닝화, 일반 젤)로 진행되며 코인을 받지 않습니다.</p>';
   else if(tr)coinHtml=`<p style="font-size:1.7rem;margin:.3rem 0"><span class="coin">훈련 보상 +${earn} 코인</span> · 보유 <span class="coinNow">${SV.coins}</span> 코인${ok?'':' (중도 포기: 보상 10%)'}</p>`;
+  if(ghostOn()){const v=vsVerdict(ok);S.vsHtml=v.html;S.vsTxt=v.txt;S.share=S.share.replace('] ','] '+v.txt);coinHtml+=v.html}
   html=html.replace('</h1>','</h1>'+coinHtml);
-  html+=`<div style="display:flex;gap:.8rem;margin-top:1.4rem;flex-wrap:wrap"><button class="btn pri" id="againBtn">${tr?'훈련·대회 선택':'다시 도전'}</button><button class="btn" id="shopBtn2">상점 (${SV.coins} 코인)</button><button class="btn" id="shareBtn">결과 공유 문구 복사</button><button class="btn" id="caseBtn2">실제 사례 전체 보기</button>${SUPA.url?'<button class="btn" id="rankBtn2">랭킹 보기</button>':''}${chanHtml()}</div><p class="disc" id="dbStat"></p><p class="disc">게임은 학습용 단순화 모델이며 개인차가 큽니다. 의학적 조언이 아닙니다.</p>`;
+  html+=`<div style="display:flex;gap:.8rem;margin-top:1.4rem;flex-wrap:wrap"><button class="btn pri" id="againBtn">${tr?'훈련·대회 선택':'다시 도전'}</button><button class="btn" id="shopBtn2">상점 (${SV.coins} 코인)</button><button class="btn vsBtn" style="display:none;border-color:#facc15;color:#facc15">친구에게 도전장 보내기</button><button class="btn" id="shareBtn">결과 공유 문구 복사</button><button class="btn" id="caseBtn2">실제 사례 전체 보기</button>${SUPA.url?'<button class="btn" id="rankBtn2">랭킹 보기</button>':''}${chanHtml()}</div><p class="disc" id="dbStat"></p><p class="disc">게임은 학습용 단순화 모델이며 개인차가 큽니다. 의학적 조언이 아닙니다.</p>`;
   $('#endCard').innerHTML=html;
   $('#againBtn').onclick=()=>{$('#end').classList.add('hide');$('#start').classList.remove('hide');S=null;buildStart()};
   $('#caseBtn2').onclick=openCases;$('#shopBtn2').onclick=openShop;$('#shareBtn').onclick=e=>share(e.currentTarget);if($('#rankBtn2'))$('#rankBtn2').onclick=openRank;
@@ -1011,7 +1054,7 @@ function showPodium(T,place,prize){
   let list;
   if(place<=3){list=[...rivals];list.splice(place-1,0,{n:'나 (플레이어)',t:T,me:1});list=list.slice(0,3)}else list=rivals;
   const prizeHtml=prize?`<p style="text-align:center;font-size:1.4rem;margin:.3rem 0"><span class="coin">${place<=3?'입상 상금':'완주 보상'} +${prize} 코인</span> · 보유 <span class="coinNow">${SV.coins}</span> 코인</p>`:'';
-  S.share=shareText('완주 '+fmtT(T)+(place<=3?' · '+MEDAL[place][1]:''));
+  S.share=shareText('완주 '+fmtT(T)+(place<=3?' · '+MEDAL[place][1]:''));if(S.vsTxt)S.share=S.share.replace('] ','] '+S.vsTxt);
   const est=place>3?Math.min(99,4+Math.floor((T-rt[2])/(0.012*Tg))):0;
   const sColor=cfg.r==='pro'?'#2563eb':cfg.r==='beg'?'#10b981':'#ff8a4c';
   const H={1:'15rem',2:'11rem',3:'8rem'};
@@ -1023,7 +1066,7 @@ function showPodium(T,place,prize){
   let title,sub;
   if(place<=3){title=`${MEDAL[place][2]} ${MEDAL[place][1]}`;sub=`${R.name} ${mode} · 기록 ${fmtT(T)}`}
   else{title='완주 메달!';sub=`${R.name} ${mode} · 기록 ${fmtT(T)} · 가상 순위 약 ${est}위 (3위 기록 ${fmtT(rt[2])})`}
-  $('#podCard').innerHTML=`<p class="sub2" style="margin:0;text-align:center">시상식 · ${mode}</p><h1 style="text-align:center;font-size:4.4rem;color:${place<=3?MEDAL[place][0]:'#e2e8f0'}">${title}</h1><p class="sub2" style="text-align:center;margin:0">${sub}</p><div class="pod">${order.map(i=>col(i)).join('')}</div>${special}${prizeHtml}<p class="disc" style="text-align:center">부문 시상은 게임 설정(목표 기록 ${fmtT(Tg)} 기준)으로 만든 가상의 경쟁자와 비교한 것입니다.</p><div style="display:flex;gap:.8rem;justify-content:center;margin-top:1rem;flex-wrap:wrap"><button class="btn pri" id="toReport">기록 분석 보기</button><button class="btn" id="shareP">결과 공유 문구 복사</button><button class="btn" id="againP">다시 도전</button>${chanHtml()}</div>`;
+  $('#podCard').innerHTML=`<p class="sub2" style="margin:0;text-align:center">시상식 · ${mode}</p><h1 style="text-align:center;font-size:4.4rem;color:${place<=3?MEDAL[place][0]:'#e2e8f0'}">${title}</h1><p class="sub2" style="text-align:center;margin:0">${sub}</p>${S.vsHtml||''}<div class="pod">${order.map(i=>col(i)).join('')}</div>${special}${prizeHtml}<p class="disc" style="text-align:center">부문 시상은 게임 설정(목표 기록 ${fmtT(Tg)} 기준)으로 만든 가상의 경쟁자와 비교한 것입니다.</p><div style="display:flex;gap:.8rem;justify-content:center;margin-top:1rem;flex-wrap:wrap"><button class="btn pri" id="toReport">기록 분석 보기</button><button class="btn vsBtn" style="display:none;border-color:#facc15;color:#facc15">친구에게 도전장 보내기</button><button class="btn" id="shareP">결과 공유 문구 복사</button><button class="btn" id="againP">다시 도전</button>${chanHtml()}</div>`;
   $('#podium').classList.remove('hide');
   $('#toReport').onclick=()=>{$('#podium').classList.add('hide');confOn=false;$('#end').classList.remove('hide')};
   $('#shareP').onclick=e=>share(e.currentTarget);
@@ -1090,6 +1133,7 @@ function submitRun(local){
   const s=S;
   api('submit',{run:s.run,log:s.log}).then(j=>{
     setPlayer(j.player);const r=j.res;
+    if(j.id&&j.saved){s.vsText='[마라톤 완주 챌린지] '+SV.nick+'의 도전장!\n'+raceName()+' '+(r.finished?fmtT(r.T)+' 완주':(r.d/1000).toFixed(1)+'km')+' · 내 기록을 이겨 봐\n'+(PROMO.game||location.href.split('?')[0])+'?vs='+j.id+(PROMO.channel?'\n'+PROMO.channel+' '+PROMO.url:'');document.querySelectorAll('.vsBtn').forEach(b=>{b.style.display='';b.onclick=e=>sendVs(e.currentTarget)})}
     const same=r.finished===local.finished&&Math.abs(r.T-local.T)<2;
     st('서버 검증 완료 · 공식 기록 '+(r.finished?fmtT(r.T)+' 완주':(r.d/1000).toFixed(1)+'km 중도 포기')+' · 코인 +'+r.earn+(j.saved?' · 기록 저장됨':' · 랭킹 저장은 건너뜀')+(same?'':' (기기 계산과 달라 서버 값이 적용되었습니다)'));
   },e=>{st('서버 검증 실패: '+errMsg(e)+' 이번 기록과 코인은 반영되지 않았습니다.');syncState()});
@@ -1214,7 +1258,7 @@ function buildStart(){
   $('#promo').innerHTML=chanHtml();
   $('#mission').innerHTML=missionHtml();$('#quizBtn').onclick=openQuiz;if($('#rankBtn'))$('#rankBtn').onclick=openRank;
   $('#nick').addEventListener('input',e=>{SV.nick=e.target.value.trim().slice(0,12)||'러너';save()});
-  pfOut();
+  pfOut();vsBox();
   $('#modeDesc').textContent=MO.desc;
   optBtns($('#optR'),RUNNERS,'r',(o,k)=>`${o.name}<small>${k==='me'?'예상':'목표'} ${fmtT(goalFor(k)*DIST/1000)} · ${fmtP(goalFor(k))}/km</small>`);
   optBtns($('#optW'),WEATHERS,'w',o=>`${o.name}<small>${o.desc}</small>`);
@@ -1226,7 +1270,7 @@ function begin(demo){
   if(demo||NET.dead)return launch(demo,null);
   if(NET.starting)return;NET.starting=true;
   const btn=$('#goBtn'),lab=btn.innerHTML;btn.disabled=true;btn.textContent='서버 연결 중…';
-  api('start',{cfg:{m:cfg.m,c:cfg.c,r:cfg.r,w:cfg.w},prof:SV.prof}).then(j=>{setPlayer(j.player);return {run:j.run,bag:j.bag,shoe:j.shoe}},()=>null)
+  api('start',{cfg:{m:cfg.m,c:cfg.c,r:cfg.r,w:cfg.w},prof:cfg.r==='me'?SV.prof:null}).then(j=>{setPlayer(j.player);return {run:j.run,bag:j.bag,shoe:j.shoe}},()=>null)
     .then(srv=>{NET.starting=false;btn.disabled=false;btn.innerHTML=lab;launch(null,srv)});
 }
 function launch(demo,srv){
@@ -1265,10 +1309,10 @@ $('#bUp').onclick=()=>actPace(-5);$('#bDn').onclick=()=>actPace(5);$('#bPause').
 $('#bSpd').onclick=()=>{const i=(SPEEDS.indexOf(cfg.s)+1)%SPEEDS.length;cfg.s=SPEEDS[i];applyCfg()};
 $('#goBtn').onclick=()=>begin(null);$('#demoGood').onclick=()=>begin('good');$('#demoBad').onclick=()=>begin('bad');$('#casesBtn').onclick=openCases;
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&!paused)togglePause()});
-resize();applyCfg();pfInit();buildStart();buildHud();syncState();
+resize();applyCfg();pfInit();buildStart();buildHud();syncState();loadGhost();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(resize);
 requestAnimationFrame(loop);
-window.__g={SUPA,PROMO,SV,SHOES,save,cfg,get S(){return S},set:(m,r,w,s,c)=>{cfg.m=m;cfg.r=r;cfg.w=w;cfg.s=s;cfg.c=c||'std';applyCfg()},begin:d=>{applyCfg();S=newState(d);running=true;paused=false},step:n=>{for(let i=0;i<n&&S&&!S.over;i++)tick()},coach,actGel,actDrink,actPace,NET,SIM,drawRunner,get R(){return R}};
+window.__g={SUPA,PROMO,SV,SHOES,save,cfg,get S(){return S},set:(m,r,w,s,c)=>{cfg.m=m;cfg.r=r;cfg.w=w;cfg.s=s;cfg.c=c||'std';applyCfg()},begin:d=>{applyCfg();S=newState(d);running=true;paused=false},step:n=>{for(let i=0;i<n&&S&&!S.over;i++)tick()},coach,actGel,actDrink,actPace,NET,SIM,drawRunner,get GHOST(){return GHOST},get R(){return R}};
 })();
 </script>
 </body>
