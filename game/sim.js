@@ -1,0 +1,245 @@
+const SIM=(()=>{
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+const ZONE=150, WASHWIN=420;
+const MODES={
+  t5:{train:1,reward:60,kind:'10k',fin:'5km',name:'이지런 5km',dist:5000,st:[],gelst:{},gels:0,cap:5400,tm:.3,burn:3.0,mm:4,sprint:99999,
+    tip:'이지런은 대화가 가능한 편안한 속도로 달리는 훈련입니다. 목표 페이스보다 빨라지지 않게 지키세요.',
+    desc:'편안한 속도로 달리는 기본 훈련. 목표 페이스보다 빨리 달리면 감점입니다. 급수대 없음.'},
+  t10:{train:1,reward:120,kind:'10k',fin:'10km',name:'템포런 10km',dist:10000,st:[5],gelst:{},gels:1,cap:7200,tm:.4,burn:3.5,mm:5,sprint:9000,
+    tip:'템포런은 조금 힘들지만 유지할 수 있는 속도로 일정하게 달리는 훈련입니다.',
+    desc:'조금 힘든 속도를 일정하게 유지하는 훈련. 첫 1km 과속 금지, 고른 페이스가 점수입니다.'},
+  t25:{train:1,reward:300,kind:'full',fin:'25km',name:'장거리주 25km',dist:25000,st:[5,10,15,20],gelst:{},gels:4,cap:16200,tm:.7,burn:2.7,mm:1.5,sprint:23000,
+    tip:'장거리주에서 젤과 급수를 대회와 똑같이 연습하세요. 소화 능력도 훈련으로 길러집니다.',
+    desc:'풀마라톤 대비 훈련. 젤과 급수를 대회처럼 연습합니다(장 훈련). 보상이 가장 큽니다.'},
+  '10k':{kind:'10k',fin:'10km',name:'10km',dist:10000,st:[5],gelst:{},gels:1,cap:7200,tm:.4,burn:3.5,mm:5,sprint:9000,
+    desc:'스피드 승부. 에너지·수분 걱정은 적지만 초반 오버페이스와 스퍼트 타이밍이 승부를 가릅니다. 급수대 1곳(5km), 젤은 필요 없어요.'},
+  'half':{kind:'half',fin:'21.0975km',name:'하프 (21.0975km)',dist:21097.5,st:[5,10,15,20],gelst:{},gels:3,cap:12600,tm:.7,burn:3.2,mm:2.6,sprint:19000,
+    desc:'1~2시간 레이스. 젤은 0~2개면 충분하고 급수는 4번. 15km 이후 페이스 유지가 관건입니다.'},
+  'full':{kind:'full',fin:'42.195km',name:'풀마라톤 (42.195km)',dist:42195,st:[5,10,15,20,25,30,35,40],gelst:{20:3,30:3},gels:5,cap:25200,tm:1,burn:2.7,mm:1,sprint:38500,
+    desc:'에너지·수분·페이스 모두 중요. 30km 이후 벽, 급수 8번, 젤 보급소 2곳(20km, 30km)이 있습니다.'}
+};
+const RUNNERS={
+  beg:{name:'초보 러너',goals:{t5:465,t10:400,t25:440,'10k':390,half:410,full:420}},
+  mid:{name:'중급 러너',goals:{t5:386,t10:310,t25:361,'10k':300,half:330,full:341}},
+  pro:{name:'상급 러너',goals:{t5:300,t10:235,t25:275,'10k':225,half:245,full:255}},
+  me:{name:'내 프로필'}
+};
+const WEATHERS={
+  cool:{name:'선선한 가을 아침',T:10,desc:'10°C · 땀이 적어 과음 주의'},
+  mild:{name:'맑은 봄 날씨',T:16,desc:'16°C · 기본 난이도'},
+  hot:{name:'무더운 날',T:25,desc:'25°C · 열사병·탈수 주의'}
+};
+const COURSES={
+  std:{name:'기본 코스',full:'풀마라톤',desc:'평탄한 가상 코스. 처음이라면 여기서 시작하세요.',hills:[],ev:[]},
+  boston:{name:'보스턴',full:'보스턴 마라톤',desc:'세계 3대 · 4월. 전체적으로 내리막이지만 30km 부근 뉴턴 언덕과 하트브레이크 힐이 기다립니다. 초반 내리막 과속은 허벅지를 먼저 망가뜨립니다.',
+    hills:[[0,6,-1.2],[6,25,-0.2],[26,33.5,1.2],[33.5,38,-1.0]],
+    ev:[[0.3,'보스턴: 초반 내리막','내리막은 편하지만 근육에는 더 큰 충격입니다. 목표 페이스보다 빨라지지 않게 하세요.','warn'],[26,'뉴턴 언덕 시작','약 7km 동안 오르막이 이어집니다. 속도가 아니라 힘든 정도를 일정하게 유지하세요.','warn'],[32,'하트브레이크 힐','보스턴에서 가장 유명한 언덕. 여기서 무리하면 남은 10km가 무너집니다.','bad'],[33.6,'언덕 끝! 내리막','지친 다리로 달리는 내리막은 부상 위험이 큽니다.','good']]},
+  nyc:{name:'뉴욕',full:'뉴욕 마라톤',desc:'세계 3대 · 11월. 5개 자치구를 다리 5개로 잇는 코스. 출발부터 다리 오르막이고 마지막은 센트럴파크의 굴곡입니다.',
+    hills:[[0,1.5,2.5],[1.5,3,-2.5],[24,25,2],[25,26,-2],[31.5,32.5,1],[37,39,1.2],[40,42.2,0.5]],
+    ev:[[0.2,'뉴욕: 다리 위에서 출발','첫 1.5km가 오르막입니다. 흥분해서 뛰어오르면 초반부터 에너지를 낭비합니다.','warn'],[24,'퀸즈보로 다리','응원이 없는 조용한 오르막. 페이스를 지키세요.','warn'],[37,'5번가 오르막','완만하지만 긴 오르막이 지친 다리를 시험합니다.','warn'],[40,'센트럴파크','굴곡이 이어지는 마지막 구간입니다.','good']]},
+  london:{name:'런던',full:'런던 마라톤',desc:'세계 3대 · 4월. 그리니치에서 출발해 타워 브리지를 건너 더 몰에서 끝나는 평탄한 코스. 평탄할수록 일정한 페이스가 중요합니다.',
+    hills:[[0,5,-0.5]],
+    ev:[[0.3,'런던: 그리니치 출발','평탄한 코스는 오버페이스 유혹이 큽니다.','good'],[10.3,'커티삭','범선 커티삭을 돌아 나가는 명소 구간입니다.',''],[20,'타워 브리지','절반 직전의 하이라이트. 응원에 들떠 속도를 올리지 마세요.','warn'],[41,'더 몰','버킹엄 궁전 앞 결승선이 가까워졌습니다.','good']]},
+  seoul:{name:'서울(동아)',full:'서울마라톤',desc:'국내 · 3월. 광화문광장을 출발해 숭례문, 청계천, 동대문, 서울숲을 지나 잠실종합운동장에 도착합니다. 평탄해서 기록 내기 좋은 코스입니다.',
+    hills:[[36,37,0.8],[37,38,-0.8]],
+    ev:[[0.3,'서울마라톤: 광화문 출발','3월의 쌀쌀한 아침. 평탄한 코스에서는 일정한 페이스가 전부입니다.','good'],[2,'숭례문','도심 한복판을 달립니다.',''],[30,'서울숲 부근','30km 벽 구간입니다. 보급을 놓치지 마세요.','warn'],[36,'한강을 건너 잠실로','다리 위 오르막과 바람에 대비하세요.','warn']]},
+  chuncheon:{name:'춘천',full:'춘천마라톤',desc:'국내 · 10월. 단풍이 든 의암호를 한 바퀴 도는 코스로 "가을의 전설"로 불립니다. 후반 오르막이 승부처입니다.',
+    hills:[[4,6,0.8],[6,8,-0.8],[25,29,1.0],[29,32,-0.9]],
+    ev:[[0.3,'춘천마라톤 출발','호수와 단풍을 따라 달립니다. 경치에 취해 초반에 빨라지지 마세요.','good'],[5,'의암호 호반','완만한 오르내림이 시작됩니다.',''],[25,'후반 오르막','25km 이후 오르막이 승부처로 꼽힙니다. 힘든 정도를 일정하게 유지하세요.','warn'],[29.2,'오르막 끝','내리막에서는 보폭을 줄여 충격을 줄이세요.','good']]},
+  jtbc:{name:'JTBC 서울',full:'JTBC 서울마라톤',desc:'국내 · 11월. 상암에서 출발해 서울 도심을 가로질러 잠실에 도착합니다. 늦가을의 선선한 날씨에 열립니다.',
+    hills:[[7,8,0.8],[8,9,-0.8],[33,34,0.8],[34,35,-0.8]],
+    ev:[[0.3,'JTBC 서울마라톤: 상암 출발','늦가을 아침은 쌀쌀합니다. 땀이 적은 날은 물을 과하게 마시지 않도록 주의하세요.','good'],[7,'다리 오르막','짧은 오르막에서는 속도보다 호흡을 지키세요.',''],[33,'후반 다리 구간','지친 다리에 오르막이 한 번 더 옵니다.','warn']]}
+};
+const gMus=g=>g>0?1+0.06*g:1+0.14*-g;
+const FACT={full:1,half:.959,'10k':.917,t5:1.12,t10:.935,t25:1.06};
+const SHOES={
+  gomu:{name:'고무신',tier:'시작 장비',price:0,m:1.7,e:1.06,c:'#f1f5f9',fx:'근육 부담 +70% · 에너지 소모 +6%',d:'쿠션이 거의 없는 시작 신발. 짧은 훈련부터 천천히 시작하세요.'},
+  entry:{name:'입문 러닝화',tier:'1등급',price:150,m:1.3,e:1.03,c:'#93c5fd',fx:'근육 부담 +30% · 에너지 소모 +3%',d:'기본 쿠션을 갖춘 첫 러닝화.'},
+  cush:{name:'쿠션 러닝화',tier:'2등급',price:400,m:1.0,e:1.0,c:'#4ade80',fx:'기준 성능',d:'매일 훈련용으로 쓰는 표준 러닝화. 장거리 훈련에 적합합니다.'},
+  light:{name:'경량 레이싱화',tier:'3등급',price:900,m:1.05,e:0.98,c:'#fbbf24',fx:'에너지 소모 -2% · 근육 부담 +5%',d:'가벼운 대회용 신발. 가벼운 만큼 쿠션은 조금 줄어듭니다.'},
+  carbon:{name:'카본 플레이트 레이싱화',tier:'최고 등급',price:2000,m:0.95,e:0.96,c:'#f472b6',fx:'에너지 소모 -4% · 근육 부담 -5%',d:'연구에서 기존 레이싱화보다 달리기 에너지 소모가 평균 약 4% 적었습니다. 효과는 탄성 좋은 폼과 플레이트가 함께 만든다고 봅니다. 훈련을 대신하지는 못합니다.',src:'shoe'}
+};
+const GELS={
+  basic:{name:'꿀 스틱',tier:'시작 보급품',price:15,g:15,fx:'탄수화물 15g',d:'양이 적은 간단한 보급품.'},
+  normal:{name:'일반 에너지젤',tier:'1등급',price:40,g:25,fx:'탄수화물 25g',d:'표준 에너지젤. 물과 함께 먹어야 합니다.'},
+  prem:{name:'복합당 에너지젤',tier:'2등급',price:80,g:30,fast:1,fx:'탄수화물 30g · 흡수 빠름',d:'포도당과 과당을 섞은 젤. 여러 종류의 당을 섞으면 시간당 더 많이 흡수할 수 있다는 것이 ACSM 지침의 근거입니다.',src:'fuel'},
+  caf:{name:'카페인 젤',tier:'3등급',price:100,g:25,caf:1,fx:'탄수화물 25g · 60분간 속도 +2%',d:'카페인은 체중 1kg당 3~6mg에서 지구력 운동 성과를 높인다고 보고됩니다. 개인차가 크고, 겹쳐 먹으면 속이 불편해집니다. 후반에 자동으로 사용됩니다.',src:'caf'}
+};
+const BELT={name:'러닝 벨트',tier:'보조 장비',price:150,fx:'젤 휴대 2개 → 6개',d:'주머니에는 젤이 2개만 들어갑니다. 장거리에는 벨트가 필요해요.'};
+const KTC=1-Math.exp(-1/1200);
+function profCalc(p){
+  p=p||{};
+  const h=clamp(+p.h||170,130,210),w=clamp(+p.w||65,35,150),K=clamp(+p.km||0,0,200);
+  const bmi=w/((h/100)**2),P=p.pace>0?clamp(+p.pace,180,600):clamp(450-1.5*K,270,450);
+  let pm=17.1+140*Math.exp(-0.0053*K)+0.55*P;
+  pm*=1+0.01*clamp(bmi-23,-2,12);
+  const m=clamp(1.55-0.011*K,0.85,1.5)*(1+0.03*clamp(bmi-25,0,10));
+  return {bmi,pm,m,w,K,P};
+}
+function goalOf(m,r,prof){return r==='me'?Math.round(profCalc(prof).pm*FACT[m]):RUNNERS[r].goals[m]}
+function gradeOf(hills,km){for(const h of hills){if(km>=h[0]&&km<h[1])return h[2]}return 0}
+function makeBag(inv,belt){
+  const bag=[],cap=belt?6:2;inv=inv||{};
+  for(const t of ['prem','caf','normal','basic']){let n=Math.min(inv[t]|0,t==='caf'?2:9);while(n-->0&&bag.length<cap)bag.push(t)}
+  return bag;
+}
+/* c: {m,c,r,w,shoe,bag:[젤 종류],prof,demo} */
+function create(c){
+  const MO=MODES[c.m];
+  if(!MO||!RUNNERS[c.r]||!WEATHERS[c.w]||!SHOES[c.shoe]||!Array.isArray(c.bag))return null;
+  const course=c.m==='full'?c.c:'std';
+  if(!COURSES[course]||c.bag.length>6||c.bag.some(t=>!GELS[t]))return null;
+  const pc=c.r==='me'?profCalc(c.prof):null,goal=goalOf(c.m,c.r,c.prof);
+  const E={m:c.m,MO,DIST:MO.dist,ST:MO.st,GELST:MO.gelst,CAP:MO.cap,goal,T:WEATHERS[c.w].T,pm:pc?pc.m:1,pw:pc?pc.w:70,hills:c.m==='full'?COURSES[course].hills:[],shoe:SHOES[c.shoe]};
+  const bag=c.bag.map(t=>({t,own:c.demo?0:1}));
+  return {E,log:[],ev:[],end:null,T:0,v:0,used:{},
+    t:0,d:0,target:goal,store:100,gut:0,gels:bag.length,bag,shoe:E.shoe,carbG:0,fastT:0,cafT:0,gelCount:0,gelWashed:0,gelEarlyWaste:0,lastGelT:-9999,pending:[],
+    waterIn:0,ionIn:0,sweat:0,Tc:37.1,M:0,GI:0,stopT:0,vomits:0,wasted:0,grade:0,
+    cups:{w:0,i:0,s:0},stCnt:{},stGel:{},kmTimes:[0],eff:1,pace:goal,parts:{},midT:0,
+    minStore:100,maxTc:37.1,minNa:140,maxM:0,maxGI:0,maxDef:0,maxOver:0,over:false,lastDrinkT:-9999,lastDrinkType:''};
+}
+function derived(S){
+  const pw=S.E.pw/100,net=S.waterIn+S.ionIn-S.sweat;
+  const def=Math.max(0,-net)/pw;
+  const dil=3.8*Math.max(0,S.waterIn+0.4*S.ionIn-0.85*S.sweat-0.2);
+  return {net,def,wgt:net/pw,na:140-dil};
+}
+function effParts(S,dv){
+  return {
+    glyco:S.store>=25?1:1-0.5*(1-S.store/25),
+    dehy:dv.def>2?1-0.03*(dv.def-2):1,
+    heat:S.Tc>38.9?1-0.10*(S.Tc-38.9):1,
+    na:dv.na<135?1-0.02*(135-dv.na):1,
+    gi:S.GI>60?1-0.004*(S.GI-60):1,
+    musc:S.M>70?1-0.004*(S.M-70):1
+  };
+}
+function zone(S){for(const s of S.E.ST){if(Math.abs(S.d-s*1000)<=ZONE)return s}return 0}
+function nextSt(S){for(const s of S.E.ST){if(s*1000+ZONE>S.d)return s}return 0}
+function cnt(S){const s=zone(S);if(!s)return null;return S.stCnt[s]||(S.stCnt[s]={w:0,i:0,s:0})}
+function fin(S,why,T){S.over=true;S.end=why;S.T=T}
+/* 1초 고정 간격으로 한 칸 진행 */
+function step(S){
+  if(S.over)return;
+  const E=S.E,MO=E.MO,DIST=E.DIST,dt=1;
+  const dv=derived(S),I=E.goal/S.target,P=effParts(S,dv);
+  S.parts=P;
+  const g=gradeOf(E.hills,S.d/1000),gv=g>0?1-0.03*g:1+0.012*-g,ge=g>0?1+0.045*g:1-0.02*-g;S.grade=g;
+  const eff=Math.max(0.4,P.glyco*P.dehy*P.heat*P.na*P.gi*P.musc)*(S.cafT>0?1.02:1);
+  S.fastT-=dt;S.cafT-=dt;
+  S.eff=eff;
+  let v=0;
+  if(S.stopT>0){S.stopT-=dt}else v=1000/(S.target/eff)*gv;
+  S.v=v;
+  S.pace=v>0?S.target/eff/gv:9999;
+  const dd=v*dt,d0=S.d;
+  S.t+=dt;S.d+=dd;
+  const k=Math.floor(S.d/1000);
+  while(S.kmTimes.length<=k)S.kmTimes.push(S.t);
+  if(!S.midT&&S.d>=DIST/2)S.midT=S.t;
+  const km=S.d/1000;
+  const perKm=MO.burn*E.shoe.e*ge*Math.pow(I,1.6)*(1+0.012*Math.max(0,E.T-12));
+  S.store=Math.max(0,S.store-perKm*dd/1000);
+  if(S.gut>0){const a=Math.min(S.gut,(S.fastT>0?1.9:1.3)/60*dt);S.gut-=a;const q=a*0.27,room=100-S.store,u=Math.min(q,room);S.store+=u;S.wasted+=q-u}
+  const lph=(0.55+0.035*(E.T-10))*(0.55+0.45*I*I);
+  S.sweat+=lph/3600*dt;
+  const tT=37+1.55*I*I+0.07*(E.T-10)*I+0.4*Math.max(0,dv.def-1.5);
+  S.Tc+=(tT-S.Tc)*KTC;
+  let rate=0.9*(1+0.5*smooth(25,35,km))*(S.store<20?1.4:1)*(dv.def>3?1.3:1);
+  rate+=55*Math.pow(Math.max(0,I-1),1.5)*(km<DIST/4000?1.5:1);
+  rate*=MO.mm*E.shoe.m*E.pm*gMus(g);
+  if(I<0.93)rate-=0.35;
+  S.M=Math.max(0,S.M+rate*dd/1000);
+  if(S.gut>35)S.GI+=(S.gut-35)*0.45*dt/60;
+  else if(S.gut<20)S.GI=Math.max(0,S.GI-2*dt/60);
+  S.GI+=Math.max(0,I-1.05)*10*dt/60;
+  for(let i=S.pending.length-1;i>=0;i--){const p=S.pending[i];if(p.washed){S.pending.splice(i,1)}else if(S.t>=p.t0+WASHWIN){S.GI+=14;S.pending.splice(i,1);S.ev.push(['unw'])}}
+  if(S.GI>=100){S.GI=45;S.gut=0;S.stopT=120;S.vomits++;S.store=Math.max(0,S.store-4);S.ev.push(['vom',S.vomits])}
+  S.GI=clamp(S.GI,0,100);
+  S.minStore=Math.min(S.minStore,S.store);S.maxTc=Math.max(S.maxTc,S.Tc);S.minNa=Math.min(S.minNa,dv.na);S.maxM=Math.max(S.maxM,S.M);S.maxGI=Math.max(S.maxGI,S.GI);S.maxDef=Math.max(S.maxDef,dv.def);S.maxOver=Math.max(S.maxOver,dv.net);
+  for(const s in E.GELST){if(!S.stGel[s]&&S.d>=s*1000-ZONE){S.stGel[s]=1;const add=Math.max(0,Math.min(E.GELST[s],6-S.gels));for(let i=0;i<add;i++)S.bag.push({t:'normal',own:0});S.gels=S.bag.length;S.ev.push(['gelst',+s,add])}}
+  if(S.Tc>=40.6)return fin(S,'heat',S.t);
+  if(S.M>=100)return fin(S,'injury',S.t);
+  if(dv.na<=126)return fin(S,'hypo',S.t);
+  if(S.t>E.CAP)return fin(S,'cutoff',S.t);
+  if(S.d>=DIST)return fin(S,'finish',dd>0?S.t-(S.d-DIST)/dd:S.t);
+}
+function markWashed(S,type){
+  S.lastDrinkT=S.t;S.lastDrinkType=type;
+  for(const p of S.pending){if(!p.washed){p.washed=true;S.gelWashed++;if(type==='i')S.GI+=5}}
+}
+/* 조작 한 번: g 젤, w 물, i 이온음료, s 스펀지, u 빠르게(-5초), d 느리게(+5초). 실제로 적용된 조작만 기록한다. */
+function act(S,code){
+  if(S.over)return false;
+  const E=S.E;
+  if(code==='u'||code==='d'){
+    const nt=clamp(S.target+(code==='u'?-5:5),E.goal-90,E.goal+150);
+    if(nt===S.target)return false;
+    S.target=nt;S.log.push([S.t,code]);return true;
+  }
+  if(code==='g'){
+    if(S.gels<=0){S.ev.push(['nogel']);return false}
+    let i=-1;
+    if(S.d>E.DIST*0.5&&S.cafT<=0)i=S.bag.findIndex(x=>x.t==='caf');
+    if(i<0)i=S.bag.findIndex(x=>x.t!=='caf');
+    if(i<0)i=0;
+    const it=S.bag.splice(i,1)[0],G=GELS[it.t];
+    if(it.own)S.used[it.t]=(S.used[it.t]||0)+1;
+    S.gels=S.bag.length;S.gelCount++;S.carbG+=G.g;S.gut+=G.g;S.lastGelT=S.t;
+    if(G.fast)S.fastT=1500;
+    if(G.caf){if(S.cafT>0){S.GI+=12;S.ev.push(['caf2'])}else S.ev.push(['caf1']);S.cafT=3600}
+    const washed=(S.t-S.lastDrinkT)<=120;
+    if(washed){S.gelWashed++;if(S.lastDrinkType==='i')S.GI+=5}
+    else S.pending.push({t0:S.t,washed:false});
+    const full=S.store>93;if(full)S.gelEarlyWaste++;
+    S.ev.push(['gel',it.t,it.own,full?1:0]);
+    if(S.gut>50)S.ev.push(['gutheavy']);
+    S.log.push([S.t,code]);return true;
+  }
+  if(code==='w'||code==='i'||code==='s'){
+    const c=cnt(S);
+    if(!c){S.ev.push(['nost']);return false}
+    if(code==='w'){if(c.w>=6)return false;c.w++;S.waterIn+=0.2;S.cups.w++;S.Tc-=0.08;markWashed(S,'w')}
+    if(code==='i'){if(c.i>=6)return false;c.i++;S.ionIn+=0.2;S.cups.i++;S.gut+=12;S.Tc-=0.08;markWashed(S,'i')}
+    if(code==='s'){if(c.s>=3)return false;c.s++;S.cups.s++;S.Tc-=0.30}
+    S.ev.push([code]);S.log.push([S.t,code]);return true;
+  }
+  return false;
+}
+/* 조작 기록만으로 처음부터 다시 계산한다 (서버 검증용) */
+function replay(c,log){
+  const S=create(c);if(!S)return null;
+  if(!Array.isArray(log)||log.length>30000)return null;
+  let prev=0;
+  for(const a of log){if(!Array.isArray(a)||a.length!==2||!Number.isInteger(a[0])||a[0]<prev||a[0]>30000||typeof a[1]!=='string'||'gwisud'.indexOf(a[1])<0||a[1].length!==1)return null;prev=a[0]}
+  let i=0;
+  while(!S.over){
+    while(i<log.length&&log[i][0]<=S.t){act(S,log[i][1]);i++}
+    S.ev.length=0;
+    step(S);
+  }
+  return S;
+}
+/* 학습 점검 통과 여부 (화면 문구는 클라이언트에 있음) */
+function checks(S){
+  const E=S.E,T=S.T,DIST=E.DIST,goal=E.goal,m=E.MO.kind,half1=S.midT||T,half2=T-half1,split=half2/Math.max(1,half1);
+  const inj=S.M<100&&S.maxM<85,heat=S.maxTc<39.5,hyd=S.minNa>=135&&S.maxOver<0.3&&S.maxDef<3,wall=S.minStore>=25;
+  const avg=T/(DIST/1000),k1=S.kmTimes[1]||T;
+  if(E.m==='t5')return [inj,avg>=goal*0.98,k1>=goal*0.97,split<=1.05,heat];
+  if(m==='10k'){const lastP=T-(S.kmTimes[9]||0);return [inj,k1>=goal*0.97,split<=1.03,lastP<=avg,heat,hyd]}
+  if(m==='half')return [inj,wall,hyd,heat,split<=1.05,(S.gelCount===0||S.gelWashed/S.gelCount>=.8)&&S.maxGI<60&&S.gelCount<=3];
+  return [inj,wall,hyd,heat,split<=1.05,S.gelCount===0?false:S.gelWashed/S.gelCount>=.8&&S.maxGI<60];
+}
+const PRIZE={1:300,2:200,3:100},PMUL={'10k':.5,half:.8,full:1.5};
+function result(S){
+  const E=S.E,ok=S.end==='finish',tr=!!E.MO.train;
+  let score=0,n=0,place=0,earn=0;
+  if(ok){const B=checks(S);n=B.length;score=B.filter(Boolean).length}
+  if(tr)earn=Math.round(E.MO.reward*(ok?0.3+0.7*score/n:0.1));
+  else if(ok){const Tg=E.goal*E.DIST/1000;place=1+[.975,.995,1.03].filter(x=>x*Tg<S.T).length;earn=Math.round((PRIZE[place]||30)*PMUL[E.m])}
+  return {finished:ok,why:S.end,T:S.T,d:Math.min(S.d,E.DIST),M:S.maxM,score,n,place,earn,gels:S.gelCount,w:S.cups.w,i:S.cups.i,used:S.used};
+}
+return {ZONE,WASHWIN,MODES,RUNNERS,WEATHERS,COURSES,FACT,SHOES,GELS,BELT,gMus,profCalc,goalOf,gradeOf,makeBag,create,derived,effParts,zone,nextSt,cnt,step,act,replay,checks,result};
+})();
+export default SIM;
