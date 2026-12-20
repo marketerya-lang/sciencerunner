@@ -68,8 +68,9 @@ const GELS={
 };
 const BELT={name:'러닝 벨트',tier:'보조 장비',price:150,fx:'젤 휴대 2개 → 6개',d:'주머니에는 젤이 2개만 들어갑니다. 장거리에는 벨트가 필요해요.'};
 const KTC=1-Math.exp(-1/1200);
-/* 케이던스(분당 걸음 수): 속도에 따른 적정값. v2 설정에서만 계산에 반영한다 */
+/* 케이던스(분당 걸음 수) = 속도 ÷ 보폭. 조절하는 것은 페이스와 보폭(cm)이고 케이던스는 계산값이다. v2 설정에서만 계산에 반영한다 */
 const cadOpt=t=>clamp(150+1.7*3600/t,156,190);
+const cadOf=S=>6e6/S.target/S.stride;
 function profCalc(p){
   p=p||{};
   const h=clamp(+p.h||170,130,210),w=clamp(+p.w||65,35,150),K=clamp(+p.km||0,0,200);
@@ -96,7 +97,7 @@ function create(c){
   const E={m:c.m,MO,DIST:MO.dist,ST:MO.st,GELST:MO.gelst,CAP:MO.cap,goal,T:WEATHERS[c.w].T,pm:pc?pc.m:1,pw:pc?pc.w:70,hills:c.m==='full'?COURSES[course].hills:[],shoe:SHOES[c.shoe],cad:c.v>=2?1:0};
   const bag=c.bag.map(t=>({t,own:c.demo?0:1}));
   return {E,log:[],ev:[],end:null,T:0,v:0,used:{},
-    t:0,d:0,target:goal,cad:2*Math.round(cadOpt(goal)*0.965/2),store:100,gut:0,gels:bag.length,bag,shoe:E.shoe,carbG:0,fastT:0,cafT:0,gelCount:0,gelWashed:0,gelEarlyWaste:0,lastGelT:-9999,pending:[],
+    t:0,d:0,target:goal,stride:Math.round(6e6/goal/(cadOpt(goal)*0.965)),store:100,gut:0,gels:bag.length,bag,shoe:E.shoe,carbG:0,fastT:0,cafT:0,gelCount:0,gelWashed:0,gelEarlyWaste:0,lastGelT:-9999,pending:[],
     waterIn:0,ionIn:0,sweat:0,Tc:37.1,M:0,GI:0,stopT:0,vomits:0,wasted:0,grade:0,
     cups:{w:0,i:0,s:0},stCnt:{},stGel:{},kmTimes:[0],eff:1,pace:goal,parts:{},midT:0,
     minStore:100,maxTc:37.1,minNa:140,maxM:0,maxGI:0,maxDef:0,maxOver:0,over:false,lastDrinkT:-9999,lastDrinkType:''};
@@ -128,7 +129,7 @@ function step(S){
   const dv=derived(S),I=E.goal/S.target,P=effParts(S,dv);
   S.parts=P;
   let cm=1,ce=1;
-  if(E.cad){const o=cadOpt(S.target),x=(S.cad-o)/o;cm=x<0?1-3*x:1-1.5*Math.min(x,.06);ce=1+2*Math.max(0,x-.05)+Math.max(0,-x-.05)}
+  if(E.cad){const o=cadOpt(S.target),x=(cadOf(S)-o)/o;cm=x<0?1-3*x:1-1.5*Math.min(x,.06);ce=1+2*Math.max(0,x-.05)+Math.max(0,-x-.05)}
   const g=gradeOf(E.hills,S.d/1000),gv=g>0?1-0.03*g:1+0.012*-g,ge=g>0?1+0.045*g:1-0.02*-g;S.grade=g;
   const eff=Math.max(0.4,P.glyco*P.dehy*P.heat*P.na*P.gi*P.musc)*(S.cafT>0?1.02:1);
   S.fastT-=dt;S.cafT-=dt;
@@ -173,7 +174,7 @@ function markWashed(S,type){
   S.lastDrinkT=S.t;S.lastDrinkType=type;
   for(const p of S.pending){if(!p.washed){p.washed=true;S.gelWashed++;if(type==='i')S.GI+=5}}
 }
-/* 조작 한 번: g 젤, w 물, i 이온음료, s 스펀지, u 빠르게(-5초), d 느리게(+5초), c 케이던스 +2, k 케이던스 -2. 실제로 적용된 조작만 기록한다. */
+/* 조작 한 번: g 젤, w 물, i 이온음료, s 스펀지, u 빠르게(-5초), d 느리게(+5초), c 보폭 -2cm(케이던스↑), k 보폭 +2cm(케이던스↓). 실제로 적용된 조작만 기록한다. */
 function act(S,code){
   if(S.over)return false;
   const E=S.E;
@@ -184,9 +185,9 @@ function act(S,code){
   }
   if(code==='c'||code==='k'){
     if(!E.cad)return false;
-    const n=clamp(S.cad+(code==='c'?2:-2),150,200);
-    if(n===S.cad)return false;
-    S.cad=n;S.log.push([S.t,code]);return true;
+    const n=clamp(S.stride+(code==='c'?-2:2),60,170);
+    if(n===S.stride)return false;
+    S.stride=n;S.log.push([S.t,code]);return true;
   }
   if(code==='g'){
     if(S.gels<=0){S.ev.push(['nogel']);return false}
@@ -250,6 +251,6 @@ function result(S){
   else if(ok){const Tg=E.goal*E.DIST/1000;place=1+[.975,.995,1.03].filter(x=>x*Tg<S.T).length;earn=Math.round((PRIZE[place]||30)*PMUL[E.m])}
   return {finished:ok,why:S.end,T:S.T,d:Math.min(S.d,E.DIST),M:S.maxM,score,n,place,earn,gels:S.gelCount,w:S.cups.w,i:S.cups.i,used:S.used};
 }
-return {ZONE,WASHWIN,MODES,RUNNERS,WEATHERS,COURSES,FACT,SHOES,GELS,BELT,gMus,cadOpt,profCalc,goalOf,gradeOf,makeBag,create,derived,effParts,zone,nextSt,cnt,step,act,replay,checks,result};
+return {ZONE,WASHWIN,MODES,RUNNERS,WEATHERS,COURSES,FACT,SHOES,GELS,BELT,gMus,cadOpt,cadOf,profCalc,goalOf,gradeOf,makeBag,create,derived,effParts,zone,nextSt,cnt,step,act,replay,checks,result};
 })();
 export default SIM;
