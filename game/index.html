@@ -74,6 +74,7 @@ kbd{font:700 1rem inherit;background:rgba(255,255,255,.16);border-radius:.4rem;p
 #stbanner small{display:block;font-size:1.05rem;color:var(--mut);font-weight:500;margin-top:.2rem}
 #pend{position:absolute;left:50%;transform:translateX(-50%);bottom:13.4rem;font-size:1.25rem;font-weight:700;display:none;padding:.5rem 1.2rem;color:var(--warn)}
 #bar{position:absolute;left:50%;transform:translateX(-50%);bottom:1.2rem;display:flex;gap:.7rem;align-items:center;padding:.7rem .9rem;white-space:nowrap}
+@media(max-width:1500px) and (orientation:landscape){#bFs{display:none}}
 #bar .sep{width:1px;height:2.6rem;background:var(--line);margin:0 .3rem}
 .ov{position:fixed;inset:0;background:rgba(6,10,20,.86);display:flex;align-items:flex-start;justify-content:center;z-index:5;overflow:auto;padding:2rem}
 .ov.hide{display:none}
@@ -168,7 +169,7 @@ a.btn{text-decoration:none}
   #left{left:.6rem;right:.6rem;width:auto;top:11.2rem;padding:.6rem .8rem;display:grid;grid-template-columns:1fr 1fr 1fr;gap:.5rem .9rem}#left .sub{display:none}
   #left .row{font-size:1rem;white-space:nowrap;gap:.3rem}#left .row span{overflow:hidden;text-overflow:ellipsis}#left .row b{font-size:1.15rem}#left .bar{height:.7rem}#left .bar .mk{height:1.3rem}#left .bar .th{height:1.1rem}
   #right{left:.6rem;right:.6rem;width:auto;top:20rem;padding:.45rem .8rem;flex-direction:row;flex-wrap:wrap;align-items:center;gap:.2rem 1.1rem}
-  #right>div:nth-child(n+4){display:none}#right>div:last-child{display:block;flex:1 1 100%}#right .lbl{display:none}#tgt{font-size:2.2rem}#chips{min-height:0}.chip{font-size:.9rem;padding:.05rem .5rem}
+  #right>div:nth-child(n+5){display:none}#right>div:last-child{display:block;flex:1 1 100%}#right .lbl{display:none}#tgt{font-size:2.2rem}#chips{min-height:0}.chip{font-size:.9rem;padding:.05rem .5rem}
   #right .kv{font-size:1rem;gap:.4rem;align-items:baseline}#right .kv b{font-size:1.2rem}
   .lg{display:none}
   body{background:#2d3340}
@@ -193,6 +194,7 @@ a.btn{text-decoration:none}
     <div><div class="lbl">목표 페이스 (분/km)</div><div id="tgt"><span class="sm" style="font-size:1rem;color:var(--mut);font-weight:500">목표 </span><span id="tgtv">5:41</span><small> /km</small></div></div>
     <div class="kv"><span>실제<span class="lg"> 페이스</span></span><b id="actp">5:41</b></div>
     <div class="kv"><span>평균<span class="lg"> 페이스</span></span><b id="avgp">--:--</b></div>
+    <div class="kv"><span>케이던스</span><b id="cadv">164</b></div>
     <div class="kv"><span>심박수</span><b id="hr">120</b></div>
     <div class="kv"><span>날씨</span><b id="wx">16°C</b></div>
     <div class="kv"><span>경사</span><b id="grade">평지</b></div>
@@ -212,6 +214,9 @@ a.btn{text-decoration:none}
     <span class="sep"></span>
     <button class="btn" id="bUp"><kbd>↑</kbd>빠르게</button>
     <button class="btn" id="bDn"><kbd>↓</kbd>느리게</button>
+    <span class="sep"></span>
+    <button class="btn" id="bCk"><kbd>←</kbd>케이던스−</button>
+    <button class="btn" id="bCc"><kbd>→</kbd>케이던스+</button>
     <span class="sep"></span>
     <button class="btn" id="bPause"><kbd>Space</kbd>일시정지</button>
     <button class="btn" id="bSpd">배속 ×60</button>
@@ -258,6 +263,7 @@ a.btn{text-decoration:none}
   </div>
   <details class="more"><summary>조작법 · 배속 · 자동 시연</summary>
     <div class="keys"><span><kbd>↑</kbd> <kbd>↓</kbd></span><span>목표 페이스 5초씩 빠르게/느리게</span>
+    <span><kbd>←</kbd> <kbd>→</kbd></span><span>케이던스(분당 걸음 수) 낮추기/높이기. 낮으면 착지 충격이 커져요</span>
     <span><kbd>G</kbd></span><span>에너지젤 먹기 (물로 씻어내야 위장이 편해요)</span>
     <span><kbd>W</kbd> <kbd>E</kbd> <kbd>S</kbd></span><span>급수대 안에서만: 물 / 이온음료 / 스펀지(체온↓)</span>
     <span><kbd>Space</kbd></span><span>일시정지</span></div>
@@ -365,6 +371,8 @@ const GELS={
 };
 const BELT={name:'러닝 벨트',tier:'보조 장비',price:150,fx:'젤 휴대 2개 → 6개',d:'주머니에는 젤이 2개만 들어갑니다. 장거리에는 벨트가 필요해요.'};
 const KTC=1-Math.exp(-1/1200);
+/* 케이던스(분당 걸음 수): 속도에 따른 적정값. v2 설정에서만 계산에 반영한다 */
+const cadOpt=t=>clamp(150+1.7*3600/t,156,190);
 function profCalc(p){
   p=p||{};
   const h=clamp(+p.h||170,130,210),w=clamp(+p.w||65,35,150),K=clamp(+p.km||0,0,200);
@@ -388,10 +396,10 @@ function create(c){
   const course=c.m==='full'?c.c:'std';
   if(!COURSES[course]||c.bag.length>6||c.bag.some(t=>!GELS[t]))return null;
   const pc=c.r==='me'?profCalc(c.prof):null,goal=goalOf(c.m,c.r,c.prof);
-  const E={m:c.m,MO,DIST:MO.dist,ST:MO.st,GELST:MO.gelst,CAP:MO.cap,goal,T:WEATHERS[c.w].T,pm:pc?pc.m:1,pw:pc?pc.w:70,hills:c.m==='full'?COURSES[course].hills:[],shoe:SHOES[c.shoe]};
+  const E={m:c.m,MO,DIST:MO.dist,ST:MO.st,GELST:MO.gelst,CAP:MO.cap,goal,T:WEATHERS[c.w].T,pm:pc?pc.m:1,pw:pc?pc.w:70,hills:c.m==='full'?COURSES[course].hills:[],shoe:SHOES[c.shoe],cad:c.v>=2?1:0};
   const bag=c.bag.map(t=>({t,own:c.demo?0:1}));
   return {E,log:[],ev:[],end:null,T:0,v:0,used:{},
-    t:0,d:0,target:goal,store:100,gut:0,gels:bag.length,bag,shoe:E.shoe,carbG:0,fastT:0,cafT:0,gelCount:0,gelWashed:0,gelEarlyWaste:0,lastGelT:-9999,pending:[],
+    t:0,d:0,target:goal,cad:2*Math.round(cadOpt(goal)*0.965/2),store:100,gut:0,gels:bag.length,bag,shoe:E.shoe,carbG:0,fastT:0,cafT:0,gelCount:0,gelWashed:0,gelEarlyWaste:0,lastGelT:-9999,pending:[],
     waterIn:0,ionIn:0,sweat:0,Tc:37.1,M:0,GI:0,stopT:0,vomits:0,wasted:0,grade:0,
     cups:{w:0,i:0,s:0},stCnt:{},stGel:{},kmTimes:[0],eff:1,pace:goal,parts:{},midT:0,
     minStore:100,maxTc:37.1,minNa:140,maxM:0,maxGI:0,maxDef:0,maxOver:0,over:false,lastDrinkT:-9999,lastDrinkType:''};
@@ -422,6 +430,8 @@ function step(S){
   const E=S.E,MO=E.MO,DIST=E.DIST,dt=1;
   const dv=derived(S),I=E.goal/S.target,P=effParts(S,dv);
   S.parts=P;
+  let cm=1,ce=1;
+  if(E.cad){const o=cadOpt(S.target),x=(S.cad-o)/o;cm=x<0?1-3*x:1-1.5*Math.min(x,.06);ce=1+2*Math.max(0,x-.05)+Math.max(0,-x-.05)}
   const g=gradeOf(E.hills,S.d/1000),gv=g>0?1-0.03*g:1+0.012*-g,ge=g>0?1+0.045*g:1-0.02*-g;S.grade=g;
   const eff=Math.max(0.4,P.glyco*P.dehy*P.heat*P.na*P.gi*P.musc)*(S.cafT>0?1.02:1);
   S.fastT-=dt;S.cafT-=dt;
@@ -436,7 +446,7 @@ function step(S){
   while(S.kmTimes.length<=k)S.kmTimes.push(S.t);
   if(!S.midT&&S.d>=DIST/2)S.midT=S.t;
   const km=S.d/1000;
-  const perKm=MO.burn*E.shoe.e*ge*Math.pow(I,1.6)*(1+0.012*Math.max(0,E.T-12));
+  const perKm=MO.burn*E.shoe.e*ge*ce*Math.pow(I,1.6)*(1+0.012*Math.max(0,E.T-12));
   S.store=Math.max(0,S.store-perKm*dd/1000);
   if(S.gut>0){const a=Math.min(S.gut,(S.fastT>0?1.9:1.3)/60*dt);S.gut-=a;const q=a*0.27,room=100-S.store,u=Math.min(q,room);S.store+=u;S.wasted+=q-u}
   const lph=(0.55+0.035*(E.T-10))*(0.55+0.45*I*I);
@@ -445,7 +455,7 @@ function step(S){
   S.Tc+=(tT-S.Tc)*KTC;
   let rate=0.9*(1+0.5*smooth(25,35,km))*(S.store<20?1.4:1)*(dv.def>3?1.3:1);
   rate+=55*Math.pow(Math.max(0,I-1),1.5)*(km<DIST/4000?1.5:1);
-  rate*=MO.mm*E.shoe.m*E.pm*gMus(g);
+  rate*=MO.mm*E.shoe.m*E.pm*gMus(g)*cm;
   if(I<0.93)rate-=0.35;
   S.M=Math.max(0,S.M+rate*dd/1000);
   if(S.gut>35)S.GI+=(S.gut-35)*0.45*dt/60;
@@ -466,7 +476,7 @@ function markWashed(S,type){
   S.lastDrinkT=S.t;S.lastDrinkType=type;
   for(const p of S.pending){if(!p.washed){p.washed=true;S.gelWashed++;if(type==='i')S.GI+=5}}
 }
-/* 조작 한 번: g 젤, w 물, i 이온음료, s 스펀지, u 빠르게(-5초), d 느리게(+5초). 실제로 적용된 조작만 기록한다. */
+/* 조작 한 번: g 젤, w 물, i 이온음료, s 스펀지, u 빠르게(-5초), d 느리게(+5초), c 케이던스 +2, k 케이던스 -2. 실제로 적용된 조작만 기록한다. */
 function act(S,code){
   if(S.over)return false;
   const E=S.E;
@@ -474,6 +484,12 @@ function act(S,code){
     const nt=clamp(S.target+(code==='u'?-5:5),E.goal-90,E.goal+150);
     if(nt===S.target)return false;
     S.target=nt;S.log.push([S.t,code]);return true;
+  }
+  if(code==='c'||code==='k'){
+    if(!E.cad)return false;
+    const n=clamp(S.cad+(code==='c'?2:-2),150,200);
+    if(n===S.cad)return false;
+    S.cad=n;S.log.push([S.t,code]);return true;
   }
   if(code==='g'){
     if(S.gels<=0){S.ev.push(['nogel']);return false}
@@ -509,7 +525,7 @@ function replay(c,log){
   const S=create(c);if(!S)return null;
   if(!Array.isArray(log)||log.length>30000)return null;
   let prev=0;
-  for(const a of log){if(!Array.isArray(a)||a.length!==2||!Number.isInteger(a[0])||a[0]<prev||a[0]>30000||typeof a[1]!=='string'||'gwisud'.indexOf(a[1])<0||a[1].length!==1)return null;prev=a[0]}
+  for(const a of log){if(!Array.isArray(a)||a.length!==2||!Number.isInteger(a[0])||a[0]<prev||a[0]>30000||typeof a[1]!=='string'||'gwisudck'.indexOf(a[1])<0||a[1].length!==1)return null;prev=a[0]}
   let i=0;
   while(!S.over){
     while(i<log.length&&log[i][0]<=S.t){act(S,log[i][1]);i++}
@@ -537,7 +553,7 @@ function result(S){
   else if(ok){const Tg=E.goal*E.DIST/1000;place=1+[.975,.995,1.03].filter(x=>x*Tg<S.T).length;earn=Math.round((PRIZE[place]||30)*PMUL[E.m])}
   return {finished:ok,why:S.end,T:S.T,d:Math.min(S.d,E.DIST),M:S.maxM,score,n,place,earn,gels:S.gelCount,w:S.cups.w,i:S.cups.i,used:S.used};
 }
-return {ZONE,WASHWIN,MODES,RUNNERS,WEATHERS,COURSES,FACT,SHOES,GELS,BELT,gMus,profCalc,goalOf,gradeOf,makeBag,create,derived,effParts,zone,nextSt,cnt,step,act,replay,checks,result};
+return {ZONE,WASHWIN,MODES,RUNNERS,WEATHERS,COURSES,FACT,SHOES,GELS,BELT,gMus,cadOpt,profCalc,goalOf,gradeOf,makeBag,create,derived,effParts,zone,nextSt,cnt,step,act,replay,checks,result};
 })();
 /*SIM-END*/
 const {ZONE,WASHWIN,MODES,RUNNERS,WEATHERS,COURSES,FACT,SHOES,GELS,BELT,gMus}=SIM;
@@ -598,7 +614,7 @@ const srcLinks=ids=>ids.map(i=>`<a href="${L[i][1]}" target="_blank" rel="noopen
 
 /* ---------- 상태 (계산은 SIM 코어가 담당: 서버가 같은 코드로 다시 계산해 검증) ---------- */
 function newState(demo,srv){
-  const s=SIM.create({m:cfg.m,c:cfg.c,r:cfg.r,w:cfg.w,shoe:demo?'cush':srv?srv.shoe:SV.shoe,bag:demo?Array(MO.gels).fill('normal'):srv?srv.bag:SIM.makeBag(SV.gels,SV.belt),prof:SV.prof,demo:!!demo});
+  const s=SIM.create({v:2,m:cfg.m,c:cfg.c,r:cfg.r,w:cfg.w,shoe:demo?'cush':srv?srv.shoe:SV.shoe,bag:demo?Array(MO.gels).fill('normal'):srv?srv.bag:SIM.makeBag(SV.gels,SV.belt),prof:SV.prof,demo:!!demo});
   s.others=mkOthers();
   return Object.assign(s,{demo:demo||null,run:srv?srv.run:null,botCd:0,botGel:{},shown:{},overFlags:{},vis:0});
 }
@@ -666,6 +682,8 @@ function doAct(code){
   const ok=SIM.act(S,code);drain();
   if(code==='u')float(ok?'스피드 업!'+(PORT?'':' '+fmtP(S.target)+'/km'):'더 빠르게는 안 돼요','#fb7185');
   else if(code==='d')float(ok?'페이스 다운'+(PORT?'':' '+fmtP(S.target)+'/km'):'더 느리게는 안 돼요','#7dd3fc');
+  else if(code==='c')float(ok?'케이던스 업! '+S.cad:'더 높일 수 없어요','#c4b5fd');
+  else if(code==='k')float(ok?'케이던스 다운 '+S.cad:'더 낮출 수 없어요','#a5b4fc');
 }
 function actGel(){doAct('g')}
 function actDrink(type){doAct(type)}
@@ -677,6 +695,7 @@ function bot(dt){
   if(!S.demo)return;
   const hot=WX.T>=22,ns=nextStation(),toSt=ns?ns*1000-S.d:9e9,zs=inZoneStation();
   if(S.demo==='good'){
+    S.cad=2*Math.round(SIM.cadOpt(S.target)*1.04/2);
     const first=DIST/14;
     S.target=R.goal+(S.d<first?8:-11)+(S.Tc>39.4?8:0)+(S.store<30?10:0)-(S.d>MO.sprint&&S.store>35&&S.Tc<39.2&&S.M<60?8:0);
     const maxGel=MO.kind==='10k'?0:MO.kind==='half'?2:99;
@@ -713,6 +732,8 @@ function float(text,color){fxAction(color);if(floats.length&&floats[floats.lengt
 function coach(){
   const dv=derived(),I=R.goal/S.target,km=S.d/1000,ns=nextStation(),m=MO.kind;
   const f=(id,...a)=>{if(!S.overFlags[id]){S.overFlags[id]=1;toast(id,...a)}};
+  if(km>0.6)f('cad0','케이던스는 ← → 로 조절','케이던스는 분당 걸음 수입니다. 낮으면 보폭이 커져 착지 충격과 부상 위험이 커집니다. 적정값이나 조금 높게 유지하세요.','good');
+  if(km>1.6&&S.cad<SIM.cadOpt(S.target)*.97)f('cadlow','케이던스가 낮아요','지금 페이스에는 보폭이 너무 큽니다. → 키로 케이던스를 올려 착지 충격을 줄이세요. 페이스를 올리면 적정값도 올라갑니다.','warn');
   if(cfg.m==='full')COURSES[cfg.c].ev.forEach((e,i)=>{if(km>=e[0])f('ev'+i,e[1],e[2],e[3])});
   if(S.t>3){
     if(MO.train)f('start',MO.name+' 훈련 시작',MO.tip,'good',cfg.m==='t25'?'fuel':'pace');
@@ -781,6 +802,7 @@ function hud(){
   $('#tgtv').textContent=fmtP(S.target);
   $('#actp').textContent=S.stopT>0?'정지':fmtP(S.pace);
   $('#avgp').textContent=S.d>200?fmtP(S.t/(S.d/1000)):'--:--';
+  const cOpt=SIM.cadOpt(S.target),cDev=(S.cad-cOpt)/cOpt;{const e=$('#cadv');e.textContent=S.cad+(PORT?'':' · 적정 '+Math.round(cOpt));e.style.color=cDev<-.03||cDev>.07?'#fbbf24':'#4ade80'}
   const hr=Math.min(198,Math.round(95+68*Math.pow(I,1.3)+5*dv.def+3*Math.max(0,S.Tc-38)+(S.store<25?8:0)));
   $('#hr').textContent=hr;
   $('#wx').textContent=WX.T+'°C';
@@ -802,7 +824,7 @@ function hud(){
   e.gi.v.textContent=Math.round(S.GI)+(PORT?'':' / 100');e.gi.f.style.width=S.GI+'%';e.gi.f.style.background=col(S.GI,35,60);
   e.gi.s.textContent='위 속 탄수화물 '+Math.round(S.gut)+'g';
   const P=S.parts,ch=[];
-  if(P.glyco<1)ch.push('벽(에너지)');if(P.dehy<1)ch.push('탈수');if(P.heat<1)ch.push('열');if(P.na<1)ch.push('저나트륨');if(P.gi<1)ch.push('위장');if(P.musc<1)ch.push('근육 피로');
+  if(P.glyco<1)ch.push('벽(에너지)');if(P.dehy<1)ch.push('탈수');if(P.heat<1)ch.push('열');if(P.na<1)ch.push('저나트륨');if(P.gi<1)ch.push('위장');if(P.musc<1)ch.push('근육 피로');if(cDev<-.03)ch.push('케이던스 낮음 · 부상↑');if(cDev>.07)ch.push('케이던스 과다 · 에너지↑');
   $('#chips').innerHTML=ch.length?ch.map(c=>`<span class="chip">${c}</span>`).join(''):'<span class="chip good">없음</span>';
   /* 급수대 안내 */
   const z=inZoneStation(),sb=$('#stbanner'),ns=nextStation();
@@ -919,6 +941,53 @@ function fxFront(sp){
   cx.globalAlpha=1;
   if(FX.flash>0){cx.fillStyle='rgba(255,255,255,'+FX.flash.toFixed(3)+')';cx.fillRect(-200,-3200,LW+400,4600);FX.flash=Math.max(0,FX.flash-dt*1.4)}
 }
+/* ---------- 그래픽 2단계: 원경·조명·관중·도로 질감 ---------- */
+function fx2Far(d,th,sk,p){
+  const o=d*PXM*0.025,base=th.mt||(cfg.w==='hot'?'#c9d6a6':'#9db8c9');
+  cx.fillStyle=mixC(base,'#ffffff',.5);cx.beginPath();cx.moveTo(0,660);
+  for(let x=0;x<=LW;x+=30){cx.lineTo(x,470-90*Math.sin((x+o)/410+2)-46*Math.sin((x+o)/173))}
+  cx.lineTo(LW,660);cx.fill();
+  const hz=cx.createLinearGradient(0,430,0,660);hz.addColorStop(0,'rgba(255,255,255,0)');hz.addColorStop(1,'rgba(255,255,255,.38)');cx.fillStyle=hz;cx.fillRect(0,430,LW,230);
+  cx.strokeStyle='rgba(30,41,59,.55)';cx.lineWidth=3;cx.lineCap='round';
+  for(let i=0;i<5;i++){const bx=((FX.t*(26+i*5)+i*470)%(LW+300))-150,by=170+i*34+Math.sin(FX.t*1.3+i)*10,w=Math.sin(FX.t*7+i*2)*5;
+    cx.beginPath();cx.moveTo(bx-11,by-w);cx.lineTo(bx,by+3);cx.lineTo(bx+11,by-w);cx.stroke()}
+}
+function fx2Bunting(off){
+  const cs=['#ef4444','#f59e0b','#22c55e','#3b82f6','#ec4899','#f8fafc'];
+  cx.strokeStyle='rgba(15,23,42,.55)';cx.lineWidth=2;
+  for(let s=Math.floor(off/420)-1;s<Math.ceil((off+LW)/420)+1;s++){
+    const x0=s*420-off;cx.beginPath();cx.moveTo(x0,640);cx.quadraticCurveTo(x0+210,668,x0+420,640);cx.stroke();
+    cx.fillStyle='#64748b';cx.fillRect(x0-3,640,6,40);
+    for(let j=1;j<12;j++){const t=j/12,x=x0+420*t,y=640+56*t*(1-t)+1,sw=Math.sin(FX.t*3+j+s)*3;
+      cx.fillStyle=cs[(j+s*5+600)%6];cx.beginPath();cx.moveTo(x-9,y);cx.lineTo(x+9,y);cx.lineTo(x+sw,y+20);cx.fill()}
+  }
+}
+function fx2Road(d){
+  const g=cx.createLinearGradient(0,736,0,790);g.addColorStop(0,'rgba(0,0,0,.34)');g.addColorStop(1,'rgba(0,0,0,0)');cx.fillStyle=g;cx.fillRect(0,736,LW,54);
+  cx.fillStyle='rgba(255,255,255,.4)';cx.fillRect(0,772,LW,4);
+  const o=d*PXM;
+  for(let i=Math.floor(o/46)-1;i<Math.ceil((o+LW)/46)+1;i++){const x=i*46-o+hash(i)*30,y=790+hash(i+11)*270;
+    cx.fillStyle=hash(i+5)>.5?'rgba(255,255,255,.07)':'rgba(0,0,0,.12)';cx.fillRect(x,y,10+hash(i+3)*26,3)}
+}
+function fx2Gate(x,fin){
+  for(let r=0;r<29;r++)for(let c=0;c<2;c++){cx.fillStyle=(r+c)%2?'#f8fafc':'#111827';cx.fillRect(x-12+c*12,736+r*12,12,12)}
+  const cs=fin?['#facc15','#ef4444','#22c55e','#3b82f6']:['#f8fafc','#3b82f6'];
+  for(const sd of[-171,171])for(let i=0;i<3;i++){const bx=x+sd+(i-1)*22+Math.sin(FX.t*1.7+i+sd)*5,by=432-(i%2)*20+Math.sin(FX.t*2.2+i)*4;
+    cx.strokeStyle='rgba(51,65,85,.7)';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(x+sd,470);cx.lineTo(bx,by+17);cx.stroke();
+    cx.fillStyle=cs[i%cs.length];cx.beginPath();cx.ellipse(bx,by,14,17,0,0,7);cx.fill();cx.fillStyle='rgba(255,255,255,.45)';cx.beginPath();cx.ellipse(bx-5,by-6,3.5,5,0,0,7);cx.fill()}
+}
+function fx2Light(){
+  const hot=cfg.w==='hot',sx=LW*.8,sy=150;
+  cx.save();cx.globalCompositeOperation='lighter';
+  const g=cx.createRadialGradient(sx,sy,40,sx,sy,1250);g.addColorStop(0,hot?'rgba(255,214,120,.22)':'rgba(255,240,205,.15)');g.addColorStop(1,'rgba(255,240,205,0)');
+  cx.fillStyle=g;cx.fillRect(0,0,LW,1080);cx.restore();
+  const b=cx.createLinearGradient(0,960,0,1080);b.addColorStop(0,'rgba(8,12,24,0)');b.addColorStop(1,'rgba(8,12,24,.3)');cx.fillStyle=b;cx.fillRect(0,960,LW,120);
+}
+let _vg=null,_vk='';
+function fx2Vig(){
+  const k=W+'x'+H;if(k!==_vk){_vk=k;_vg=cx.createRadialGradient(W/2,H*.55,Math.min(W,H)*.45,W/2,H*.55,Math.max(W,H)*.85);_vg.addColorStop(0,'rgba(8,12,28,0)');_vg.addColorStop(1,'rgba(8,12,28,.34)')}
+  const dpr=Math.min(2,devicePixelRatio||1);cx.save();cx.scale(dpr,dpr);cx.fillStyle=_vg;cx.fillRect(0,0,W,H);cx.restore();
+}
 let phase=0,lay=0;
 function drawScene(dtr){
   if(PORT){if(++lay%90===0)resize();cx.save();cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#2d3340';cx.fillRect(0,0,cv.width,cv.height);cx.restore()}
@@ -929,7 +998,7 @@ function drawScene(dtr){
   cx.fillStyle=g;cx.fillRect(0,-3000,LW,4080);
   /* 태양 */
   cx.fillStyle=cfg.w==='hot'?'#ffd166':'#fff3c4';cx.beginPath();cx.arc(LW*0.8,cfg.w==='cool'?260-p*140:150,cfg.w==='hot'?80:56,0,7);cx.fill();
-  fxSky(d,p);
+  fxSky(d,p);fx2Far(d,th,sk,p);
   /* 먼 산 */
   const off1=d*PXM*0.06;
   cx.fillStyle=th.mt||(cfg.w==='hot'?'#c9d6a6':'#9db8c9');cx.beginPath();cx.moveTo(0,660);
@@ -940,13 +1009,13 @@ function drawScene(dtr){
   if(th.lake){cx.fillStyle=th.lake;cx.fillRect(0,596,LW,80);cx.fillStyle='rgba(255,255,255,.35)';for(let i=0;i<LW/90+1;i++)cx.fillRect(i*90-(off2%90),612+(i%3)*18,40,3)}
   drawLandmarks(th,off2);
   for(let i=Math.floor(off2/95)-1;i<Math.ceil((off2+LW)/95)+1;i++){
-    const h=(90+hash(i)*190)*th.bh,x=i*95-off2;cx.fillStyle=mixC(th.b1,th.b2,hash(i+9));cx.fillRect(x,650-h,80,h);
+    const h=(90+hash(i)*190)*th.bh,x=i*95-off2;cx.fillStyle=mixC(th.b1,th.b2,hash(i+9));cx.fillRect(x,650-h,80,h);cx.fillStyle='rgba(0,0,0,.14)';cx.fillRect(x+62,650-h,18,h);cx.fillStyle='rgba(255,255,255,.22)';cx.fillRect(x,650-h,80,4);if(hash(i+21)>.6){cx.fillStyle='rgba(30,41,59,.55)';cx.fillRect(x+34,650-h-22,4,22);cx.fillRect(x+12,650-h-8,18,8)}
     cx.fillStyle='rgba(255,255,255,.35)';for(let r=0;r<h/34;r++)for(let c=0;c<3;c++)if(hash(i*7+r*3+c)>.4)cx.fillRect(x+10+c*24,650-h+10+r*34,12,16);
   }
   /* 나무 */
   const off3=d*PXM*0.6;
   for(let i=Math.floor(off3/210)-1;i<Math.ceil((off3+LW)/210)+1;i++){
-    const x=i*210-off3+hash(i)*70;cx.fillStyle='#6b4a2f';cx.fillRect(x-6,600,12,80);cx.fillStyle=th.tree?th.tree[Math.floor(hash(i+3)*th.tree.length)]:(cfg.w==='cool'?'#d98c3f':'#4f9a4a');cx.beginPath();cx.arc(x,585,48,0,7);cx.arc(x-28,610,32,0,7);cx.arc(x+28,610,32,0,7);cx.fill();
+    const x=i*210-off3+hash(i)*70;cx.fillStyle='#6b4a2f';cx.fillRect(x-6,600,12,80);cx.fillStyle=th.tree?th.tree[Math.floor(hash(i+3)*th.tree.length)]:(cfg.w==='cool'?'#d98c3f':'#4f9a4a');cx.beginPath();cx.arc(x,585,48,0,7);cx.arc(x-28,610,32,0,7);cx.arc(x+28,610,32,0,7);cx.fill();cx.fillStyle='rgba(255,255,255,.17)';cx.beginPath();cx.arc(x-13,571,25,0,7);cx.fill();cx.fillStyle='rgba(0,0,0,.13)';cx.beginPath();cx.arc(x+20,620,25,0,7);cx.fill();cx.fillStyle='rgba(0,0,0,.14)';cx.beginPath();cx.ellipse(x,679,44,7,0,0,7);cx.fill();
   }
   /* 인도·관중 */
   cx.fillStyle='#cfc8bb';cx.fillRect(0,672,LW,60);
@@ -955,13 +1024,17 @@ function drawScene(dtr){
     if(hash(i*3)<.28)continue;const x=i*44-off4+hash(i)*20,bob=Math.sin(performance.now()/160+i)*4*(hash(i+2)>.5?1:0);
     cx.fillStyle=['#e76f51','#2a9d8f','#e9c46a','#264653','#f4a261','#8ecae6'][Math.floor(hash(i+5)*6)];
     cx.fillRect(x-8,682+bob,16,32);cx.fillStyle='#f0c9a4';cx.beginPath();cx.arc(x,675+bob,9,0,7);cx.fill();
+    cx.fillStyle=['#2b2118','#4a3424','#111827','#7c5a3a'][Math.floor(hash(i+13)*4)];cx.beginPath();cx.arc(x,673+bob,9.5,Math.PI,0);cx.fill();
+    if(bob||hash(i+7)>.55){const wv=Math.sin(performance.now()/150+i*2)*6;cx.strokeStyle='#f0c9a4';cx.lineWidth=4;cx.lineCap='round';cx.beginPath();cx.moveTo(x-7,688+bob);cx.lineTo(x-14+wv,667+bob);cx.moveTo(x+7,688+bob);cx.lineTo(x+14-wv,667+bob);cx.stroke()}
   }
+  fx2Bunting(off4*.8);
   cx.fillStyle='#e8eef5';cx.fillRect(0,722,LW,8);cx.fillStyle='#3b82f6';cx.fillRect(0,730,LW,6);
   cx.textAlign='center';cx.font='700 20px "Noto Sans KR"';for(let i=Math.floor(off4/1500)-1;i<Math.ceil((off4+LW)/1500)+1;i++){const x=i*1500-off4+400;cx.fillStyle='#0f1a2e';cx.fillRect(x-150,694,300,34);cx.fillStyle='#fff';cx.fillText(PROMO.channel?'▶ '+PROMO.channel:'마라톤 완주 챌린지',x,718)}cx.textAlign='left';
   /* 도로 */
   const rg=cx.createLinearGradient(0,736,0,1080);rg.addColorStop(0,'#475062');rg.addColorStop(1,'#2d3340');cx.fillStyle=rg;cx.fillRect(0,736,LW,344);
   cx.fillStyle='rgba(255,255,255,.55)';
   const dash=140,od=(d*PXM)%dash;for(let x=-od;x<LW;x+=dash)cx.fillRect(x,1010,70,8);
+  fx2Road(d);
   const RX=LW*(PORT?0.27:0.40),sx=m=>RX+(m-d)*PXM;
   /* km 표지·급수대 */
   const k0=Math.max(0,Math.floor((d-RX/PXM)/1000)),k1=Math.min(Math.floor(DIST/1000),Math.ceil((d+(LW-RX)/PXM)/1000));
@@ -982,14 +1055,14 @@ function drawScene(dtr){
   }
   for(const [m,t] of [[0,th.start||'START'],...(cfg.m==='full'?[[21097.5,'하프 21.1km']]:[]),[DIST,'FINISH '+MO.fin]]){
     const x=sx(m);if(x<-300||x>LW+300)continue;
-    cx.fillStyle='#e11d48';cx.fillRect(x-170,470,340,64);cx.fillStyle='#fff';cx.font='900 34px "Noto Sans KR"';cx.fillText(t,x,514);cx.fillStyle='#334155';cx.fillRect(x-176,470,10,270);cx.fillRect(x+166,470,10,270);
+    cx.fillStyle='#e11d48';cx.fillRect(x-170,470,340,64);cx.fillStyle='#fff';cx.font='900 34px "Noto Sans KR"';cx.fillText(t,x,514);cx.fillStyle='#334155';cx.fillRect(x-176,470,10,270);cx.fillRect(x+166,470,10,270);if(m===0||m===DIST)fx2Gate(x,m===DIST);
   }
   cx.textAlign='left';
-  fxGround(d,fsp,sx);
+  fxGround(d,fsp,sx);fx2Light();
   /* 러너 */
   if(S){
     const sp=S.stopT>0?0:clamp(Math.sqrt(R.goal/S.pace),0.3,1.7);
-    phase+=dtr*11*sp;
+    phase+=dtr*11*sp*(S.cad?S.cad/166:1);
     if(S.others){const tt=S.t+(running&&!S.over?acc:0);
       for(const o of S.others){const od=tt*1000/o.pace+o.off;if(od>=DIST)continue;const x=sx(od);if(x<-220||x>LW+220)continue;
         const sc=.74+.06*o.lane,yy=868+o.lane*16;
@@ -998,6 +1071,7 @@ function drawScene(dtr){
       if(ghostOn()){const gd=ghostD(tt);if(gd<DIST){const x=sx(gd);if(x>-220&&x<LW+220){
         cx.save();cx.translate(x,912);cx.scale(.92,.92);cx.globalAlpha=.8;drawRunner(0,0,phase+2.2,1,GHOST.st,'#facc15');cx.restore();
         const nm='도전 상대 '+GHOST.nick;cx.font='900 24px "Noto Sans KR"';cx.textAlign='center';const tw=cx.measureText(nm).width+24;cx.fillStyle='#facc15';cx.fillRect(x-tw/2,912-345,tw,36);cx.fillStyle='#111827';cx.fillText(nm,x,912-319)}}}}
+    if(sp>1.03&&running&&!paused)for(const q of[2,1]){cx.save();cx.globalAlpha=.09;drawRunner(RX-34*q,930,phase-.3*q,sp,S);cx.restore()}
     drawRunner(RX,930,phase,sp,S);fxRunner(RX,930,sp,phase,S);
     fxFront(fsp);
     /* 떠다니는 텍스트 */
@@ -1010,6 +1084,7 @@ function drawScene(dtr){
   }
   /* 비네팅 */
   cx.setTransform(1,0,0,1,0,0);
+  fx2Vig();
   if(S){
     const a1=S.store<25?(1-S.store/25)*.55:0,a2=S.Tc>39.4?clamp((S.Tc-39.4)/1.2,0,1)*.5:0;
     const mk=(c,a)=>{const gg=cx.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,H*.9);gg.addColorStop(0,'rgba(0,0,0,0)');gg.addColorStop(1,c.replace('A',a.toFixed(2)));cx.fillStyle=gg;cx.fillRect(0,0,W,H)};
@@ -1026,7 +1101,7 @@ function drawRunner(x,y,ph,sp,st,col){
   const lean=bonk?.30:.12+.1*(sp-1),bob=Math.abs(Math.sin(ph))*4*(st.stopT>0?0:1);
   const hipY=-92-bob,hipX=0;
   cx.lineCap='round';cx.lineJoin='round';
-  const leg=(p,c)=>{const a=Math.sin(p)*(bonk?.45:.85),k=Math.max(0,Math.sin(p+1.1))*(bonk?.6:1.3)+.15;
+  const leg=(p,c)=>{const a=Math.sin(p)*(bonk?.45:.85*(st.cad?clamp(Math.pow(166/st.cad,1.6),.72,1.3):1)),k=Math.max(0,Math.sin(p+1.1))*(bonk?.6:1.3)+.15;
     const kx=hipX+Math.sin(a)*46,ky=hipY+Math.cos(a)*46;const b=a-k;const fx=kx+Math.sin(b)*46,fy=Math.min(0,ky+Math.cos(b)*46);
     const far=c==='#cbd5e1';
     cx.strokeStyle=tier===0?(far?'#7c8696':'#939dac'):tier>=3?(far?'#d9b48f':skin):c;cx.lineWidth=tier===0?20:15;cx.beginPath();cx.moveTo(hipX,hipY);cx.lineTo(kx,ky);cx.stroke();
@@ -1373,7 +1448,7 @@ function begin(demo){
   if(demo||NET.dead)return launch(demo,null);
   if(NET.starting)return;NET.starting=true;
   const btn=$('#goBtn'),lab=btn.innerHTML;btn.disabled=true;btn.textContent='서버 연결 중…';
-  api('start',{cfg:{m:cfg.m,c:cfg.c,r:cfg.r,w:cfg.w},prof:cfg.r==='me'?SV.prof:null}).then(j=>{setPlayer(j.player);return {run:j.run,bag:j.bag,shoe:j.shoe}},()=>null)
+  api('start',{cfg:{v:2,m:cfg.m,c:cfg.c,r:cfg.r,w:cfg.w},prof:cfg.r==='me'?SV.prof:null}).then(j=>{setPlayer(j.player);return {run:j.run,bag:j.bag,shoe:j.shoe}},()=>null)
     .then(srv=>{NET.starting=false;btn.disabled=false;btn.innerHTML=lab;launch(null,srv)});
 }
 function launch(demo,srv){
@@ -1403,19 +1478,20 @@ addEventListener('keydown',e=>{
   if(/INPUT|TEXTAREA/.test(e.target.tagName))return;
   if(e.target.tagName==='BUTTON'&&e.code==='Space'){e.preventDefault()}
   const k=e.key.toLowerCase();
-  if(k==='arrowup'){e.preventDefault();actPace(-5)}else if(k==='arrowdown'){e.preventDefault();actPace(5)}
+  if(k==='arrowleft'){e.preventDefault();doAct('k')}else if(k==='arrowright'){e.preventDefault();doAct('c')}
+  else if(k==='arrowup'){e.preventDefault();actPace(-5)}else if(k==='arrowdown'){e.preventDefault();actPace(5)}
   else if(k==='g')actGel();else if(k==='w')actDrink('w');else if(k==='e')actDrink('i');else if(k==='s')actDrink('s');
   else if(e.code==='Space'){e.preventDefault();togglePause()}else if(k==='f')fs();
 });
 $('#bGel').onclick=actGel;$('#bW').onclick=()=>actDrink('w');$('#bE').onclick=()=>actDrink('i');$('#bS').onclick=()=>actDrink('s');
-$('#bUp').onclick=()=>actPace(-5);$('#bDn').onclick=()=>actPace(5);$('#bPause').onclick=togglePause;$('#bFs').onclick=fs;
+$('#bCk').onclick=()=>doAct('k');$('#bCc').onclick=()=>doAct('c');$('#bUp').onclick=()=>actPace(-5);$('#bDn').onclick=()=>actPace(5);$('#bPause').onclick=togglePause;$('#bFs').onclick=fs;
 $('#bSpd').onclick=()=>{const i=(SPEEDS.indexOf(cfg.s)+1)%SPEEDS.length;cfg.s=SPEEDS[i];applyCfg()};
 $('#goBtn').onclick=()=>begin(null);$('#demoGood').onclick=()=>begin('good');$('#demoBad').onclick=()=>begin('bad');$('#casesBtn').onclick=openCases;
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&!paused)togglePause()});
 resize();applyCfg();pfInit();buildStart();buildHud();syncState();loadGhost();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(resize);
 requestAnimationFrame(loop);
-window.__g={SUPA,PROMO,SV,SHOES,save,cfg,get S(){return S},set:(m,r,w,s,c)=>{cfg.m=m;cfg.r=r;cfg.w=w;cfg.s=s;cfg.c=c||'std';applyCfg()},begin:d=>{applyCfg();S=newState(d);running=true;paused=false},step:n=>{for(let i=0;i<n&&S&&!S.over;i++)tick()},coach,actGel,actDrink,actPace,NET,SIM,drawRunner,get GHOST(){return GHOST},get R(){return R}};
+window.__g={SUPA,PROMO,SV,SHOES,save,cfg,get S(){return S},set:(m,r,w,s,c)=>{cfg.m=m;cfg.r=r;cfg.w=w;cfg.s=s;cfg.c=c||'std';applyCfg()},begin:d=>{applyCfg();S=newState(d);running=true;paused=false},step:n=>{for(let i=0;i<n&&S&&!S.over;i++)tick()},coach,actGel,actDrink,actPace,doAct,NET,SIM,drawRunner,get GHOST(){return GHOST},get R(){return R}};
 })();
 </script>
 </body>
