@@ -71,6 +71,11 @@ const KTC=1-Math.exp(-1/1200);
 /* 케이던스(분당 걸음 수) = 속도 ÷ 보폭. 조절하는 것은 페이스와 보폭(cm)이고 케이던스는 계산값이다. v2 설정에서만 계산에 반영한다 */
 const cadOpt=t=>clamp(150+1.7*3600/t,156,190);
 const cadOf=S=>6e6/S.target/S.stride;
+/* 언덕 구간(v4부터): 종목마다 중간에 오르막과 내리막이 한두 번 나온다. [시작km, 끝km, 경사%] */
+const HILLS={t5:[[2,2.6,3],[2.6,3.2,-3]],t10:[[6,6.8,3],[6.8,7.6,-3]],t25:[[10,11,3],[11,12,-3],[18,19,2.5],[19,20,-2.5]],'10k':[[5.6,6.4,3],[6.4,7.2,-3]],half:[[8,9,3],[9,10,-3],[15.5,16.5,2.5],[16.5,17.5,-2.5]],full:[[18,19.5,3],[19.5,21,-3],[30.5,31.5,2.5],[31.5,32.5,-2.5]]};
+function hillsOf(m,course,v){if(m==='full'&&course!=='std')return COURSES[course].hills;return v>=4?HILLS[m]||[]:[]}
+/* 오르막에서는 보폭을 줄여 잔발로 가야 한다: 경사 1%마다 적정 케이던스 +2% */
+const cadTarget=S=>cadOpt(S.target)*(S.E.hc&&S.grade>0?1+0.02*S.grade:1);
 function profCalc(p){
   p=p||{};
   const h=clamp(+p.h||170,130,210),w=clamp(+p.w||65,35,150),K=clamp(+p.km||0,0,200);
@@ -126,7 +131,7 @@ function create(c){
   const course=c.m==='full'?c.c:'std';
   if(!COURSES[course]||c.bag.length>6||c.bag.some(t=>!GELS[t]))return null;
   const pc=c.r==='me'?profCalc(c.prof):null,goal=goalOf(c.m,c.r,c.prof);
-  const E={m:c.m,MO,DIST:MO.dist,ST:MO.st,GELST:MO.gelst,CAP:MO.cap,goal,T:WEATHERS[c.w].T,pm:pc?pc.m:1,pw:pc?pc.w:70,hills:c.m==='full'?COURSES[course].hills:[],shoe:SHOES[c.shoe],cad:c.v>=2?1:0};
+  const E={m:c.m,MO,DIST:MO.dist,ST:MO.st,GELST:MO.gelst,CAP:MO.cap,goal,T:WEATHERS[c.w].T,pm:pc?pc.m:1,pw:pc?pc.w:70,hills:hillsOf(c.m,course,c.v|0),hc:c.v>=4?1:0,shoe:SHOES[c.shoe],cad:c.v>=2?1:0};
   const st=c.v>=3&&c.st&&typeof c.st==='object'?{fat:clamp(+c.st.fat||0,0,100),leg:clamp(c.st.leg|0,0,5),core:clamp(c.st.core|0,0,5),calf:clamp(c.st.calf|0,0,5),end:clamp(c.st.end|0,0,10)}:{fat:0,leg:0,core:0,calf:0,end:0};
   E.st=st;E.fm=(1+0.006*st.fat)*(1-0.04*st.leg);E.em=1-0.01*st.end;E.ck=1-0.12*st.core;E.kf=1-0.05*st.calf;
   const CH=c.v>=3&&CHARS[c.ch]||null;E.ch=CH?c.ch:'';E.goal0=goal;if(CH){E.goal=Math.round(goal*CH.g);E.fm*=CH.m;E.em*=CH.e}
@@ -164,8 +169,8 @@ function step(S){
   const dv=derived(S),I=E.goal/S.target,P=effParts(S,dv);
   S.parts=P;
   let cm=1,ce=1;
-  if(E.cad){const o=cadOpt(S.target),x=(cadOf(S)-o)/o;cm=x<0?1-3*x*E.ck:1-1.5*Math.min(x,.06);ce=1+2*Math.max(0,x-.05)+Math.max(0,-x-.05)}
   const g=gradeOf(E.hills,S.d/1000),gv=g>0?1-0.03*g:1+0.012*-g,ge=g>0?1+0.045*g:1-0.02*-g;S.grade=g;
+  if(E.cad){const up=E.hc&&g>0,o=cadOpt(S.target)*(up?1+0.02*g:1),x=(cadOf(S)-o)/o;cm=x<0?1-3*x*E.ck*(up?1+0.4*g:1):1-1.5*Math.min(x,.06);ce=1+2*Math.max(0,x-.05)+Math.max(0,-x-.05)}
   const eff=Math.max(0.4,P.glyco*P.dehy*P.heat*P.na*P.gi*P.musc)*(S.cafT>0?1.02:1);
   S.fastT-=dt;S.cafT-=dt;
   S.eff=eff;
@@ -286,7 +291,7 @@ function result(S){
   else if(ok){const Tg=(E.goal0||E.goal)*E.DIST/1000;place=1+[.975,.995,1.03].filter(x=>x*Tg<S.T).length;earn=Math.round((PRIZE[place]||30)*PMUL[E.m])}
   return {finished:ok,why:S.end,T:S.T,d:Math.min(S.d,E.DIST),M:S.maxM,score,n,place,earn,gels:S.gelCount,w:S.cups.w,i:S.cups.i,used:S.used};
 }
-return {CHARS,RPG,ZONE,WASHWIN,MODES,RUNNERS,WEATHERS,COURSES,FACT,SHOES,GELS,BELT,gMus,cadOpt,cadOf,profCalc,goalOf,gradeOf,makeBag,create,derived,effParts,zone,nextSt,cnt,step,act,replay,checks,result};
+return {HILLS,hillsOf,cadTarget,CHARS,RPG,ZONE,WASHWIN,MODES,RUNNERS,WEATHERS,COURSES,FACT,SHOES,GELS,BELT,gMus,cadOpt,cadOf,profCalc,goalOf,gradeOf,makeBag,create,derived,effParts,zone,nextSt,cnt,step,act,replay,checks,result};
 })();
 
 export default SIM;
