@@ -1079,7 +1079,7 @@ function drawScene(dtr){
     cx.fillStyle='#64748b';cx.fillRect(x-130,596,6,40);cx.fillRect(x+124,596,6,40);
   }
   for(const [m,t] of [[0,th.start||'START'],...(cfg.m==='full'?[[21097.5,'HALF 21.1km']]:[]),[DIST,'FINISH '+MO.fin]]){
-    const x=sx(m);if(x<-300||x>LW+300)continue;
+    const x=sx(m)+(m===0?135:0);if(x<-300||x>LW+300)continue;
     cx.fillStyle='#e11d48';cx.fillRect(x-170,470,340,64);cx.fillStyle='#fff';cx.font='900 34px "Noto Sans KR"';cx.fillText(t,x,514);cx.fillStyle='#334155';cx.fillRect(x-176,470,10,270);cx.fillRect(x+166,470,10,270);if(m===0||m===DIST)fx2Gate(x,m===DIST);
   }
   cx.textAlign='left';
