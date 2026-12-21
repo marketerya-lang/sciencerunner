@@ -89,6 +89,8 @@ function makeBag(inv,belt){
 }
 /* ---------- 캐릭터 성장(RPG): 피로도·휴식·보강운동. 서버와 화면이 같은 규칙을 쓴다 ----------
    r = {fat 피로도 0~100, at 마지막 갱신 시각(ms), leg·core 레벨 0~5, legx·corex 다음 레벨까지 한 횟수, km 누적 거리, day 일차, roll 폼롤러를 한 일차} */
+/* 캐릭터 특성: g 목표 페이스 배수(작을수록 빠름), e 에너지 소모, m 근육 부담(부상) */
+const CHARS={mj:{g:.95,e:1.10,m:1.15},hy:{g:1.06,e:.88,m:.6}};
 const RPG={
   REC:4,MAXLV:5,BLOCK:70,
   REST:{sleep:{fat:-35,day:1},roll:{fat:-10,day:0}},
@@ -127,9 +129,10 @@ function create(c){
   const E={m:c.m,MO,DIST:MO.dist,ST:MO.st,GELST:MO.gelst,CAP:MO.cap,goal,T:WEATHERS[c.w].T,pm:pc?pc.m:1,pw:pc?pc.w:70,hills:c.m==='full'?COURSES[course].hills:[],shoe:SHOES[c.shoe],cad:c.v>=2?1:0};
   const st=c.v>=3&&c.st&&typeof c.st==='object'?{fat:clamp(+c.st.fat||0,0,100),leg:clamp(c.st.leg|0,0,5),core:clamp(c.st.core|0,0,5),calf:clamp(c.st.calf|0,0,5),end:clamp(c.st.end|0,0,10)}:{fat:0,leg:0,core:0,calf:0,end:0};
   E.st=st;E.fm=(1+0.006*st.fat)*(1-0.04*st.leg);E.em=1-0.01*st.end;E.ck=1-0.12*st.core;E.kf=1-0.05*st.calf;
+  const CH=c.v>=3&&CHARS[c.ch]||null;E.ch=CH?c.ch:'';E.goal0=goal;if(CH){E.goal=Math.round(goal*CH.g);E.fm*=CH.m;E.em*=CH.e}
   const bag=c.bag.map(t=>({t,own:c.demo?0:1}));
   return {E,log:[],ev:[],end:null,T:0,v:0,used:{},
-    t:0,d:0,target:goal,stride:Math.round(6e6/goal/(cadOpt(goal)*0.965)),store:100,gut:0,gels:bag.length,bag,shoe:E.shoe,carbG:0,fastT:0,cafT:0,gelCount:0,gelWashed:0,gelEarlyWaste:0,lastGelT:-9999,pending:[],
+    t:0,d:0,target:E.goal,stride:Math.round(6e6/E.goal/(cadOpt(E.goal)*0.965)),store:100,gut:0,gels:bag.length,bag,shoe:E.shoe,carbG:0,fastT:0,cafT:0,gelCount:0,gelWashed:0,gelEarlyWaste:0,lastGelT:-9999,pending:[],
     waterIn:0,ionIn:0,sweat:0,Tc:37.1,M:st.fat*0.2,GI:0,stopT:0,vomits:0,wasted:0,grade:0,
     cups:{w:0,i:0,s:0},stCnt:{},stGel:{},kmTimes:[0],eff:1,pace:goal,parts:{},midT:0,
     minStore:100,maxTc:37.1,minNa:140,maxM:st.fat*0.2,maxGI:0,maxDef:0,maxOver:0,over:false,lastDrinkT:-9999,lastDrinkType:''};
@@ -280,10 +283,10 @@ function result(S){
   let score=0,n=0,place=0,earn=0;
   if(ok){const B=checks(S);n=B.length;score=B.filter(Boolean).length}
   if(tr)earn=Math.round(E.MO.reward*(ok?0.3+0.7*score/n:0.1));
-  else if(ok){const Tg=E.goal*E.DIST/1000;place=1+[.975,.995,1.03].filter(x=>x*Tg<S.T).length;earn=Math.round((PRIZE[place]||30)*PMUL[E.m])}
+  else if(ok){const Tg=(E.goal0||E.goal)*E.DIST/1000;place=1+[.975,.995,1.03].filter(x=>x*Tg<S.T).length;earn=Math.round((PRIZE[place]||30)*PMUL[E.m])}
   return {finished:ok,why:S.end,T:S.T,d:Math.min(S.d,E.DIST),M:S.maxM,score,n,place,earn,gels:S.gelCount,w:S.cups.w,i:S.cups.i,used:S.used};
 }
-return {RPG,ZONE,WASHWIN,MODES,RUNNERS,WEATHERS,COURSES,FACT,SHOES,GELS,BELT,gMus,cadOpt,cadOf,profCalc,goalOf,gradeOf,makeBag,create,derived,effParts,zone,nextSt,cnt,step,act,replay,checks,result};
+return {CHARS,RPG,ZONE,WASHWIN,MODES,RUNNERS,WEATHERS,COURSES,FACT,SHOES,GELS,BELT,gMus,cadOpt,cadOf,profCalc,goalOf,gradeOf,makeBag,create,derived,effParts,zone,nextSt,cnt,step,act,replay,checks,result};
 })();
 
 export default SIM;
