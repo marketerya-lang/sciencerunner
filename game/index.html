@@ -628,7 +628,7 @@ function newState(demo,srv){
 function mkOthers(){
   const race=!MO.train,nm=NAMES[cfg.m]||[],cols=['#64748b','#0ea5e9','#a855f7','#eab308','#14b8a6','#ef4444','#84cc16'];
   const fs=race?[.975,.995,1.03,1.07,1.12,1.18,1.26]:[.97,1.0,1.04,1.09,1.16];
-  return [...fs.map((f,i)=>({n:race&&i<3?nm[i]:'',pace:R.goal*f,col:cols[i],ph:i*1.7,lane:i%3,off:[14,34,-26,-52,56,-78,-100][i],sp:[190,380,-340,-520,570,-700,-880][i],ti:i,bib:String(11+i*7),st:{store:100,Tc:37,M:0,stopT:0,shoe:SHOES[race&&i<3?'light':i%2?'cush':'entry'],bib:String(11+i*7)}})),{n:'형님 (목표 페이스)',pace:R.goal,col:'#eef2f7',ph:2.6,lane:1,off:-12,sp:-165,ti:0,bib:'',st:{store:100,Tc:37,M:0,stopT:0,shoe:SHOES.cush,hy:1}}];
+  return [...fs.map((f,i)=>({n:race&&i<3?nm[i]:'',pace:R.goal*f,col:cols[i],ph:i*1.7,lane:i%3,off:[-24,-40,-58,-76,-92,-110,-128][i],sp:[190,380,-340,-520,570,-700,-880][i],ti:i,bib:String(11+i*7),st:{store:100,Tc:37,M:0,stopT:0,shoe:SHOES[race&&i<3?'light':i%2?'cush':'entry'],bib:String(11+i*7)}})),{n:'형님 (목표 페이스)',pace:R.goal,col:'#eef2f7',ph:2.6,lane:1,off:-34,sp:-165,ti:0,bib:'',st:{store:100,Tc:37,M:0,stopT:0,shoe:SHOES.cush,hy:1}}];
 }
 let GHOST=null;
 const ghostOn=()=>!!GHOST&&S&&(!S.demo||self.__vsDemo)&&GHOST.mode===cfg.m&&(cfg.m!=='full'||GHOST.course===cfg.c);
