@@ -9,6 +9,7 @@
 
 ## 롱폼 (질문과 결론)
 
+- [겨울철 혈압, 새벽 6시 러닝 vs 오후 4시 러닝? 50대 아침 혈압 146 → 131](https://marketerya-lang.github.io/sciencerunner/v/winter-dawn-bp.html): Q. 겨울철 혈압이 높은 50대, 새벽 러닝과 오후 러닝 중 언제 뛰는 게 나을까요? A. 영하 8도의 1월, 달리는 시간을 오후 4시로 옮기고 4주 동안 28일 중 21일을 뛴 52살 형님은 아침 혈압이 146에서 131로 내려갔고, 새벽 6시를 고집한 28살 민재는 28일 중 12일밖에 나가지 못했습니다. 영상: https://www.youtube.com/watch?v=84hOJCxi6yM
 - [50대 러닝 시작, 혈압 경고 받은 현장소장은 어떻게 20년을 뛰었을까? 민재 vs 형님 첫 만남](https://marketerya-lang.github.io/sciencerunner/v/character-intro.html): Q. 50대에 러닝을 시작해도 될까요? A. 32살 첫 건강검진에서 '혈압 주의'를 받은 현장소장 형님은 출근 전 새벽 30분 걷기로 시작해 1년 뒤 천천히 달리기, 20년 뒤 마라톤 완주 11번의 러너가 됐습니다. 영상: https://www.youtube.com/watch?v=xNxHilIgudM
 - [혈당 스파이크, 밥 먹고 10분 걷기 vs 1시간 뒤 달리기? 50대 식후 혈당 198 → 162](https://marketerya-lang.github.io/sciencerunner/v/glucose-spike-walk.html): Q. 혈당 스파이크, 밥 먹고 바로 걷기와 1시간 뒤 달리기 중 뭐가 나을까요? A. 짜장면을 먹은 날, 숟가락을 놓자마자 10분 걸은 52살 형님은 식후 최고 혈당이 198에서 162로 내려갔고, 1시간 뒤 30분 전력으로 달린 28살 민재는 172 그대로였습니다. 영상: https://www.youtube.com/watch?v=70fAxw0zrn4
 - [50대 뱃살빼기, 매일 1시간 걷기 vs 주 3회 20분 달리기? 석 달 뒤 허리 −5cm vs −1cm](https://marketerya-lang.github.io/sciencerunner/v/belly-walk-run.html): Q. 50대 뱃살빼기, 걷기와 달리기 중 뭐가 나을까요? A. 석 달 동안 매일 1시간 빠르게 걸은 52살 형님은 허리 −5cm, 주 3회 20분 전력으로 달린 28살 민재는 −1cm였습니다. 영상: https://www.youtube.com/watch?v=jlF8rGYmC5U
