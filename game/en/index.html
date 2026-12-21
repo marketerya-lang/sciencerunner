@@ -717,7 +717,12 @@ function newState(demo,srv){
 function mkOthers(){
   const race=!MO.train,nm=NAMES[cfg.m]||[],cols=['#64748b','#0ea5e9','#a855f7','#eab308','#14b8a6','#ef4444','#84cc16'];
   const fs=race?[.975,.995,1.03,1.07,1.12,1.18,1.26]:[.97,1.0,1.04,1.09,1.16];
-  return [...fs.map((f,i)=>({n:race&&i<3?nm[i]:'',pace:R.goal*f,col:cols[i],ph:i*1.7,lane:i%3,off:[-24,-40,-58,-76,-92,-110,-128][i],sp:[14,30,-18,-70,-40,-130,-210][i],ti:i,bib:String(11+i*7),st:{store:100,Tc:37,M:0,stopT:0,shoe:SHOES[race&&i<3?'light':i%2?'cush':'entry'],bib:String(11+i*7)}})),SV.ch==='hy'?{n:race?'Minjae':'Minjae (goal pace)',pace:R.goal,...(race?{dist:t=>{const p=R.goal,d1=DIST*.565,t1=d1/1000*.95*p;return t<t1?t*1000/(.95*p):d1+(t-t1)*1000/(1.18*p)},fade:DIST*.565}:{}),col:'#33303a',ph:2.6,lane:1,off:-34,sp:-165,ti:0,bib:'27',st:{store:100,Tc:37,M:0,stopT:0,shoe:SHOES.cush,mjp:1}}:{n:race?'Hyungnim':'Hyungnim (goal pace)',pace:race?R.goal*1.06:R.goal,col:'#eef2f7',ph:2.6,lane:1,off:-34,sp:-165,ti:0,bib:'',st:{store:100,Tc:37,M:0,stopT:0,shoe:SHOES.cush,hy:1}}];
+  return [...fs.map((f,i)=>({n:race&&i<3?nm[i]:'',pace:R.goal*f,col:cols[i],ph:i*1.7,lane:i%3,off:[-24,-40,-58,-76,-92,-110,-128][i],sp:[14,30,-18,-70,-40,-130,-210][i],ti:i,bib:String(11+i*7),st:{store:100,Tc:37,M:0,stopT:0,shoe:SHOES[race&&i<3?'light':i%2?'cush':'entry'],bib:String(11+i*7)}})),SV.ch==='hy'?{n:race?'Minjae':'Minjae (goal pace)',pace:R.goal,...(race?{dist:t=>{const p=R.goal,d1=DIST*.565,t1=d1/1000*.95*p;return t<t1?t*1000/(.95*p):d1+(t-t1)*1000/(1.18*p)},fade:DIST*.565}:{}),col:'#33303a',ph:2.6,lane:1,off:-34,sp:-165,ti:0,bib:'27',st:{store:100,Tc:37,M:0,stopT:0,shoe:SHOES.cush,mjp:1}}:{n:race?'Hyungnim':'Hyungnim (goal pace)',pace:race?R.goal*1.06:R.goal,col:'#eef2f7',ph:2.6,lane:1,off:-34,sp:-165,ti:0,bib:'',st:{store:100,Tc:37,M:0,stopT:0,shoe:SHOES.cush,hy:1}},...pmList()];
+}
+function pmList(){
+  if(cfg.m!=='half'&&cfg.m!=='full')return [];
+  const Tg=R.goal*DIST/1000,step=cfg.m==='half'?600:900,base=Math.round(Tg/step)*step;
+  return [base-step,base,base+step].filter(t=>t>0).map((t,i)=>({n:'',pm:{t,lab:Math.floor(t/3600)+':'+String(Math.round(t%3600/60)).padStart(2,'0'),pc:fmtP(t/(DIST/1000))+'/km'},pace:t/(DIST/1000),col:['#f59e0b','#22c55e','#38bdf8'][i],ph:1.1+i*2.3,lane:2,off:-14-i*6,sp:-14-i*6,ti:0,bib:'P'+(i+1),st:{store:100,Tc:37,M:0,stopT:0,shoe:SHOES.cush,bib:'P'+(i+1)}}));
 }
 let GHOST=null;
 const ghostOn=()=>!!GHOST&&S&&(!S.demo||self.__vsDemo)&&GHOST.mode===cfg.m&&(cfg.m!=='full'||GHOST.course===cfg.c);
@@ -831,6 +836,7 @@ function coach(){
   if(km>0.6)f('cad0','Cadence = speed ÷ stride','Cadence (steps per minute) follows from your speed and stride length. Adjust stride with ← →. Overstriding lowers cadence and raises landing impact and injury risk.','good');
   if(km>1.6&&!(S.grade>0)&&SIM.cadOf(S)<SIM.cadOpt(S.target)*.97)f('cadlow','Cadence is low','Your stride is too long for this speed. Press ← to shorten it: cadence rises and each landing gets softer.','warn');
   if(cfg.m==='full')COURSES[cfg.c].ev.forEach((e,i)=>{if(km>=e[0])f('ev'+i,e[1],e[2],e[3])});
+  if(km>0.4&&(cfg.m==='half'||cfg.m==='full')){const pl=pmList();if(pl.length)f('pm0','Use the pacers','Each flag shows a target finish time and pace ('+pl.map(o=>o.pm.lab).join(' · ')+'). Run next to the flag that matches your goal to hold your pace. Pacers are not part of the ranking.','good')}
   S.E.hills.forEach((h,i)=>{if(km<h[0]||km>=h[1])return;
     if(h[2]>0&&!S.overFlags['hu'+i]){f('hu'+i,'Entering a hill','Uphill +'+h[2]+'% · '+Math.round((h[1]-h[0])*1000)+'m. Shorten your stride (←) and take quick steps. Pushing uphill with long strides raises your injury index fast.','warn');float('Entering a hill!','#fbbf24')}
     if(h[2]<0&&!S.overFlags['hd'+i]){f('hd'+i,'Downhill','You can lengthen your stride again (→). Landing impact is higher downhill, so do not speed.','good');float('Downhill!','#67e8f9')}});
@@ -1184,7 +1190,13 @@ function drawScene(dtr){
       for(const o of S.others){const o0=o.dist?o.dist(tt):tt*1000/o.pace,u0=Math.min(1,o0/1500),w0=clamp((DIST-o0)/(DIST*.2),0,1),od=o0+(o.off+((o.sp==null?o.off:o.sp)-o.off)*u0*u0*(3-2*u0))*w0;if(o.fade)o.st.store=o0>o.fade?30:100;if(od>=DIST)continue;const x=sx(od);if(x<-220||x>LW+220)continue;
         const sc=.74+.06*o.lane,yy=852+o.lane*25;
         cx.save();cx.translate(x,yy);cx.scale(sc,sc);drawRunner(0,0,phase*Math.min(1.3,R.goal/o.pace)+o.ph,1,o.st,o.col);cx.restore();
-        if(o.n){cx.font='700 22px "Noto Sans KR"';cx.textAlign='center';const tw=cx.measureText(o.n).width+20,ny=yy-335*sc-o.ti*34;cx.fillStyle='rgba(15,23,42,.8)';cx.fillRect(x-tw/2,ny-24,tw,32);cx.fillStyle='#fff';cx.fillText(o.n,x,ny)}}
+        if(o.n){cx.font='700 22px "Noto Sans KR"';cx.textAlign='center';const tw=cx.measureText(o.n).width+20,ny=yy-335*sc-o.ti*34;cx.fillStyle='rgba(15,23,42,.8)';cx.fillRect(x-tw/2,ny-24,tw,32);cx.fillStyle='#fff';cx.fillText(o.n,x,ny)}
+        if(o.pm){const fy=yy-330*sc,ty=fy-150,bw=176,bh=84;cx.save();cx.lineJoin='round';
+          cx.strokeStyle='#1a1a24';cx.lineWidth=5;cx.beginPath();cx.moveTo(x-14,fy+70);cx.lineTo(x-14,ty);cx.stroke();
+          cx.fillStyle=o.col;cx.beginPath();cx.arc(x-14,ty-26,24,0,6.283);cx.fill();cx.stroke();
+          cx.fillStyle='#fffbe8';cx.fillRect(x-14,ty,bw,bh);cx.lineWidth=4;cx.strokeRect(x-14,ty,bw,bh);cx.fillStyle=o.col;cx.fillRect(x-12,ty+2,bw-4,24);
+          cx.textAlign='center';cx.fillStyle='#1a1a24';cx.font='900 17px "Noto Sans KR"';cx.fillText('PACER',x-14+bw/2,ty+20);
+          cx.font='900 34px "Noto Sans KR"';cx.fillText(o.pm.lab,x-14+bw/2-40,ty+66);cx.font='700 20px "Noto Sans KR"';cx.fillText(o.pm.pc,x-14+bw/2+42,ty+62);cx.restore()}}
       if(ghostOn()){const gd=ghostD(tt);if(gd<DIST){const x=sx(gd);if(x>-220&&x<LW+220){
         cx.save();cx.translate(x,912);cx.scale(.92,.92);cx.globalAlpha=.8;drawRunner(0,0,phase+2.2,1,GHOST.st,'#facc15');cx.restore();
         const nm='Rival '+GHOST.nick;cx.font='900 24px "Noto Sans KR"';cx.textAlign='center';const tw=cx.measureText(nm).width+24;cx.fillStyle='#facc15';cx.fillRect(x-tw/2,912-345,tw,36);cx.fillStyle='#111827';cx.fillText(nm,x,912-319)}}}}
