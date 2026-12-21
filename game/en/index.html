@@ -184,6 +184,7 @@ a.btn{text-decoration:none}
 #pend{background:#e0302f!important;border:3px solid #fff!important;color:#fff!important;font-weight:900}
 .pfig{height:13rem;display:block;margin:0 auto .3rem;background:#e6edfb;border-radius:1rem;padding:.3rem .2rem 0}.upimg{background:#dbe6fb!important}.downimg{float:right;height:11rem;margin:-.5rem 0 .5rem 1rem;background:#fbdcd6;border-radius:1rem;padding:.3rem}#podCard h1{display:table;margin:.3rem auto}
 #face{position:absolute;top:.7rem;right:.8rem;width:5.6rem;height:5.6rem;border-radius:50%;background-color:#dfe8fb;background-size:400% 100%;background-repeat:no-repeat;border:3px solid #1a1a24;transition:background-color .4s}
+.rpg{background:rgba(96,165,250,.08);border:1px solid rgba(96,165,250,.35);border-radius:.8rem;padding:.7rem .9rem;margin-bottom:.7rem;display:grid;gap:.3rem}.rpgf{display:flex;align-items:center;gap:.5rem}.fbar{flex:1;height:.6rem;background:rgba(255,255,255,.12);border-radius:1rem;overflow:hidden;display:block}.fbar i{display:block;height:100%}.rpgb{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.2rem}.fatline{font-size:1.25rem;color:#fcd34d}
 </style>
 </head>
 <body>
@@ -397,7 +398,37 @@ function makeBag(inv,belt){
   for(const t of ['prem','caf','normal','basic']){let n=Math.min(inv[t]|0,t==='caf'?2:9);while(n-->0&&bag.length<cap)bag.push(t)}
   return bag;
 }
-/* c: {m,c,r,w,shoe,bag:[젤 종류],prof,demo} */
+/* ---------- 캐릭터 성장(RPG): 피로도·휴식·보강운동. 서버와 화면이 같은 규칙을 쓴다 ----------
+   r = {fat 피로도 0~100, at 마지막 갱신 시각(ms), leg·core 레벨 0~5, legx·corex 다음 레벨까지 한 횟수, km 누적 거리, day 일차, roll 폼롤러를 한 일차} */
+const RPG={
+  REC:4,MAXLV:5,BLOCK:70,
+  REST:{sleep:{fat:-35,day:1},roll:{fat:-10,day:0}},
+  TRAIN:{leg:{fat:10},core:{fat:8}},
+  norm(r,now){
+    r=r&&typeof r==='object'?r:{};
+    const n=k=>Number.isFinite(+r[k])?+r[k]:0,at=n('at')>0?n('at'):now;
+    const fat=clamp(n('fat')-RPG.REC*Math.max(0,now-at)/3.6e6,0,100);
+    return {fat:Math.round(fat*10)/10,at:now,leg:clamp(n('leg')|0,0,5),core:clamp(n('core')|0,0,5),legx:Math.max(0,n('legx')|0),corex:Math.max(0,n('corex')|0),km:Math.max(0,Math.round(n('km')*10)/10),day:Math.max(1,n('day')|0),roll:n('roll')|0};
+  },
+  endOf(km){return clamp(Math.floor(Math.sqrt(Math.max(0,km)/4)),0,10)},
+  stOf(r,now){const q=RPG.norm(r,now);return {fat:Math.round(q.fat),leg:q.leg,core:q.core,end:RPG.endOf(q.km)}},
+  rest(r,k,now){
+    const q=RPG.norm(r,now),o=RPG.REST[k];if(!o)return null;
+    if(k==='roll'&&q.roll===q.day)return null;
+    if(q.fat<=0&&k!=='sleep')return null;
+    q.fat=clamp(q.fat+o.fat,0,100);if(k==='roll')q.roll=q.day;q.day+=o.day;return q;
+  },
+  train(r,k,now){
+    const q=RPG.norm(r,now),o=RPG.TRAIN[k];if(!o)return null;
+    if(q.fat>RPG.BLOCK||q[k]>=RPG.MAXLV)return null;
+    q.fat=clamp(q.fat+o.fat,0,100);q[k+'x']++;
+    if(q[k+'x']>=q[k]+1){q[k]++;q[k+'x']=0}
+    return q;
+  },
+  gain(S){return Math.round(Math.min(S.d,S.E.DIST)/1000*0.8+S.maxM*0.12+(S.end==='injury'?10:0))},
+  afterRun(r,S,now){const q=RPG.norm(r,now);q.fat=clamp(q.fat+RPG.gain(S),0,100);q.km=Math.round((q.km+Math.min(S.d,S.E.DIST)/1000)*10)/10;return q}
+};
+/* c: {m,c,r,w,shoe,bag:[젤 종류],prof,demo,st:{fat,leg,core,end}} — st는 v3 설정에서만 계산에 반영한다 */
 function create(c){
   const MO=MODES[c.m];
   if(!MO||!RUNNERS[c.r]||!WEATHERS[c.w]||!SHOES[c.shoe]||!Array.isArray(c.bag))return null;
@@ -405,12 +436,14 @@ function create(c){
   if(!COURSES[course]||c.bag.length>6||c.bag.some(t=>!GELS[t]))return null;
   const pc=c.r==='me'?profCalc(c.prof):null,goal=goalOf(c.m,c.r,c.prof);
   const E={m:c.m,MO,DIST:MO.dist,ST:MO.st,GELST:MO.gelst,CAP:MO.cap,goal,T:WEATHERS[c.w].T,pm:pc?pc.m:1,pw:pc?pc.w:70,hills:c.m==='full'?COURSES[course].hills:[],shoe:SHOES[c.shoe],cad:c.v>=2?1:0};
+  const st=c.v>=3&&c.st&&typeof c.st==='object'?{fat:clamp(+c.st.fat||0,0,100),leg:clamp(c.st.leg|0,0,5),core:clamp(c.st.core|0,0,5),end:clamp(c.st.end|0,0,10)}:{fat:0,leg:0,core:0,end:0};
+  E.st=st;E.fm=(1+0.006*st.fat)*(1-0.04*st.leg);E.em=1-0.01*st.end;E.ck=1-0.12*st.core;
   const bag=c.bag.map(t=>({t,own:c.demo?0:1}));
   return {E,log:[],ev:[],end:null,T:0,v:0,used:{},
     t:0,d:0,target:goal,stride:Math.round(6e6/goal/(cadOpt(goal)*0.965)),store:100,gut:0,gels:bag.length,bag,shoe:E.shoe,carbG:0,fastT:0,cafT:0,gelCount:0,gelWashed:0,gelEarlyWaste:0,lastGelT:-9999,pending:[],
-    waterIn:0,ionIn:0,sweat:0,Tc:37.1,M:0,GI:0,stopT:0,vomits:0,wasted:0,grade:0,
+    waterIn:0,ionIn:0,sweat:0,Tc:37.1,M:st.fat*0.2,GI:0,stopT:0,vomits:0,wasted:0,grade:0,
     cups:{w:0,i:0,s:0},stCnt:{},stGel:{},kmTimes:[0],eff:1,pace:goal,parts:{},midT:0,
-    minStore:100,maxTc:37.1,minNa:140,maxM:0,maxGI:0,maxDef:0,maxOver:0,over:false,lastDrinkT:-9999,lastDrinkType:''};
+    minStore:100,maxTc:37.1,minNa:140,maxM:st.fat*0.2,maxGI:0,maxDef:0,maxOver:0,over:false,lastDrinkT:-9999,lastDrinkType:''};
 }
 function derived(S){
   const pw=S.E.pw/100,net=S.waterIn+S.ionIn-S.sweat;
@@ -439,7 +472,7 @@ function step(S){
   const dv=derived(S),I=E.goal/S.target,P=effParts(S,dv);
   S.parts=P;
   let cm=1,ce=1;
-  if(E.cad){const o=cadOpt(S.target),x=(cadOf(S)-o)/o;cm=x<0?1-3*x:1-1.5*Math.min(x,.06);ce=1+2*Math.max(0,x-.05)+Math.max(0,-x-.05)}
+  if(E.cad){const o=cadOpt(S.target),x=(cadOf(S)-o)/o;cm=x<0?1-3*x*E.ck:1-1.5*Math.min(x,.06);ce=1+2*Math.max(0,x-.05)+Math.max(0,-x-.05)}
   const g=gradeOf(E.hills,S.d/1000),gv=g>0?1-0.03*g:1+0.012*-g,ge=g>0?1+0.045*g:1-0.02*-g;S.grade=g;
   const eff=Math.max(0.4,P.glyco*P.dehy*P.heat*P.na*P.gi*P.musc)*(S.cafT>0?1.02:1);
   S.fastT-=dt;S.cafT-=dt;
@@ -454,7 +487,7 @@ function step(S){
   while(S.kmTimes.length<=k)S.kmTimes.push(S.t);
   if(!S.midT&&S.d>=DIST/2)S.midT=S.t;
   const km=S.d/1000;
-  const perKm=MO.burn*E.shoe.e*ge*ce*Math.pow(I,1.6)*(1+0.012*Math.max(0,E.T-12));
+  const perKm=MO.burn*E.shoe.e*E.em*ge*ce*Math.pow(I,1.6)*(1+0.012*Math.max(0,E.T-12));
   S.store=Math.max(0,S.store-perKm*dd/1000);
   if(S.gut>0){const a=Math.min(S.gut,(S.fastT>0?1.9:1.3)/60*dt);S.gut-=a;const q=a*0.27,room=100-S.store,u=Math.min(q,room);S.store+=u;S.wasted+=q-u}
   const lph=(0.55+0.035*(E.T-10))*(0.55+0.45*I*I);
@@ -463,7 +496,7 @@ function step(S){
   S.Tc+=(tT-S.Tc)*KTC;
   let rate=0.9*(1+0.5*smooth(25,35,km))*(S.store<20?1.4:1)*(dv.def>3?1.3:1);
   rate+=55*Math.pow(Math.max(0,I-1),1.5)*(km<DIST/4000?1.5:1);
-  rate*=MO.mm*E.shoe.m*E.pm*gMus(g)*cm;
+  rate*=MO.mm*E.shoe.m*E.pm*E.fm*gMus(g)*cm;
   if(I<0.93)rate-=0.35;
   S.M=Math.max(0,S.M+rate*dd/1000);
   if(S.gut>35)S.GI+=(S.gut-35)*0.45*dt/60;
@@ -561,7 +594,7 @@ function result(S){
   else if(ok){const Tg=E.goal*E.DIST/1000;place=1+[.975,.995,1.03].filter(x=>x*Tg<S.T).length;earn=Math.round((PRIZE[place]||30)*PMUL[E.m])}
   return {finished:ok,why:S.end,T:S.T,d:Math.min(S.d,E.DIST),M:S.maxM,score,n,place,earn,gels:S.gelCount,w:S.cups.w,i:S.cups.i,used:S.used};
 }
-return {ZONE,WASHWIN,MODES,RUNNERS,WEATHERS,COURSES,FACT,SHOES,GELS,BELT,gMus,cadOpt,cadOf,profCalc,goalOf,gradeOf,makeBag,create,derived,effParts,zone,nextSt,cnt,step,act,replay,checks,result};
+return {RPG,ZONE,WASHWIN,MODES,RUNNERS,WEATHERS,COURSES,FACT,SHOES,GELS,BELT,gMus,cadOpt,cadOf,profCalc,goalOf,gradeOf,makeBag,create,derived,effParts,zone,nextSt,cnt,step,act,replay,checks,result};
 })();
 /*SIM-END*/
 const {ZONE,WASHWIN,MODES,RUNNERS,WEATHERS,COURSES,FACT,SHOES,GELS,BELT,gMus}=SIM;
@@ -575,7 +608,7 @@ function expInjury(pm){let M=0;const n=Math.floor(DIST/1000);for(let k=0;k<n;k++
 const injLvl=v=>v>=100?'injured':v>=75?'high':v>=50?'caution':'low';
 /* ---------- 장비 · 저장 ---------- */
 const SAVE_KEY='marathon_challenge_save_v1';
-let SV={coins:0,shoe:'gomu',shoes:['gomu'],gels:{basic:2,normal:0,prem:0,caf:0},belt:false,prof:{h:170,w:65,km:30,pace:0},pid:'',tok:'',nick:'',quiz:{}};
+let SV={rpg:{},coins:0,shoe:'gomu',shoes:['gomu'],gels:{basic:2,normal:0,prem:0,caf:0},belt:false,prof:{h:170,w:65,km:30,pace:0},pid:'',tok:'',nick:'',quiz:{}};
 try{const raw=localStorage.getItem(SAVE_KEY);if(raw){const o=JSON.parse(raw);if(o&&typeof o.coins==='number'){SV=Object.assign(SV,o);SV.gels=Object.assign({basic:0,normal:0,prem:0,caf:0},o.gels||{});if(!SHOES[SV.shoe])SV.shoe='gomu'}}}catch(_){}
 if(!SV.pid){SV.pid=(self.crypto&&crypto.randomUUID)?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g,()=>Math.floor(Math.random()*16).toString(16))}
 if(!SV.tok){const a=new Uint8Array(24);(self.crypto||{getRandomValues:x=>{for(let i=0;i<x.length;i++)x[i]=Math.random()*256}}).getRandomValues(a);SV.tok=Array.from(a,x=>x.toString(16).padStart(2,'0')).join('')}
@@ -621,8 +654,46 @@ const CASE=Object.fromEntries(CASES.map(c=>[c.id,c]));
 const srcLinks=ids=>ids.map(i=>`<a href="${L[i][1]}" target="_blank" rel="noopener">${L[i][0]}</a>`).join('');
 
 /* ---------- 상태 (계산은 SIM 코어가 담당: 서버가 같은 코드로 다시 계산해 검증) ---------- */
+const RPG=SIM.RPG;
+function rpgNow(){const q=RPG.norm(SV.rpg,Date.now());return Object.assign(q,{st:RPG.stOf(SV.rpg,Date.now()),end:RPG.endOf(q.km)})}
+function rpgHtml(){
+  const q=rpgNow(),f=Math.round(q.fat),col=f>=70?'#f87171':f>=40?'#fbbf24':'#4ade80';
+  return `<div class="rpg"><div><b>Minjae</b> · ${q.day} · total ${q.km}km</div><div class="rpgf">Fatigue <b style="color:${col}">${f}</b>/100<i class="fbar"><i style="width:${f}%;background:${col}"></i></i></div><div>Endurance Lv ${q.end} · Leg strength Lv ${q.leg} · Core Lv ${q.core}</div><div class="rpgb"><button class="btn" id="restBtn">Rest Room</button><button class="btn" id="gymBtn">Strength Gym</button></div></div>`;
+}
+function rpgDo(kind,k,again){
+  if(srvMode()){api(kind,{k}).then(j=>{setPlayer(j.player);again()},e=>{syncState();again(errMsg(e))});return}
+  const q=kind==='rest'?RPG.rest(SV.rpg,k,Date.now()):RPG.train(SV.rpg,k,Date.now());
+  if(q){SV.rpg=q;save()}again();
+}
+function rpgCard(title,img,bg,sub,items,again,msg){
+  const card=$('#shopCard');
+  card.innerHTML=`<img class="downimg" style="background:${bg}" src="${img}" alt=""><h1>${title}</h1><p class="sub2">${sub}</p>${msg?`<p class="disc" style="color:#fca5a5">${msg}</p>`:''}<div class="shopg">${items.map(o=>`<div class="item"><span class="tier">${o.tier}</span><b>${o.name}</b><span class="fx">${o.fx}</span><p>${o.d}</p>${o.k?`<button class="btn" data-k="${o.k}" ${o.off?'disabled':''}>${o.btn}</button>`:''}</div>`).join('')}</div><p class="disc">Fatigue and stat numbers are simplified game rules for learning.</p><div style="margin-top:1.2rem"><button class="btn pri" id="closeShop">Close</button></div>`;
+  $('#shop').classList.remove('hide');
+  $('#closeShop').onclick=()=>{$('#shop').classList.add('hide');buildStart()};
+  card.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{card.querySelectorAll('[data-k]').forEach(x=>x.disabled=true);again(b.dataset.k)});
+}
+function openRest(msg){
+  const q=rpgNow(),f=Math.round(q.fat);
+  rpgCard('Rest Room',ART.mjDown,'#dbe6fb',`Fatigue <b>${f}</b>/100 · ${q.day}. Fatigue builds from running and strength work and drops with rest. It also recovers in real time by ${RPG.REC} per hour.`,[
+    {tier:'Core recovery',name:'A full night of sleep',fx:'Fatigue -35 · a day passes',d:'Training gains are built while the body recovers. Sleep is the most basic recovery tool.',k:'sleep',btn:'Go to sleep',off:f<=0},
+    {tier:'Light recovery',name:'Foam roll and stretch',fx:'Fatigue -10 · once a day',d:'Light recovery that loosens tight muscles. It does not replace sleep.',k:'roll',btn:q.roll===q.day?'Already done today':'Loosen up',off:q.roll===q.day||f<=0}
+  ],k=>rpgDo('rest',k,openRest),typeof msg==='string'?msg:'');
+}
+function openGym(msg){
+  const q=rpgNow(),f=Math.round(q.fat),blk=f>RPG.BLOCK,nx=4*(q.end+1)*(q.end+1);
+  const row=(k,name,fx,d)=>({tier:'Lv '+q[k]+' / '+RPG.MAXLV,name,fx,d,k,btn:q[k]>=RPG.MAXLV?'Max level':blk?'Too fatigued to train':'Work out · sessions to next level: '+(q[k]+1-q[k+'x'])+'×',off:blk||q[k]>=RPG.MAXLV});
+  rpgCard('Strength Gym',ART.mjCheer,'#e6edfb',`Fatigue <b>${f}</b>/100. Strength work adds fatigue but builds your stats. Above fatigue ${RPG.BLOCK} you cannot train, so rest first.`,[
+    row('leg','Leg strength (squats and lunges)','-4% injury build-up per level · +10 fatigue per session','Strong quads and glutes absorb the landing impact.'),
+    row('core','Core (plank and dead bug)','-12% low-cadence injury penalty per level · +8 fatigue per session','A stable trunk keeps your form from falling apart late in the race.'),
+    {tier:'Lv '+q.end+' / 10',name:'Endurance (grows as you run)',fx:'-1% energy use per level',d:q.end>=10?'Max level reached.':'Grows with total distance run. You have '+q.km+' km so far, next level at '+nx+' km.'}
+  ],k=>rpgDo('train',k,openGym),typeof msg==='string'?msg:'');
+}
+function fatLine(){
+  if(!S||S.demo)return '';
+  return `<p class="fatline">Fatigue from this run <b>+${RPG.gain(S)}</b>. Running while fatigued makes the injury index climb faster. Recover in the Rest Room.</p>`;
+}
 function newState(demo,srv){
-  const s=SIM.create({v:2,m:cfg.m,c:cfg.c,r:cfg.r,w:cfg.w,shoe:demo?'cush':srv?srv.shoe:SV.shoe,bag:demo?Array(MO.gels).fill('normal'):srv?srv.bag:SIM.makeBag(SV.gels,SV.belt),prof:SV.prof,demo:!!demo});
+  const s=SIM.create({v:3,st:demo?null:srv?srv.st:rpgNow().st,m:cfg.m,c:cfg.c,r:cfg.r,w:cfg.w,shoe:demo?'cush':srv?srv.shoe:SV.shoe,bag:demo?Array(MO.gels).fill('normal'):srv?srv.bag:SIM.makeBag(SV.gels,SV.belt),prof:SV.prof,demo:!!demo});
   s.others=mkOthers();
   return Object.assign(s,{demo:demo||null,run:srv?srv.run:null,botCd:0,botGel:{},shown:{},overFlags:{},vis:0});
 }
@@ -833,7 +904,7 @@ function hud(){
   e.gi.v.textContent=Math.round(S.GI)+(PORT?'':' / 100');e.gi.f.style.width=S.GI+'%';e.gi.f.style.background=col(S.GI,35,60);
   e.gi.s.textContent='Carbs in stomach '+Math.round(S.gut)+'g';
   const P=S.parts,ch=[];
-  if(P.glyco<1)ch.push('Wall (energy)');if(P.dehy<1)ch.push('Dehydration');if(P.heat<1)ch.push('Heat');if(P.na<1)ch.push('Low sodium');if(P.gi<1)ch.push('Stomach');if(P.musc<1)ch.push('Muscle fatigue');if(cDev<-.03)ch.push('Cadence low · injury↑');if(cDev>.07)ch.push('Cadence too high · energy↑');
+  if(P.glyco<1)ch.push('Wall (energy)');if(P.dehy<1)ch.push('Dehydration');if(P.heat<1)ch.push('Heat');if(P.na<1)ch.push('Low sodium');if(P.gi<1)ch.push('Stomach');if(P.musc<1)ch.push('Muscle fatigue');if(S.E.st.fat>=30)ch.push('Fatigued · injury↑');if(cDev<-.03)ch.push('Cadence low · injury↑');if(cDev>.07)ch.push('Cadence too high · energy↑');
   $('#chips').innerHTML=ch.length?ch.map(c=>`<span class="chip">${c}</span>`).join(''):'<span class="chip good">None</span>';
   /* 급수대 안내 */
   const z=inZoneStation(),sb=$('#stbanner'),ns=nextStation();
@@ -1292,18 +1363,19 @@ function share(btn){
 function finish(why){
   if(S.done)return;S.done=true;running=false;
   const T=S.T,ok=why==='finish',tr=!!MO.train,res=SIM.result(S),earn=S.demo?0:res.earn;
+  if(!S.demo&&!srvMode()){SV.rpg=RPG.afterRun(SV.rpg,S,Date.now());save()}
   let html='';
   if(ok){
     const B=badgesFor(T),score=B.filter(b=>b[0]).length;
     html+=`<img class="downimg upimg" src="${ART.hyThumb}" alt=""><h1>${tr?'Training complete!':'Run analysis'}</h1><p class="sub2">${raceName()} · ${R.name} · ${WX.name} · ${S.shoe.name} · time ${fmtT(T)}</p>`;
-    html+=`<p style="font-size:1.45rem">Predicted <b>${fmtT(R.goal*DIST/1000)}</b> → actual <b>${fmtT(T)}</b> (${T<=R.goal*DIST/1000?'−':'+'}${fmtT(Math.abs(T-R.goal*DIST/1000))}) · injury index <b>${Math.round(S.maxM)}/100</b> (${injLvl(S.maxM)})</p>`;
+    html+=`<p style="font-size:1.45rem">Predicted <b>${fmtT(R.goal*DIST/1000)}</b> → actual <b>${fmtT(T)}</b> (${T<=R.goal*DIST/1000?'−':'+'}${fmtT(Math.abs(T-R.goal*DIST/1000))}) · injury index <b>${Math.round(S.maxM)}/100</b> (${injLvl(S.maxM)})</p>`+fatLine();
     html+=statsHtml();
     html+=`<h2>Learning checks (${score} / ${B.length})</h2>`+B.map(b=>`<div class="badge ${b[0]?'ok':'no'}"><i>${b[0]?'✓':'✗'}</i><b>${b[1]}</b><span>${b[2]}${!b[0]?' — '+CASE[b[3]].h+' for reference':''}</span></div>`).join('');
     html+=chartHtml();
     S.score=score;S.scoreN=B.length;
   }else{
     const r=REASON[why];
-    html+=`<img class="downimg" src="${ART.mjDown}" alt=""><h1>${r[0]}</h1><p class="sub2">${(S.d/1000).toFixed(1)} km mark · ${fmtT(T)} · ${raceName()} · ${R.name} · ${WX.name} · ${S.shoe.name}</p><p>${r[1]}</p><p style="font-size:1.45rem">Injury index <b>${Math.round(S.maxM)}/100</b> (${injLvl(S.maxM)}) · predicted time ${fmtT(R.goal*DIST/1000)}</p>`;
+    html+=`<img class="downimg" src="${ART.mjDown}" alt=""><h1>${r[0]}</h1><p class="sub2">${(S.d/1000).toFixed(1)} km mark · ${fmtT(T)} · ${raceName()} · ${R.name} · ${WX.name} · ${S.shoe.name}</p><p>${r[1]}</p><p style="font-size:1.45rem">Injury index <b>${Math.round(S.maxM)}/100</b> (${injLvl(S.maxM)}) · predicted time ${fmtT(R.goal*DIST/1000)}</p>`+fatLine();
     html+=statsHtml();
     html+=`<h2>Why did this happen?</h2><div class="case"><h3>${CASE[r[2]].h}</h3>${CASE[r[2]].b.map(x=>`<p>${x}</p>`).join('')}<div>${srcLinks(CASE[r[2]].s)}</div></div>`;
     html+=chartHtml();
@@ -1395,7 +1467,7 @@ function api(a,body){
 }
 function setPlayer(p){
   if(!p)return;NET.on=true;
-  SV.coins=p.coins;SV.shoe=SHOES[p.shoe]?p.shoe:'gomu';SV.shoes=p.shoes||['gomu'];SV.gels=Object.assign({basic:0,normal:0,prem:0,caf:0},p.gels||{});SV.belt=!!p.belt;SV.quiz=p.quiz||{};save();
+  SV.coins=p.coins;SV.shoe=SHOES[p.shoe]?p.shoe:'gomu';SV.shoes=p.shoes||['gomu'];SV.gels=Object.assign({basic:0,normal:0,prem:0,caf:0},p.gels||{});SV.belt=!!p.belt;SV.quiz=p.quiz||{};if(p.rpg){SV.rpg=Object.assign({},p.rpg,{at:Date.now()})}save();
   document.querySelectorAll('.coinNow').forEach(e=>e.textContent=SV.coins);
   const b=$('#shopBtn2');if(b)b.textContent='Shop ('+SV.coins+' coins)';
 }
@@ -1531,7 +1603,7 @@ function buildStart(){
   const pick=t=>Object.fromEntries(Object.entries(MODES).filter(([k,v])=>!!v.train===t));
   optBtns($('#optT'),pick(true),'m',o=>`${o.name}<small>Reward up to ${o.reward} coins</small>`);
   optBtns($('#optM'),pick(false),'m',o=>`${o.name}<small>Aid stations: ${o.st.length} · prize for placing</small>`);
-  $('#gear').innerHTML=gearHtml();$('#shopBtn').onclick=openShop;
+  $('#gear').innerHTML=rpgHtml()+gearHtml();$('#shopBtn').onclick=openShop;$('#restBtn').onclick=()=>openRest();$('#gymBtn').onclick=()=>openGym();
   $('#courseBox').style.display=cfg.m==='full'?'block':'none';
   optBtns($('#optC'),COURSES,'c',(o,k)=>`${o.name}<small>${k==='std'?'Fictional · flat':['boston','nyc','london'].includes(k)?'World major':'Korean race'}</small>`);
   $('#courseDesc').textContent=COURSES[cfg.c].desc+(cfg.c==='std'?'':' (elevation simplified for the game)');
@@ -1541,7 +1613,7 @@ function buildStart(){
   pfOut();vsBox();
   $('#modeDesc').textContent=MO.desc;
   $('#pfBox').style.display=cfg.r==='me'?'block':'none';
-  $('#goSum').innerHTML='<b>'+MO.name+'</b>'+(cfg.m==='full'&&cfg.c!=='std'?' · '+COURSES[cfg.c].name:'')+' · '+RUNNERS[cfg.r].name+' · '+WEATHERS[cfg.w].name;
+  $('#goSum').innerHTML='<b>'+MO.name+'</b>'+(cfg.m==='full'&&cfg.c!=='std'?' · '+COURSES[cfg.c].name:'')+' · '+RUNNERS[cfg.r].name+' · '+WEATHERS[cfg.w].name+(rpgNow().fat>=50?' · <b style="color:#fca5a5">Fatigue '+Math.round(rpgNow().fat)+' · rest advised</b>':'');
   optBtns($('#optR'),RUNNERS,'r',(o,k)=>`${o.name}<small>${k==='me'?'Predicted':'Target'} ${fmtT(goalFor(k)*DIST/1000)} · ${fmtP(goalFor(k))}/km</small>`);
   optBtns($('#optW'),WEATHERS,'w',o=>`${o.name}<small>${o.desc}</small>`);
   const el=$('#optS');el.innerHTML='';
@@ -1552,7 +1624,7 @@ function begin(demo){
   if(demo||NET.dead)return launch(demo,null);
   if(NET.starting)return;NET.starting=true;
   const btn=$('#goBtn'),lab=btn.innerHTML;btn.disabled=true;btn.textContent='Connecting to server…';
-  api('start',{cfg:{v:2,m:cfg.m,c:cfg.c,r:cfg.r,w:cfg.w},prof:cfg.r==='me'?SV.prof:null}).then(j=>{setPlayer(j.player);return {run:j.run,bag:j.bag,shoe:j.shoe}},()=>null)
+  api('start',{cfg:{v:3,m:cfg.m,c:cfg.c,r:cfg.r,w:cfg.w},prof:cfg.r==='me'?SV.prof:null}).then(j=>{setPlayer(j.player);return {run:j.run,bag:j.bag,shoe:j.shoe,st:j.st||{}}},()=>null)
     .then(srv=>{NET.starting=false;btn.disabled=false;btn.innerHTML=lab;launch(null,srv)});
 }
 function launch(demo,srv){
