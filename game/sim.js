@@ -87,7 +87,37 @@ function makeBag(inv,belt){
   for(const t of ['prem','caf','normal','basic']){let n=Math.min(inv[t]|0,t==='caf'?2:9);while(n-->0&&bag.length<cap)bag.push(t)}
   return bag;
 }
-/* c: {m,c,r,w,shoe,bag:[젤 종류],prof,demo} */
+/* ---------- 캐릭터 성장(RPG): 피로도·휴식·보강운동. 서버와 화면이 같은 규칙을 쓴다 ----------
+   r = {fat 피로도 0~100, at 마지막 갱신 시각(ms), leg·core 레벨 0~5, legx·corex 다음 레벨까지 한 횟수, km 누적 거리, day 일차, roll 폼롤러를 한 일차} */
+const RPG={
+  REC:4,MAXLV:5,BLOCK:70,
+  REST:{sleep:{fat:-35,day:1},roll:{fat:-10,day:0}},
+  TRAIN:{leg:{fat:10},core:{fat:8}},
+  norm(r,now){
+    r=r&&typeof r==='object'?r:{};
+    const n=k=>Number.isFinite(+r[k])?+r[k]:0,at=n('at')>0?n('at'):now;
+    const fat=clamp(n('fat')-RPG.REC*Math.max(0,now-at)/3.6e6,0,100);
+    return {fat:Math.round(fat*10)/10,at:now,leg:clamp(n('leg')|0,0,5),core:clamp(n('core')|0,0,5),legx:Math.max(0,n('legx')|0),corex:Math.max(0,n('corex')|0),km:Math.max(0,Math.round(n('km')*10)/10),day:Math.max(1,n('day')|0),roll:n('roll')|0};
+  },
+  endOf(km){return clamp(Math.floor(Math.sqrt(Math.max(0,km)/4)),0,10)},
+  stOf(r,now){const q=RPG.norm(r,now);return {fat:Math.round(q.fat),leg:q.leg,core:q.core,end:RPG.endOf(q.km)}},
+  rest(r,k,now){
+    const q=RPG.norm(r,now),o=RPG.REST[k];if(!o)return null;
+    if(k==='roll'&&q.roll===q.day)return null;
+    if(q.fat<=0&&k!=='sleep')return null;
+    q.fat=clamp(q.fat+o.fat,0,100);if(k==='roll')q.roll=q.day;q.day+=o.day;return q;
+  },
+  train(r,k,now){
+    const q=RPG.norm(r,now),o=RPG.TRAIN[k];if(!o)return null;
+    if(q.fat>RPG.BLOCK||q[k]>=RPG.MAXLV)return null;
+    q.fat=clamp(q.fat+o.fat,0,100);q[k+'x']++;
+    if(q[k+'x']>=q[k]+1){q[k]++;q[k+'x']=0}
+    return q;
+  },
+  gain(S){return Math.round(Math.min(S.d,S.E.DIST)/1000*0.8+S.maxM*0.12+(S.end==='injury'?10:0))},
+  afterRun(r,S,now){const q=RPG.norm(r,now);q.fat=clamp(q.fat+RPG.gain(S),0,100);q.km=Math.round((q.km+Math.min(S.d,S.E.DIST)/1000)*10)/10;return q}
+};
+/* c: {m,c,r,w,shoe,bag:[젤 종류],prof,demo,st:{fat,leg,core,end}} — st는 v3 설정에서만 계산에 반영한다 */
 function create(c){
   const MO=MODES[c.m];
   if(!MO||!RUNNERS[c.r]||!WEATHERS[c.w]||!SHOES[c.shoe]||!Array.isArray(c.bag))return null;
@@ -95,12 +125,14 @@ function create(c){
   if(!COURSES[course]||c.bag.length>6||c.bag.some(t=>!GELS[t]))return null;
   const pc=c.r==='me'?profCalc(c.prof):null,goal=goalOf(c.m,c.r,c.prof);
   const E={m:c.m,MO,DIST:MO.dist,ST:MO.st,GELST:MO.gelst,CAP:MO.cap,goal,T:WEATHERS[c.w].T,pm:pc?pc.m:1,pw:pc?pc.w:70,hills:c.m==='full'?COURSES[course].hills:[],shoe:SHOES[c.shoe],cad:c.v>=2?1:0};
+  const st=c.v>=3&&c.st&&typeof c.st==='object'?{fat:clamp(+c.st.fat||0,0,100),leg:clamp(c.st.leg|0,0,5),core:clamp(c.st.core|0,0,5),end:clamp(c.st.end|0,0,10)}:{fat:0,leg:0,core:0,end:0};
+  E.st=st;E.fm=(1+0.006*st.fat)*(1-0.04*st.leg);E.em=1-0.01*st.end;E.ck=1-0.12*st.core;
   const bag=c.bag.map(t=>({t,own:c.demo?0:1}));
   return {E,log:[],ev:[],end:null,T:0,v:0,used:{},
     t:0,d:0,target:goal,stride:Math.round(6e6/goal/(cadOpt(goal)*0.965)),store:100,gut:0,gels:bag.length,bag,shoe:E.shoe,carbG:0,fastT:0,cafT:0,gelCount:0,gelWashed:0,gelEarlyWaste:0,lastGelT:-9999,pending:[],
-    waterIn:0,ionIn:0,sweat:0,Tc:37.1,M:0,GI:0,stopT:0,vomits:0,wasted:0,grade:0,
+    waterIn:0,ionIn:0,sweat:0,Tc:37.1,M:st.fat*0.2,GI:0,stopT:0,vomits:0,wasted:0,grade:0,
     cups:{w:0,i:0,s:0},stCnt:{},stGel:{},kmTimes:[0],eff:1,pace:goal,parts:{},midT:0,
-    minStore:100,maxTc:37.1,minNa:140,maxM:0,maxGI:0,maxDef:0,maxOver:0,over:false,lastDrinkT:-9999,lastDrinkType:''};
+    minStore:100,maxTc:37.1,minNa:140,maxM:st.fat*0.2,maxGI:0,maxDef:0,maxOver:0,over:false,lastDrinkT:-9999,lastDrinkType:''};
 }
 function derived(S){
   const pw=S.E.pw/100,net=S.waterIn+S.ionIn-S.sweat;
@@ -129,7 +161,7 @@ function step(S){
   const dv=derived(S),I=E.goal/S.target,P=effParts(S,dv);
   S.parts=P;
   let cm=1,ce=1;
-  if(E.cad){const o=cadOpt(S.target),x=(cadOf(S)-o)/o;cm=x<0?1-3*x:1-1.5*Math.min(x,.06);ce=1+2*Math.max(0,x-.05)+Math.max(0,-x-.05)}
+  if(E.cad){const o=cadOpt(S.target),x=(cadOf(S)-o)/o;cm=x<0?1-3*x*E.ck:1-1.5*Math.min(x,.06);ce=1+2*Math.max(0,x-.05)+Math.max(0,-x-.05)}
   const g=gradeOf(E.hills,S.d/1000),gv=g>0?1-0.03*g:1+0.012*-g,ge=g>0?1+0.045*g:1-0.02*-g;S.grade=g;
   const eff=Math.max(0.4,P.glyco*P.dehy*P.heat*P.na*P.gi*P.musc)*(S.cafT>0?1.02:1);
   S.fastT-=dt;S.cafT-=dt;
@@ -144,7 +176,7 @@ function step(S){
   while(S.kmTimes.length<=k)S.kmTimes.push(S.t);
   if(!S.midT&&S.d>=DIST/2)S.midT=S.t;
   const km=S.d/1000;
-  const perKm=MO.burn*E.shoe.e*ge*ce*Math.pow(I,1.6)*(1+0.012*Math.max(0,E.T-12));
+  const perKm=MO.burn*E.shoe.e*E.em*ge*ce*Math.pow(I,1.6)*(1+0.012*Math.max(0,E.T-12));
   S.store=Math.max(0,S.store-perKm*dd/1000);
   if(S.gut>0){const a=Math.min(S.gut,(S.fastT>0?1.9:1.3)/60*dt);S.gut-=a;const q=a*0.27,room=100-S.store,u=Math.min(q,room);S.store+=u;S.wasted+=q-u}
   const lph=(0.55+0.035*(E.T-10))*(0.55+0.45*I*I);
@@ -153,7 +185,7 @@ function step(S){
   S.Tc+=(tT-S.Tc)*KTC;
   let rate=0.9*(1+0.5*smooth(25,35,km))*(S.store<20?1.4:1)*(dv.def>3?1.3:1);
   rate+=55*Math.pow(Math.max(0,I-1),1.5)*(km<DIST/4000?1.5:1);
-  rate*=MO.mm*E.shoe.m*E.pm*gMus(g)*cm;
+  rate*=MO.mm*E.shoe.m*E.pm*E.fm*gMus(g)*cm;
   if(I<0.93)rate-=0.35;
   S.M=Math.max(0,S.M+rate*dd/1000);
   if(S.gut>35)S.GI+=(S.gut-35)*0.45*dt/60;
@@ -251,6 +283,7 @@ function result(S){
   else if(ok){const Tg=E.goal*E.DIST/1000;place=1+[.975,.995,1.03].filter(x=>x*Tg<S.T).length;earn=Math.round((PRIZE[place]||30)*PMUL[E.m])}
   return {finished:ok,why:S.end,T:S.T,d:Math.min(S.d,E.DIST),M:S.maxM,score,n,place,earn,gels:S.gelCount,w:S.cups.w,i:S.cups.i,used:S.used};
 }
-return {ZONE,WASHWIN,MODES,RUNNERS,WEATHERS,COURSES,FACT,SHOES,GELS,BELT,gMus,cadOpt,cadOf,profCalc,goalOf,gradeOf,makeBag,create,derived,effParts,zone,nextSt,cnt,step,act,replay,checks,result};
+return {RPG,ZONE,WASHWIN,MODES,RUNNERS,WEATHERS,COURSES,FACT,SHOES,GELS,BELT,gMus,cadOpt,cadOf,profCalc,goalOf,gradeOf,makeBag,create,derived,effParts,zone,nextSt,cnt,step,act,replay,checks,result};
 })();
+
 export default SIM;
