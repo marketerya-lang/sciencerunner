@@ -659,7 +659,8 @@ function rpgHtml(){
   const q=rpgNow(),f=Math.round(q.fat),col=f>=70?'#f87171':f>=40?'#fbbf24':'#4ade80';
   return `<div class="rpg"><div><b>민재</b> · ${q.day}일차 · 누적 ${q.km}km</div><div class="rpgf">피로도 <b style="color:${col}">${f}</b>/100<i class="fbar"><i style="width:${f}%;background:${col}"></i></i></div><div>지구력 Lv ${q.end} · 하체 근력 Lv ${q.leg} · 코어 Lv ${q.core}</div><div class="rpgb"><button class="btn" id="restBtn">휴식 공간</button><button class="btn" id="gymBtn">보강운동 공간</button></div></div>`;
 }
-function rpgDo(kind,k,again){
+function rpgDo(kind,k,again0){
+  const again=m=>{if($('#shop').classList.contains('hide'))buildStart();else again0(m)};
   if(srvMode()){api(kind,{k}).then(j=>{setPlayer(j.player);again()},e=>{syncState();again(errMsg(e))});return}
   const q=kind==='rest'?RPG.rest(SV.rpg,k,Date.now()):RPG.train(SV.rpg,k,Date.now());
   if(q){SV.rpg=q;save()}again();
