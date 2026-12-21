@@ -92,15 +92,15 @@ function makeBag(inv,belt){
 const RPG={
   REC:4,MAXLV:5,BLOCK:70,
   REST:{sleep:{fat:-35,day:1},roll:{fat:-10,day:0}},
-  TRAIN:{leg:{fat:10},core:{fat:8}},
+  TRAIN:{leg:{fat:10},core:{fat:8},calf:{fat:8}},
   norm(r,now){
     r=r&&typeof r==='object'?r:{};
     const n=k=>Number.isFinite(+r[k])?+r[k]:0,at=n('at')>0?n('at'):now;
     const fat=clamp(n('fat')-RPG.REC*Math.max(0,now-at)/3.6e6,0,100);
-    return {fat:Math.round(fat*10)/10,at:now,leg:clamp(n('leg')|0,0,5),core:clamp(n('core')|0,0,5),legx:Math.max(0,n('legx')|0),corex:Math.max(0,n('corex')|0),km:Math.max(0,Math.round(n('km')*10)/10),day:Math.max(1,n('day')|0),roll:n('roll')|0};
+    return {fat:Math.round(fat*10)/10,at:now,leg:clamp(n('leg')|0,0,5),core:clamp(n('core')|0,0,5),calf:clamp(n('calf')|0,0,5),calfx:Math.max(0,n('calfx')|0),legx:Math.max(0,n('legx')|0),corex:Math.max(0,n('corex')|0),km:Math.max(0,Math.round(n('km')*10)/10),day:Math.max(1,n('day')|0),roll:n('roll')|0};
   },
   endOf(km){return clamp(Math.floor(Math.sqrt(Math.max(0,km)/4)),0,10)},
-  stOf(r,now){const q=RPG.norm(r,now);return {fat:Math.round(q.fat),leg:q.leg,core:q.core,end:RPG.endOf(q.km)}},
+  stOf(r,now){const q=RPG.norm(r,now);return {fat:Math.round(q.fat),leg:q.leg,core:q.core,calf:q.calf,end:RPG.endOf(q.km)}},
   rest(r,k,now){
     const q=RPG.norm(r,now),o=RPG.REST[k];if(!o)return null;
     if(k==='roll'&&q.roll===q.day)return null;
@@ -125,8 +125,8 @@ function create(c){
   if(!COURSES[course]||c.bag.length>6||c.bag.some(t=>!GELS[t]))return null;
   const pc=c.r==='me'?profCalc(c.prof):null,goal=goalOf(c.m,c.r,c.prof);
   const E={m:c.m,MO,DIST:MO.dist,ST:MO.st,GELST:MO.gelst,CAP:MO.cap,goal,T:WEATHERS[c.w].T,pm:pc?pc.m:1,pw:pc?pc.w:70,hills:c.m==='full'?COURSES[course].hills:[],shoe:SHOES[c.shoe],cad:c.v>=2?1:0};
-  const st=c.v>=3&&c.st&&typeof c.st==='object'?{fat:clamp(+c.st.fat||0,0,100),leg:clamp(c.st.leg|0,0,5),core:clamp(c.st.core|0,0,5),end:clamp(c.st.end|0,0,10)}:{fat:0,leg:0,core:0,end:0};
-  E.st=st;E.fm=(1+0.006*st.fat)*(1-0.04*st.leg);E.em=1-0.01*st.end;E.ck=1-0.12*st.core;
+  const st=c.v>=3&&c.st&&typeof c.st==='object'?{fat:clamp(+c.st.fat||0,0,100),leg:clamp(c.st.leg|0,0,5),core:clamp(c.st.core|0,0,5),calf:clamp(c.st.calf|0,0,5),end:clamp(c.st.end|0,0,10)}:{fat:0,leg:0,core:0,calf:0,end:0};
+  E.st=st;E.fm=(1+0.006*st.fat)*(1-0.04*st.leg);E.em=1-0.01*st.end;E.ck=1-0.12*st.core;E.kf=1-0.05*st.calf;
   const bag=c.bag.map(t=>({t,own:c.demo?0:1}));
   return {E,log:[],ev:[],end:null,T:0,v:0,used:{},
     t:0,d:0,target:goal,stride:Math.round(6e6/goal/(cadOpt(goal)*0.965)),store:100,gut:0,gels:bag.length,bag,shoe:E.shoe,carbG:0,fastT:0,cafT:0,gelCount:0,gelWashed:0,gelEarlyWaste:0,lastGelT:-9999,pending:[],
@@ -185,7 +185,7 @@ function step(S){
   S.Tc+=(tT-S.Tc)*KTC;
   let rate=0.9*(1+0.5*smooth(25,35,km))*(S.store<20?1.4:1)*(dv.def>3?1.3:1);
   rate+=55*Math.pow(Math.max(0,I-1),1.5)*(km<DIST/4000?1.5:1);
-  rate*=MO.mm*E.shoe.m*E.pm*E.fm*gMus(g)*cm;
+  rate*=MO.mm*E.shoe.m*E.pm*E.fm*gMus(g)*cm*(S.d>0.7*E.DIST?E.kf:1);
   if(I<0.93)rate-=0.35;
   S.M=Math.max(0,S.M+rate*dd/1000);
   if(S.gut>35)S.GI+=(S.gut-35)*0.45*dt/60;
