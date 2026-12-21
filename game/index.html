@@ -383,6 +383,11 @@ const KTC=1-Math.exp(-1/1200);
 /* 케이던스(분당 걸음 수) = 속도 ÷ 보폭. 조절하는 것은 페이스와 보폭(cm)이고 케이던스는 계산값이다. v2 설정에서만 계산에 반영한다 */
 const cadOpt=t=>clamp(150+1.7*3600/t,156,190);
 const cadOf=S=>6e6/S.target/S.stride;
+/* 언덕 구간(v4부터): 종목마다 중간에 오르막과 내리막이 한두 번 나온다. [시작km, 끝km, 경사%] */
+const HILLS={t5:[[2,2.6,3],[2.6,3.2,-3]],t10:[[6,6.8,3],[6.8,7.6,-3]],t25:[[10,11,3],[11,12,-3],[18,19,2.5],[19,20,-2.5]],'10k':[[5.6,6.4,3],[6.4,7.2,-3]],half:[[8,9,3],[9,10,-3],[15.5,16.5,2.5],[16.5,17.5,-2.5]],full:[[18,19.5,3],[19.5,21,-3],[30.5,31.5,2.5],[31.5,32.5,-2.5]]};
+function hillsOf(m,course,v){if(m==='full'&&course!=='std')return COURSES[course].hills;return v>=4?HILLS[m]||[]:[]}
+/* 오르막에서는 보폭을 줄여 잔발로 가야 한다: 경사 1%마다 적정 케이던스 +2% */
+const cadTarget=S=>cadOpt(S.target)*(S.E.hc&&S.grade>0?1+0.02*S.grade:1);
 function profCalc(p){
   p=p||{};
   const h=clamp(+p.h||170,130,210),w=clamp(+p.w||65,35,150),K=clamp(+p.km||0,0,200);
@@ -438,7 +443,7 @@ function create(c){
   const course=c.m==='full'?c.c:'std';
   if(!COURSES[course]||c.bag.length>6||c.bag.some(t=>!GELS[t]))return null;
   const pc=c.r==='me'?profCalc(c.prof):null,goal=goalOf(c.m,c.r,c.prof);
-  const E={m:c.m,MO,DIST:MO.dist,ST:MO.st,GELST:MO.gelst,CAP:MO.cap,goal,T:WEATHERS[c.w].T,pm:pc?pc.m:1,pw:pc?pc.w:70,hills:c.m==='full'?COURSES[course].hills:[],shoe:SHOES[c.shoe],cad:c.v>=2?1:0};
+  const E={m:c.m,MO,DIST:MO.dist,ST:MO.st,GELST:MO.gelst,CAP:MO.cap,goal,T:WEATHERS[c.w].T,pm:pc?pc.m:1,pw:pc?pc.w:70,hills:hillsOf(c.m,course,c.v|0),hc:c.v>=4?1:0,shoe:SHOES[c.shoe],cad:c.v>=2?1:0};
   const st=c.v>=3&&c.st&&typeof c.st==='object'?{fat:clamp(+c.st.fat||0,0,100),leg:clamp(c.st.leg|0,0,5),core:clamp(c.st.core|0,0,5),calf:clamp(c.st.calf|0,0,5),end:clamp(c.st.end|0,0,10)}:{fat:0,leg:0,core:0,calf:0,end:0};
   E.st=st;E.fm=(1+0.006*st.fat)*(1-0.04*st.leg);E.em=1-0.01*st.end;E.ck=1-0.12*st.core;E.kf=1-0.05*st.calf;
   const CH=c.v>=3&&CHARS[c.ch]||null;E.ch=CH?c.ch:'';E.goal0=goal;if(CH){E.goal=Math.round(goal*CH.g);E.fm*=CH.m;E.em*=CH.e}
@@ -476,8 +481,8 @@ function step(S){
   const dv=derived(S),I=E.goal/S.target,P=effParts(S,dv);
   S.parts=P;
   let cm=1,ce=1;
-  if(E.cad){const o=cadOpt(S.target),x=(cadOf(S)-o)/o;cm=x<0?1-3*x*E.ck:1-1.5*Math.min(x,.06);ce=1+2*Math.max(0,x-.05)+Math.max(0,-x-.05)}
   const g=gradeOf(E.hills,S.d/1000),gv=g>0?1-0.03*g:1+0.012*-g,ge=g>0?1+0.045*g:1-0.02*-g;S.grade=g;
+  if(E.cad){const up=E.hc&&g>0,o=cadOpt(S.target)*(up?1+0.02*g:1),x=(cadOf(S)-o)/o;cm=x<0?1-3*x*E.ck*(up?1+0.4*g:1):1-1.5*Math.min(x,.06);ce=1+2*Math.max(0,x-.05)+Math.max(0,-x-.05)}
   const eff=Math.max(0.4,P.glyco*P.dehy*P.heat*P.na*P.gi*P.musc)*(S.cafT>0?1.02:1);
   S.fastT-=dt;S.cafT-=dt;
   S.eff=eff;
@@ -598,14 +603,14 @@ function result(S){
   else if(ok){const Tg=(E.goal0||E.goal)*E.DIST/1000;place=1+[.975,.995,1.03].filter(x=>x*Tg<S.T).length;earn=Math.round((PRIZE[place]||30)*PMUL[E.m])}
   return {finished:ok,why:S.end,T:S.T,d:Math.min(S.d,E.DIST),M:S.maxM,score,n,place,earn,gels:S.gelCount,w:S.cups.w,i:S.cups.i,used:S.used};
 }
-return {CHARS,RPG,ZONE,WASHWIN,MODES,RUNNERS,WEATHERS,COURSES,FACT,SHOES,GELS,BELT,gMus,cadOpt,cadOf,profCalc,goalOf,gradeOf,makeBag,create,derived,effParts,zone,nextSt,cnt,step,act,replay,checks,result};
+return {HILLS,hillsOf,cadTarget,CHARS,RPG,ZONE,WASHWIN,MODES,RUNNERS,WEATHERS,COURSES,FACT,SHOES,GELS,BELT,gMus,cadOpt,cadOf,profCalc,goalOf,gradeOf,makeBag,create,derived,effParts,zone,nextSt,cnt,step,act,replay,checks,result};
 })();
 /*SIM-END*/
 const {ZONE,WASHWIN,MODES,RUNNERS,WEATHERS,COURSES,FACT,SHOES,GELS,BELT,gMus}=SIM;
 let DIST=42195, ST=MODES.full.st, GELST=MODES.full.gelst, CAP_H=25200, MO=MODES.full;
 
 const SPEEDS=[30,60,120];
-function gradeAt(km){return cfg.m==='full'?SIM.gradeOf(COURSES[cfg.c].hills,km):0}
+function gradeAt(km){return SIM.gradeOf(SIM.hillsOf(cfg.m,cfg.c,4),km)}
 function profCalc(){return SIM.profCalc(SV.prof)}
 function goalFor(r){return r==='me'?Math.round(profCalc().pm*FACT[cfg.m]):RUNNERS[r].goals[cfg.m]}
 function expInjury(pm){let M=0;const n=Math.floor(DIST/1000);for(let k=0;k<n;k++)M+=0.9*(1+0.5*smooth(25,35,k))*MO.mm*SHOES[SV.shoe].m*pm*gMus(gradeAt(k+.5));return M}
@@ -703,7 +708,7 @@ function fatLine(){
   return `<p class="fatline">이번 달리기로 피로도 <b>+${RPG.gain(S)}</b>. 피로가 쌓인 채 달리면 부상 지수가 더 빨리 오릅니다. 휴식 공간에서 회복하세요.</p>`;
 }
 function newState(demo,srv){
-  const s=SIM.create({v:3,ch:demo?'':SV.ch,st:demo?null:srv?srv.st:rpgNow().st,m:cfg.m,c:cfg.c,r:cfg.r,w:cfg.w,shoe:demo?'cush':srv?srv.shoe:SV.shoe,bag:demo?Array(MO.gels).fill('normal'):srv?srv.bag:SIM.makeBag(SV.gels,SV.belt),prof:SV.prof,demo:!!demo});
+  const s=SIM.create({v:4,ch:demo?'':SV.ch,st:demo?null:srv?srv.st:rpgNow().st,m:cfg.m,c:cfg.c,r:cfg.r,w:cfg.w,shoe:demo?'cush':srv?srv.shoe:SV.shoe,bag:demo?Array(MO.gels).fill('normal'):srv?srv.bag:SIM.makeBag(SV.gels,SV.belt),prof:SV.prof,demo:!!demo});
   s.others=mkOthers();
   return Object.assign(s,{demo:demo||null,run:srv?srv.run:null,botCd:0,botGel:{},shown:{},overFlags:{},vis:0});
 }
@@ -784,7 +789,7 @@ function bot(dt){
   if(!S.demo)return;
   const hot=WX.T>=22,ns=nextStation(),toSt=ns?ns*1000-S.d:9e9,zs=inZoneStation();
   if(S.demo==='good'){
-    S.stride=Math.round(6e6/S.target/(SIM.cadOpt(S.target)*1.04));
+    S.stride=Math.round(6e6/S.target/(SIM.cadTarget(S)*1.04));
     const first=DIST/14;
     S.target=R.goal+(S.d<first?8:-11)+(S.Tc>39.4?8:0)+(S.store<30?10:0)-(S.d>MO.sprint&&S.store>35&&S.Tc<39.2&&S.M<60?8:0);
     const maxGel=MO.kind==='10k'?0:MO.kind==='half'?2:99;
@@ -822,8 +827,11 @@ function coach(){
   const dv=derived(),I=R.goal/S.target,km=S.d/1000,ns=nextStation(),m=MO.kind;
   const f=(id,...a)=>{if(!S.overFlags[id]){S.overFlags[id]=1;toast(id,...a)}};
   if(km>0.6)f('cad0','케이던스 = 속도 ÷ 보폭','케이던스(분당 걸음 수)는 속도와 보폭으로 정해집니다. ← → 로 보폭을 조절하세요. 보폭이 너무 크면 케이던스가 낮아져 착지 충격과 부상 위험이 커집니다.','good');
-  if(km>1.6&&SIM.cadOf(S)<SIM.cadOpt(S.target)*.97)f('cadlow','케이던스가 낮아요','지금 속도에 비해 보폭이 큽니다. ← 키로 보폭을 줄이면 케이던스가 올라가 착지 충격이 줄어듭니다.','warn');
+  if(km>1.6&&!(S.grade>0)&&SIM.cadOf(S)<SIM.cadOpt(S.target)*.97)f('cadlow','케이던스가 낮아요','지금 속도에 비해 보폭이 큽니다. ← 키로 보폭을 줄이면 케이던스가 올라가 착지 충격이 줄어듭니다.','warn');
   if(cfg.m==='full')COURSES[cfg.c].ev.forEach((e,i)=>{if(km>=e[0])f('ev'+i,e[1],e[2],e[3])});
+  S.E.hills.forEach((h,i)=>{if(km<h[0]||km>=h[1])return;
+    if(h[2]>0&&!S.overFlags['hu'+i]){f('hu'+i,'언덕 구간 진입','오르막 +'+h[2]+'% · '+Math.round((h[1]-h[0])*1000)+'m. 보폭을 줄이고(←) 잔발로 올라가세요. 큰 보폭으로 밀어 올리면 부상 지수가 빠르게 쌓입니다.','warn');float('언덕 구간 진입!','#fbbf24')}
+    if(h[2]<0&&!S.overFlags['hd'+i]){f('hd'+i,'내리막 구간','보폭을 원래대로 되돌려도(→) 됩니다. 내리막은 착지 충격이 커지니 과속하지 마세요.','good');float('내리막!','#67e8f9')}});
   if(S.t>3){
     if(MO.train)f('start',MO.name+' 훈련 시작',MO.tip,'good',cfg.m==='t25'?'fuel':'pace');
     if(m==='10k')f('start','10km: 첫 1km가 승부','가장 흔한 실수는 첫 1km 과속입니다. 목표 페이스를 지키고, 마지막 2km에서 힘이 남았을 때 스퍼트하세요.','good','pace');
@@ -892,7 +900,7 @@ function hud(){
   $('#actp').textContent=S.stopT>0?'정지':fmtP(S.pace);
   {const fi=S.store<25||S.M>70?3:S.Tc>39.2||S.store<45?2:R.goal/S.target>1.03?1:0,e=$('#face');e.style.visibility=S.E.ch==='hy'?'hidden':'';if(e.dataset.i!==String(fi)){e.dataset.i=fi;e.style.backgroundImage='url('+ART.mjFaces+')';e.style.backgroundPosition=(fi*100/3)+'% 0';e.style.backgroundColor=fi>=2?'#fbd5cf':'#dfe8fb'}}
   $('#avgp').textContent=S.d>200?fmtP(S.t/(S.d/1000)):'--:--';
-  const cNow=SIM.cadOf(S),cOpt=SIM.cadOpt(S.target),cDev=(cNow-cOpt)/cOpt;$('#strv').textContent=S.stride+'cm';{const e=$('#cadv');e.textContent=Math.round(cNow)+(PORT?'':' · 적정 '+Math.round(cOpt));e.style.color=cDev<-.03||cDev>.07?'#fbbf24':'#4ade80'}
+  const cNow=SIM.cadOf(S),cOpt=SIM.cadTarget(S),cDev=(cNow-cOpt)/cOpt;$('#strv').textContent=S.stride+'cm';{const e=$('#cadv');e.textContent=Math.round(cNow)+(PORT?'':' · 적정 '+Math.round(cOpt));e.style.color=cDev<-.03||cDev>.07?'#fbbf24':'#4ade80'}
   const hr=Math.min(198,Math.round(95+68*Math.pow(I,1.3)+5*dv.def+3*Math.max(0,S.Tc-38)+(S.store<25?8:0)));
   $('#hr').textContent=hr;
   $('#wx').textContent=WX.T+'°C';
@@ -914,7 +922,7 @@ function hud(){
   e.gi.v.textContent=Math.round(S.GI)+(PORT?'':' / 100');e.gi.f.style.width=S.GI+'%';e.gi.f.style.background=col(S.GI,35,60);
   e.gi.s.textContent='위 속 탄수화물 '+Math.round(S.gut)+'g';
   const P=S.parts,ch=[];
-  if(P.glyco<1)ch.push('벽(에너지)');if(P.dehy<1)ch.push('탈수');if(P.heat<1)ch.push('열');if(P.na<1)ch.push('저나트륨');if(P.gi<1)ch.push('위장');if(P.musc<1)ch.push('근육 피로');if(S.E.st.fat>=30)ch.push('누적 피로 · 부상↑');if(cDev<-.03)ch.push('케이던스 낮음 · 부상↑');if(cDev>.07)ch.push('케이던스 과다 · 에너지↑');
+  if(P.glyco<1)ch.push('벽(에너지)');if(P.dehy<1)ch.push('탈수');if(P.heat<1)ch.push('열');if(P.na<1)ch.push('저나트륨');if(P.gi<1)ch.push('위장');if(P.musc<1)ch.push('근육 피로');if(S.E.st.fat>=30)ch.push('누적 피로 · 부상↑');if(S.grade>0&&cDev<-.03)ch.push('언덕 · 보폭 줄이기 ←');else if(cDev<-.03)ch.push('케이던스 낮음 · 부상↑');if(S.grade>0&&cDev>=-.03)ch.push('언덕 · 잔발 좋아요');if(cDev>.07)ch.push('케이던스 과다 · 에너지↑');
   $('#chips').innerHTML=ch.length?ch.map(c=>`<span class="chip">${c}</span>`).join(''):'<span class="chip good">없음</span>';
   /* 급수대 안내 */
   const z=inZoneStation(),sb=$('#stbanner'),ns=nextStation();
@@ -1092,6 +1100,7 @@ function fx3Tone(){
   cx.stroke();
 }
 let phase=0,lay=0;
+let hillA=0;
 function drawScene(dtr){
   if(PORT){if(++lay%90===0)resize();cx.save();cx.setTransform(1,0,0,1,0,0);cx.fillStyle='#2d3340';cx.fillRect(0,0,cv.width,cv.height);cx.restore()}
   const d=S?(running?S.vis:S.d):0,p=S?Math.min(1,S.t/9000):0;
@@ -1631,7 +1640,7 @@ function buildStart(){
   $('#gear').innerHTML=rpgHtml()+gearHtml();$('#shopBtn').onclick=openShop;$('#restBtn').onclick=()=>openRest();$('#gymBtn').onclick=()=>{gymPrev=null;openGym()};
   $('#courseBox').style.display=cfg.m==='full'?'block':'none';
   optBtns($('#optC'),COURSES,'c',(o,k)=>`${o.name}<small>${k==='std'?'가상 · 평탄':['boston','nyc','london'].includes(k)?'세계 3대':'국내 대회'}</small>`);
-  $('#courseDesc').textContent=COURSES[cfg.c].desc+(cfg.c==='std'?'':' (고저는 게임용으로 단순화)');
+  $('#courseDesc').textContent=COURSES[cfg.c].desc+(cfg.c==='std'?'':' (고저는 게임용으로 단순화)')+(SIM.hillsOf(cfg.m,cfg.c,4).some(h=>h[2]>0)?' · 언덕 구간: '+SIM.hillsOf(cfg.m,cfg.c,4).filter(h=>h[2]>0).map(h=>h[0]+'km').join(', '):'');
   $('#promo').innerHTML=chanHtml();
   $('#mission').innerHTML=missionHtml();$('#quizBtn').onclick=openQuiz;if($('#rankBtn'))$('#rankBtn').onclick=openRank;
   $('#nick').addEventListener('input',e=>{SV.nick=e.target.value.trim().slice(0,12)||'러너';save()});
@@ -1649,7 +1658,7 @@ function begin(demo){
   if(demo||NET.dead)return launch(demo,null);
   if(NET.starting)return;NET.starting=true;
   const btn=$('#goBtn'),lab=btn.innerHTML;btn.disabled=true;btn.textContent='서버 연결 중…';
-  api('start',{cfg:{v:3,ch:SV.ch,m:cfg.m,c:cfg.c,r:cfg.r,w:cfg.w},prof:cfg.r==='me'?SV.prof:null}).then(j=>{setPlayer(j.player);return {run:j.run,bag:j.bag,shoe:j.shoe,st:j.st||{}}},()=>null)
+  api('start',{cfg:{v:4,ch:SV.ch,m:cfg.m,c:cfg.c,r:cfg.r,w:cfg.w},prof:cfg.r==='me'?SV.prof:null}).then(j=>{setPlayer(j.player);return {run:j.run,bag:j.bag,shoe:j.shoe,st:j.st||{}}},()=>null)
     .then(srv=>{NET.starting=false;btn.disabled=false;btn.innerHTML=lab;launch(null,srv)});
 }
 function launch(demo,srv){
@@ -1670,7 +1679,9 @@ function loop(now){
     if(!S.over){S.vis=S.d+S.v*acc;coach()}
   }
   if(S){hud()}
-  drawScene(paused||!running?0:dtr);
+  {const tg=S&&running?clamp(-(S.grade||0)*0.02,-.09,.09):0;hillA+=(tg-hillA)*Math.min(1,dtr*2.5);if(Math.abs(hillA)<.0005)hillA=0;
+   if(hillA){const a=Math.abs(hillA);cx.save();cx.translate(LW/2,1080+a*LW/2);cx.rotate(hillA);cx.scale(1+a*2.2,1+a*2.2);cx.translate(-LW/2,-1080)}
+   drawScene(paused||!running?0:dtr);if(hillA)cx.restore()}
   requestAnimationFrame(loop);
 }
 function togglePause(){if(!running)return;paused=!paused;$('#bPause').innerHTML=paused?'<kbd>Space</kbd>재개':'<kbd>Space</kbd>일시정지'}
