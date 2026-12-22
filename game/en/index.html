@@ -249,6 +249,12 @@ a.btn{text-decoration:none}
 #bar #bS{background:linear-gradient(180deg,#a5f3fc 0%,#06b6d4 50%,#0e7490 100%);border-color:#cffafe;border-bottom-color:#164e63;box-shadow:0 .4rem 0 #164e63,0 .6rem .9rem rgba(0,0,0,.45),inset 0 .14rem 0 rgba(255,255,255,.5)}
 #bar #bGel:active,#bar #bW:active,#bar #bE:active,#bar #bS:active{box-shadow:0 .06rem 0 #000,inset 0 .2rem .4rem rgba(0,0,0,.45)}
 #bar .btn:disabled,#bar .btn.off{filter:grayscale(.7) brightness(.75)}
+.prep{margin:1rem 0;padding:1rem 1.2rem;border:1px solid var(--line);border-radius:1.2rem;background:rgba(15,23,42,.6)}
+.prep .ph{display:flex;gap:1rem;align-items:baseline;flex-wrap:wrap;font-size:1.5rem}.prep .ph small{color:var(--mut);font-size:1.15rem;font-weight:700}
+.prep ul{list-style:none;margin:.6rem 0;padding:0;display:grid;gap:.35rem}.prep li{display:grid;grid-template-columns:2rem minmax(9rem,13rem) 1fr auto;gap:.6rem;align-items:center;font-size:1.2rem;padding:.3rem 0;border-bottom:1px dashed var(--line)}
+.prep li small{color:var(--mut);font-weight:700;text-align:right}.pk{font-style:normal;font-weight:900;width:1.8rem;height:1.8rem;border-radius:50%;display:grid;place-items:center;font-size:1.1rem}.pk.ok{background:#166534;color:#bbf7d0}.pk.no{background:#b45309;color:#fff}
+.prep .pr{margin:.3rem 0;font-size:1.1rem;color:#bfdbfe}.prep .pv{margin:.5rem 0 0;font-size:1.25rem;font-weight:700}.pv.ok{color:var(--ok)}.pv.no{color:#fde68a}.prep .pb{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.5rem}
+@media (max-width:760px){.prep li{grid-template-columns:2rem 1fr}.prep li span,.prep li small{grid-column:2;text-align:left}}
 </style>
 </head>
 <body>
@@ -352,6 +358,7 @@ a.btn{text-decoration:none}
       <button class="btn mini" id="casesBtn">Real cases</button>
     </div><span id="promo" hidden></span>
   </details>
+  <div id="prep"></div>
   <div class="gobar"><span id="goSum"></span><button class="btn pri" id="goBtn">▶ Start run</button></div>
   <div style="text-align:right;margin-top:.8rem"><button class="btn mini" id="exitBtn">✕ Exit game</button></div>
   <p class="disc">This game is a simplified model for learning and people differ a lot. It is not medical advice. In a real race, only use strategies you have tested in training.</p>
@@ -1961,7 +1968,7 @@ function openCamp(sel){
   const path=CAMP.map((q,k)=>(k?'L':'M')+q.x+' '+q.y).join(' ');
   card.innerHTML=`<h1>${tx('cT')}</h1><p class="sub2">${tx('cSub',RUNNERS[cfg.r].name)}</p><div class="campg"><svg viewBox="0 0 524 631" class="cmap" role="img" aria-label="${tx('cT')}">${land}<path class="route" d="${path}"/>${nodes}</svg>
   <div class="cinfo"><div class="chead">${campFace(i,5.2)}<div><small>${i+1} / ${CAMP.length} · ${tx(st==='own'?'cOwn':st==='now'?'cNow':'cLock')}</small><b>${tx('c'+i+'n')}</b><span>${campBoss(i)}</span></div></div>
-  <p class="cq">“${tx('c'+i+'q')}”</p><p><b>${tx('cMis')}</b> ${tx('cBeat',s.m==='full'&&s.c!=='std'?COURSES[s.c].name:MODES[s.m].name,WEATHERS[s.w].name,fmtT(T),fmtP(T/(MODES[s.m].dist/1000)))}</p><p><b>${tx('cTip')}</b> ${tx('c'+i+'t')}</p>
+  <p class="cq">“${tx('c'+i+'q')}”</p><p><b>${tx('cMis')}</b> ${tx('cBeat',s.m==='full'&&s.c!=='std'?COURSES[s.c].name:MODES[s.m].name,WEATHERS[s.w].name,fmtT(T),fmtP(T/(MODES[s.m].dist/1000)))}</p><p><b>${tx('cTip')}</b> ${tx('c'+i+'t')}</p><p class="sub2" style="font-size:1.1rem">🎒 ${prepMini(s.m)}</p>
   <button class="btn pri" id="campGo" ${st==='lock'?'disabled':''}>${st==='lock'?tx('cLock'):st==='own'?tx('cRe'):'▶ '+tx('cGo')}</button><p class="disc">${tx('cNote')}<br>${tx('cBy')}</p></div></div><div style="margin-top:1rem"><button class="btn" id="closeQuiz">${tx('close')}</button></div>`;
   $('#closeQuiz').onclick=()=>{$('#quiz').classList.add('hide');if(!$('#start').classList.contains('hide'))buildStart()};
   card.querySelectorAll('[data-c]').forEach(g=>g.onclick=()=>openCamp(+g.dataset.c));
@@ -2031,6 +2038,41 @@ function openTour(c){
   $('#closeQuiz').onclick=()=>$('#quiz').classList.add('hide');
   $('#tourGo').onclick=()=>{cfg.m='full';cfg.c=c;applyCfg();$('#quiz').classList.add('hide');buildStart();$('#goBtn').scrollIntoView({block:'center'})};
 }
+/* ---------- 준비물 체크: 고른 종목에 필요한 젤·용품 개수와 모자란 코인을 미리 보여 준다 (안내만, 계산과 무관) ---------- */
+Object.assign(TXK,[][0]||{});
+Object.assign(TXE,{pT:'Race kit check',pFor:'{0} · projected {1}',pGel:'Energy gels',pGelN:'carry {0} at the start',pGel0:'not needed (under 1 hour)',pHave:'{0} in your bag now',pBelt:'Running belt',pBeltWhy:'needed to carry 3 or more gels',pBeltNo:'not needed',pOwn:'owned',pNone:'none',
+ pShoe:'Shoes',pShoeMin:'{0} or better',pShoeNow:'now {0}',pCaf:'Caffeine gel (optional)',pCafWhy:'1 for the late stages · max 2',pWater:'Drinks plan',pWaterN:'Aid stations: {0} (every 5 km) · take gels just before one',pWater0:'no aid stations',pHot:' · sponges are a must on hot days',pGelSt:' · up to 3 more at the 20 km and 30 km gel stations',
+ pReal:'Real-race guide: 30–60 g of carbohydrate per hour while running → about {1}–{2} standard gels (25 g) over {0}',pReal0:'Real-race guide: for runs under an hour, water alone is enough.',
+ pOk:'All set! You are ready to start.',pNeed:'Still missing: {0}',pCost:'Coins needed {0} · you have {1}',pShort:'Earn {0} more coins to be ready',pEnough:'You can buy everything with your coins now',pShop:'Get ready in the shop',pQuiz:'Earn coins with the video quiz',pEa:'{1} × {0}',pMini:'Kit: {0} gels{1} · {2}'});
+function prepCalc(m){
+  const MO_=MODES[m],need=MO_.gels,T=(cfg.r==='me'?Math.round(profCalc().pm*FACT[m]):RUNNERS[cfg.r].goals[m])*MO_.dist/1000,h=T/3600;
+  const order=Object.keys(SHOES),min=m==='full'||m==='t25'||m==='half'?'cush':m==='t5'?'gomu':'entry';
+  const bag=SIM.makeBag(SV.gels,SV.belt).length,total=Object.values(SV.gels).reduce((a,b)=>a+(b|0),0);
+  const beltNeed=need>2,beltMiss=beltNeed&&!SV.belt,gelMiss=Math.max(0,need-Math.min(total,6)),shoeMiss=order.indexOf(SV.shoe)<order.indexOf(min);
+  const shoeOwned=shoeMiss&&order.slice(order.indexOf(min)).some(s=>(SV.shoes||[]).includes(s));
+  const items=[];let cost=0;
+  if(gelMiss){items.push(tx('pEa',GELS.normal.name,gelMiss));cost+=gelMiss*GELS.normal.price}
+  if(beltMiss){items.push(BELT.name);cost+=BELT.price}
+  if(shoeMiss){items.push(SHOES[min].name);if(!shoeOwned)cost+=SHOES[min].price}
+  return {MO_,need,T,h,min,bag,total,beltNeed,beltMiss,gelMiss,shoeMiss,items,cost};
+}
+function prepHtml(m){
+  const p=prepCalc(m),MO_=p.MO_,ok=c=>`<i class="pk ${c?'ok':'no'}">${c?'✓':'!'}</i>`;
+  const row=(c,a,b,d)=>`<li>${ok(c)}<b>${a}</b><span>${b}</span><small>${d}</small></li>`;
+  const lo=Math.max(0,Math.round((p.h-.5)*30/25)),hi=Math.round(p.h*60/25);
+  let h=`<div class="prep"><div class="ph"><b>🎒 ${tx('pT')}</b><small>${tx('pFor',MO_.name,fmtT(p.T))}</small></div><ul>`
+   +row(!p.gelMiss&&(p.bag>=p.need||p.need===0),tx('pGel'),p.need?tx('pGelN',p.need):tx('pGel0'),tx('pHave',p.bag)+(m==='full'?tx('pGelSt'):''))
+   +row(!p.beltMiss,tx('pBelt'),p.beltNeed?tx('pBeltWhy'):tx('pBeltNo'),SV.belt?tx('pOwn'):p.beltNeed?BELT.price+' '+tx('coinU'):tx('pNone'))
+   +row(!p.shoeMiss,tx('pShoe'),tx('pShoeMin',SHOES[p.min].name),tx('pShoeNow',SHOES[SV.shoe].name))
+   +(m==='half'||m==='full'?row(true,tx('pCaf'),tx('pCafWhy'),tx('pHave',SV.gels.caf|0)):'')
+   +row(true,tx('pWater'),MO_.st.length?tx('pWaterN',MO_.st.length)+(cfg.w==='hot'?tx('pHot'):''):tx('pWater0'),'')+'</ul>';
+  h+=`<p class="pr">${p.h<1.05?tx('pReal0'):tx('pReal',fmtT(p.T),lo,hi)}</p>`;
+  if(!p.items.length)h+=`<p class="pv ok">✓ ${tx('pOk')}</p>`;
+  else{const short=Math.max(0,p.cost-SV.coins);h+=`<p class="pv no">${tx('pNeed',p.items.join(', '))}<br>${tx('pCost',p.cost,SV.coins)} · <b>${short?tx('pShort',short):tx('pEnough')}</b></p><div class="pb"><button class="btn mini" data-pshop>${tx('pShop')}</button>${short&&srvMode()?`<button class="btn mini gold" data-pquiz>${tx('pQuiz')}</button>`:''}</div>`}
+  return h+'</div>';
+}
+function prepBind(root){root.querySelectorAll('[data-pshop]').forEach(b=>b.onclick=openShop);root.querySelectorAll('[data-pquiz]').forEach(b=>b.onclick=()=>openVq())}
+function prepMini(m){const p=prepCalc(m);return tx('pMini',p.need,p.beltNeed?' + '+BELT.name:'',tx('pShoeMin',SHOES[p.min].name))+(p.items.length?' · <b style="color:var(--warn)">'+tx('pNeed',p.items.join(', '))+'</b>':' · <b style="color:var(--ok)">✓</b>')}
 /* ---------- 시작 / 루프 ---------- */
 const CHN={mj:'Minjae',hy:'Hyungnim'};
 const CHINFO={
@@ -2078,7 +2120,7 @@ function buildStart(){
   $('#courseBox').style.display=cfg.m==='full'?'block':'none';
   optBtns($('#optC'),COURSES,'c',(o,k)=>`${o.name}<small>${k==='std'?'Fictional · flat':['boston','nyc','london'].includes(k)?'World major':'Korean race'}</small>`);
   $('#courseDesc').textContent=COURSES[cfg.c].desc+(cfg.c==='std'?'':' (elevation simplified for the game)')+(SIM.hillsOf(cfg.m,cfg.c,4).some(h=>h[2]>0)?' · Hill sections: '+SIM.hillsOf(cfg.m,cfg.c,4).filter(h=>h[2]>0).map(h=>h[0]+'km').join(', '):'');
-  hubBind();campHome();$('#tourBar').innerHTML=tourBarHtml();$('#tourBtn').onclick=()=>openTour();
+  hubBind();campHome();$('#prep').innerHTML=prepHtml(cfg.m);prepBind($('#prep'));$('#tourBar').innerHTML=tourBarHtml();$('#tourBtn').onclick=()=>openTour();
   $('#promo').innerHTML=chanHtml();
   $('#mission').innerHTML=missionHtml();$('#quizBtn').onclick=openQuiz;if($('#rankBtn'))$('#rankBtn').onclick=openRank;
   $('#nick').addEventListener('input',e=>{SV.nick=e.target.value.trim().slice(0,12)||'Runner';save()});
