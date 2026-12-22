@@ -224,6 +224,9 @@ a.btn{text-decoration:none}
 @keyframes cnp{to{r:22}}
 .cinfo{display:grid;gap:.5rem;font-size:1.2rem;line-height:1.5}.cinfo p{margin:0}.chead{display:flex;gap:1rem;align-items:center}.chead div{display:grid}.chead small{color:var(--mut);font-weight:700}.chead b{font-size:2rem;line-height:1.2}.chead span{color:#fcd34d;font-weight:800;font-size:1.3rem}
 .cq{font-size:1.4rem!important;font-weight:800;color:#fff;padding:.6rem .9rem;border-left:.4rem solid #fbbf24;background:rgba(251,191,36,.1);border-radius:.5rem}
+.tourB{background:linear-gradient(180deg,#1e3a5f,#172a46)!important;color:#e2e8f0!important;border:1px solid #60a5fa!important}
+.tprof{width:100%;background:#0b1730;border:1px solid var(--line);border-radius:1rem}.tprof .ta{fill:rgba(96,165,250,.25)}.tprof .tl{fill:none;stroke:#60a5fa;stroke-width:2.5}.tprof .tm{stroke:#fde68a;stroke-width:1;stroke-dasharray:3 4;opacity:.6}.tprof .tc{fill:#7c4a1e;stroke:#fff}.tprof .tn{fill:#fff;font-size:11px;font-weight:900;text-anchor:middle}.tprof .th{font-size:11px;font-weight:800;text-anchor:middle}
+.tlist{margin:.2rem 0 0;padding-left:2.2rem;display:grid;grid-template-columns:repeat(auto-fill,minmax(20rem,1fr));gap:.3rem 2.4rem;font-size:1.25rem}.tlist li::marker{font-weight:900;color:#fde68a}.tlist small{display:block;color:var(--mut);font-weight:700}
 </style>
 </head>
 <body>
@@ -278,7 +281,7 @@ a.btn{text-decoration:none}
   <h1>Marathon Finish Challenge</h1>
   <p class="sub2">A running game about finishing uninjured with pacing, gels and hydration timing</p>
   <div id="vsBox" class="case" style="display:none;border-left:.4rem solid #facc15;font-size:1.25rem;line-height:1.5"></div>
-  <div id="campBar"></div>
+  <div id="campBar"></div><div id="tourBar"></div>
   <div id="hub"></div>
   <div class="cols">
     <div>
@@ -1229,6 +1232,7 @@ function drawScene(dtr){
     const x=sx(m)+(m===0?135:0);if(x<-300||x>LW+300)continue;
     cx.fillStyle='#e11d48';cx.fillRect(x-170,470,340,64);cx.fillStyle='#fff';cx.font='900 34px "Noto Sans KR"';cx.fillText(t,x,514);cx.fillStyle='#334155';cx.fillRect(x-176,470,10,270);cx.fillRect(x+166,470,10,270);if(m===0||m===DIST)fx2Gate(x,m===DIST);
   }
+  drawLand(sx);
   cx.textAlign='left';
   fxGround(d,fsp,sx);fx2Light();fx3Tone();
   /* 러너 */
@@ -1962,6 +1966,49 @@ function campHome(){
   const e=$('#campBar');if(e){e.innerHTML=campBarHtml();$('#campBtn').onclick=()=>openCamp()}
   if(campBack&&!S&&!NET.starting){campBack=false;setTimeout(()=>openCamp(),0)}
 }
+/* ---------- 코스 둘러보기: 실제 대회 코스의 명소와 고저를 미리 보고, 달리는 동안 길가 표지판으로 만난다 (화면 표현만, 계산과 무관) ---------- */
+const LANDKM={seoul:[0,2,6,14,15,26,30,36,42.195],chuncheon:[0,4,10,20,26,28,42.195],jtbc:[0,5,8,11,13,16,26,32,42.195]};
+const LANDK=[][0]||{};
+const LANDE={seoul:['Gwanghwamun Square start','Sungnyemun Gate','Cheonggyecheon Stream','Heunginjimun (Dongdaemun)','Dongdaemun Design Plaza','Children\'s Grand Park','Seoul Forest','Jamsil Bridge','Jamsil Sports Complex finish'],
+ chuncheon:['Gongjicheon start','Songam Sports Town','Uiam Dam','Sinmae Bridge','Seosang Bridge','Chuncheon Dam','Gongjicheon finish'],
+ jtbc:['Sangam World Cup Park start','Yanghwa Bridge','Yeouido','Mapo Bridge','Aeogae hill','Gwanghwamun · Sejong-daero','Near Konkuk Univ.','Cheonho Bridge','Finish (Olympic Park in recent editions)']};
+Object.assign(TXK,[][0]||{});
+Object.assign(TXE,{tBtn:'🧭 Tour the race courses',tBtnS:'Preview landmarks and hills of Seoul, Chuncheon, JTBC and the three big world marathons',tT:'Race course tour',tSub:'Preview the landmarks and hills of real race courses. While you run, landmarks appear as roadside signs.',
+ tProf:'Elevation (simplified for the game)',tLand:'Along the course',tKm:'about {0} km',tGo:'▶ Run the full marathon on this course',tNote:'Distances are approximate and real courses change a little every year. Check the official race guide before you enter.',tPass:'📍 {0}',tUp:'climb',tDn:'descent'});
+function landOf(c){
+  if(LANDKM[c])return LANDKM[c].map((k,i)=>[k,(EN_?LANDE:LANDK)[c][i]]);
+  const C=COURSES[c];return C&&C.ev?C.ev.filter(e=>e[0]>=1).map(e=>[e[0],e[1]]):[];
+}
+const landRun=()=>S&&cfg.m==='full'&&cfg.c!=='std'?landOf(cfg.c).filter(l=>l[0]>0.5&&l[0]<42):[];
+function drawLand(sx){
+  for(const [km,nm] of landRun()){
+    const x=sx(km*1000)-260;if(x<-320||x>LW+320)continue;
+    cx.font='900 28px "Noto Sans KR"';cx.textAlign='center';const w=Math.max(200,cx.measureText(nm).width+48);
+    cx.fillStyle='#3f2a14';cx.fillRect(x-5,640,10,110);cx.fillStyle='#7c4a1e';cx.fillRect(x-w/2,566,w,84);cx.strokeStyle='#fff';cx.lineWidth=3;cx.strokeRect(x-w/2+5,571,w-10,74);
+    cx.fillStyle='#fff';cx.fillText(nm,x,604);cx.font='700 20px "Noto Sans KR"';cx.fillStyle='#fde68a';cx.fillText(tx('tKm',Math.round(km)),x,634);
+  }
+}
+let landI=0;
+setInterval(()=>{if(!S||S.over||!running){landI=0;return}const L=landRun();while(landI<L.length&&S.d>=L[landI][0]*1000){if(S.d<L[landI][0]*1000+400)float(tx('tPass',L[landI][1]),'#fde68a');landI++}},300);
+function tourBarHtml(){return `<button class="btn campB tourB" id="tourBtn">${tx('tBtn')}<small>${tx('tBtnS')}</small></button>`}
+function openTour(c){
+  const ks=Object.keys(COURSES).filter(k=>k!=='std');c=COURSES[c]&&c!=='std'?c:(ks.includes(cfg.c)?cfg.c:'seoul');
+  const C=COURSES[c],L=landOf(c),H=SIM.hillsOf('full',c,4),W=600,X=k=>10+k/42.195*(W-20);
+  let pts=[[0,0]],e=0;[...H].sort((a,b)=>a[0]-b[0]).forEach(h=>{pts.push([h[0],e]);e+=(h[1]-h[0])*10*h[2];pts.push([h[1],e])});pts.push([42.195,e]);
+  const lo=Math.min(...pts.map(p=>p[1])),hi=Math.max(...pts.map(p=>p[1])),rg=Math.max(40,hi-lo),Y=v=>118-(v-lo)/rg*86;
+  const line=pts.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ');
+  const marks=L.map((l,i)=>`<line x1="${X(l[0])}" x2="${X(l[0])}" y1="22" y2="130" class="tm"/><circle cx="${X(l[0])}" cy="14" r="10" class="tc"/><text x="${X(l[0])}" y="18.5" class="tn">${i+1}</text>`).join('');
+  const hl=H.filter(h=>h[2]>=.8).map(h=>`<text x="${Math.min(W-50,Math.max(50,X((h[0]+h[1])/2)))}" y="146" class="th" fill="#fca5a5">▲ ${tx('tUp')} ${h[0]}–${h[1]}km</text>`).join('');
+  const card=$('#quizCard');$('#quiz').classList.remove('hide');
+  card.innerHTML=`<h1>${tx('tT')}</h1><p class="sub2">${tx('tSub')}</p><div class="opts" style="margin:.6rem 0">${ks.map(k=>`<button class="opt${k===c?' on':''}" data-t="${k}">${COURSES[k].name}</button>`).join('')}</div>
+  <h2 style="margin:.4rem 0">${C.full}</h2><p class="sub2" style="font-size:1.2rem">${C.desc}</p>
+  <p class="lbl" style="margin-top:.8rem">${tx('tProf')}</p><svg viewBox="0 0 ${W} 152" class="tprof"><polygon points="${X(0)},132 ${line} ${X(42.195)},132" class="ta"/><polyline points="${line}" class="tl"/>${marks}${hl}</svg>
+  <p class="lbl" style="margin-top:.8rem">${tx('tLand')}</p><ol class="tlist">${L.map(l=>`<li><b>${l[1]}</b><small>${l[0]<=0?'START':l[0]>=42?'FINISH':tx('tKm',Math.round(l[0]))}</small></li>`).join('')}</ol>
+  <p class="disc">${tx('tNote')}</p><div style="display:flex;gap:.8rem;flex-wrap:wrap;margin-top:1rem"><button class="btn pri" id="tourGo">${tx('tGo')}</button><button class="btn" id="closeQuiz">${tx('close')}</button></div>`;
+  card.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>openTour(b.dataset.t));
+  $('#closeQuiz').onclick=()=>$('#quiz').classList.add('hide');
+  $('#tourGo').onclick=()=>{cfg.m='full';cfg.c=c;applyCfg();$('#quiz').classList.add('hide');buildStart();$('#goBtn').scrollIntoView({block:'center'})};
+}
 /* ---------- 시작 / 루프 ---------- */
 const CHN={mj:'Minjae',hy:'Hyungnim'};
 const CHINFO={
@@ -2009,7 +2056,7 @@ function buildStart(){
   $('#courseBox').style.display=cfg.m==='full'?'block':'none';
   optBtns($('#optC'),COURSES,'c',(o,k)=>`${o.name}<small>${k==='std'?'Fictional · flat':['boston','nyc','london'].includes(k)?'World major':'Korean race'}</small>`);
   $('#courseDesc').textContent=COURSES[cfg.c].desc+(cfg.c==='std'?'':' (elevation simplified for the game)')+(SIM.hillsOf(cfg.m,cfg.c,4).some(h=>h[2]>0)?' · Hill sections: '+SIM.hillsOf(cfg.m,cfg.c,4).filter(h=>h[2]>0).map(h=>h[0]+'km').join(', '):'');
-  hubBind();campHome();
+  hubBind();campHome();$('#tourBar').innerHTML=tourBarHtml();$('#tourBtn').onclick=()=>openTour();
   $('#promo').innerHTML=chanHtml();
   $('#mission').innerHTML=missionHtml();$('#quizBtn').onclick=openQuiz;if($('#rankBtn'))$('#rankBtn').onclick=openRank;
   $('#nick').addEventListener('input',e=>{SV.nick=e.target.value.trim().slice(0,12)||'Runner';save()});
