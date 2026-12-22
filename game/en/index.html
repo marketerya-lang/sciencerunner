@@ -329,6 +329,11 @@ body:has(#start:not(.hide)) button.sndB{display:none}
 .hs p{margin:.25rem 0;font-size:1.15rem}.ls h3{margin:0 0 .4rem;font-size:1.4rem}.ls p{margin:.2rem 0 .7rem;font-size:1.15rem;line-height:1.5}
 .apply{margin:1rem 0;padding:.9rem 1.1rem;border-radius:1rem;border:1px solid rgba(74,222,128,.5);background:rgba(74,222,128,.1)}.apply p{margin:.4rem 0 .7rem;line-height:1.5}
 @media (max-width:600px){.tabs button{font-size:1.08rem!important}.hms small{display:none}}
+.pq{border-color:rgba(251,191,36,.6)!important}.pq h3{margin:0 0 .4rem;font-size:1.45rem}.pq p{margin:.3rem 0;font-size:1.12rem;line-height:1.5}
+.pqg{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin:.7rem 0}
+.pqc{display:flex;flex-direction:column;align-items:center;gap:.2rem;padding:.8rem .4rem;border-radius:1rem;border:2px solid var(--line);background:rgba(255,255,255,.04);color:var(--mut);font:inherit;min-height:8rem}
+.pqc i{font-style:normal;font-size:2.2rem}.pqc b{font-size:1.15rem}.pqc span{font-size:1.02rem}
+.pqc.on{cursor:pointer;color:#fff;border-color:#fbbf24;background:linear-gradient(180deg,rgba(251,191,36,.28),rgba(180,83,9,.2));box-shadow:0 .3rem 0 rgba(0,0,0,.35)}
 </style>
 </head>
 <body>
@@ -2395,7 +2400,7 @@ setInterval(()=>{const e=$('#metChip');if(!e)return;const on=metOn()&&running&&S
   const cad=SIM.cadOf(S),tg=SIM.cadTarget(S),good=Math.abs(cad-tg)/tg<=.03;e.textContent=tx('metChip',Math.round(cad),Math.round(tg));e.classList.toggle('ok',good);e.style.setProperty('--bt',(60/clamp(cad,120,230)).toFixed(3)+'s');e.classList.toggle('stop',paused||S.stopT>0)},200);
 /* ---------- 실제 러닝 인증: 스마트워치 기록 파일(FIT·GPX·TCX)에서 시간·거리만 뽑아 서버에 보낸다 ---------- */
 Object.assign(TXK,[,{}][0]);
-Object.assign(TXE,{rlT:'⌚ Verify a real run',rlD:'Upload a real run from your watch for 10 coins per km (up to 300 a day) plus XP. Once a day, runs from the last 7 days only.',rlBtn:'Upload activity file (.fit · .gpx · .tcx)',rlHow:'Open the activity in the Garmin, COROS, Suunto or Strava app and use "Export" to get the file.',rlPriv:'GPS coordinates never leave your device. Only time and distance are sent.',rlBusy:'Checking your run…',rlOk:'{0} km · {1} verified! +{2} coins · +{3} XP',rlPop:'Real run verified',wkT:'🗓️ Weekly mileage growth',wkP:'Real running this week {0} / {1} km',wkLv:'Weekly goal for {0} · the goal rises as you level up',wkRew:'Fill it for +{0} coins · +{1} XP (once a week) · {2} days left this week',wkDone:'Weekly goal reached! Bonus received 🎉',wkPop:'Weekly mileage reached',wkTbl:'Weekly goal by level',wkNote:'These distances are game rules. Build your real training gradually to match your body (no more than about 10% a week).',
+Object.assign(TXE,{rlT:'⌚ Verify a real run',rlD:'Upload a real run from your watch for {0} coins per km (up to {1} a day) plus {2} XP per km. Far more than any run inside the game. Once a day, runs from the last 7 days only.',rlBtn:'Upload activity file (.fit · .gpx · .tcx)',rlHow:'Open the activity in the Garmin, COROS, Suunto or Strava app and use "Export" to get the file.',rlPriv:'GPS coordinates never leave your device. Only time and distance are sent.',rlBusy:'Checking your run…',rlOk:'{0} km · {1} verified! +{2} coins · +{3} XP',rlPop:'Real run verified',wkT:'🗓️ Weekly mileage growth',wkP:'Real running this week {0} / {1} km',wkLv:'Weekly goal for {0} · the goal rises as you level up',wkRew:'Fill it for +{0} coins · +{1} XP (once a week) · {2} days left this week',wkDone:'Weekly goal reached! Bonus received 🎉',wkPop:'Weekly mileage reached',wkTbl:'Weekly goal by level',wkNote:'These distances are game rules. Build your real training gradually to match your body (no more than about 10% a week).',
   rl_bad_file:'Could not read this file. Make sure it is a FIT, GPX or TCX file of a run.',rl_bad_dist:'Only runs between 1 km and 60 km can be verified.',rl_bad_pace:'This does not look like a running pace (cycling or driving is not accepted).',rl_old:'Only runs from the last 7 days can be verified.',rl_dup:'This run has already been verified.',rl_done:'You already verified a run today. Come back tomorrow.',rl_err:'Could not verify. Please try again later.'});
 /* FIT: record 메시지(20)의 timestamp(253)와 distance(5)만 읽는다 */
 function fitPts(buf){
@@ -2440,14 +2445,14 @@ function weekHtml(){
 }
 function realHtml(){
   if(!srvMode()||!NET.on)return '';
-  return `<div class="hub rl">${weekHtml()}<h3>${tx('rlT')}</h3><p>${tx('rlD')}</p><label class="btn rlB" for="rlFile">${tx('rlBtn')}</label><input type="file" id="rlFile" accept=".fit,.gpx,.tcx,application/gpx+xml,application/octet-stream" class="hide"><p class="rlM" id="rlMsg" role="status"></p><p class="disc">${tx('rlHow')}<br>🔒 ${tx('rlPriv')}</p></div>`;
+  return `<div class="hub rl">${weekHtml()}<h3>${tx('rlT')}</h3><p>${tx('rlD',(SV.week||{}).rc||25,(SV.week||{}).rmax||750,(SV.week||{}).rxp||2)}</p><label class="btn rlB" for="rlFile">${tx('rlBtn')}</label><input type="file" id="rlFile" accept=".fit,.gpx,.tcx,application/gpx+xml,application/octet-stream" class="hide"><p class="rlM" id="rlMsg" role="status"></p><p class="disc">${tx('rlHow')}<br>🔒 ${tx('rlPriv')}</p></div>`;
 }
 function realBind(){
   const box=$('#realBox');if(!box)return;box.innerHTML=realHtml();const f=$('#rlFile');if(!f)return;
   const say=(t,ok)=>{const m=$('#rlMsg');if(m){m.textContent=t;m.className='rlM '+(ok?'ok':ok===false?'bad':'')}};
   f.onchange=()=>{const file=f.files&&f.files[0];f.value='';if(!file)return;say(tx('rlBusy'));
     realRead(file).then(r=>{if(!r)return say(tx('rl_bad_file'),false);
-      return api('real',r).then(j=>{const lv0=lvNow();SV.realLog=[{t0:r.t0,km:j.km,sec:j.sec}].concat(SV.realLog||[]).slice(0,20);setPlayer(j.player);hubBind();homeBind();$('#rlMsg').textContent=tx('rlOk',j.km.toFixed(2),fmtT(j.sec),j.got,j.xp);$('#rlMsg').className='rlM ok';rewardPop(tx('rlPop'),j.got);if(j.wkBonus)setTimeout(()=>rewardPop(tx('wkPop'),j.wkBonus.coins),1700);if(lvNow()>lv0)sfx('lvl');lvBuild()},
+      return api('real',r).then(j=>{const lv0=lvNow();SV.realLog=[{t0:r.t0,km:j.km,sec:j.sec}].concat(SV.realLog||[]).slice(0,20);setPlayer(j.player);hubBind();homeBind();$('#rlMsg').textContent=tx('rlOk',j.km.toFixed(2),fmtT(j.sec),j.got,j.xp);$('#rlMsg').className='rlM ok';rewardPop(tx('rlPop'),j.got);if(j.wkBonus)setTimeout(()=>rewardPop(tx('wkPop'),j.wkBonus.coins),1700);(j.plq||[]).forEach((q,i)=>setTimeout(()=>{rewardPop(tx('pqPop',tx('pd_'+q.d)+' '+tx('pt_'+q.tier)),q.coins);sfx('lvl')},(i+(j.wkBonus?2:1))*1700));if((j.plq||[]).length)setTimeout(()=>openPlq(j.plq[j.plq.length-1].d),((j.plq.length+(j.wkBonus?2:1))*1700));if(lvNow()>lv0)sfx('lvl');lvBuild()},
         e=>say(tx(TXK['rl_'+(e&&e.error)]||TXE['rl_'+(e&&e.error)]?'rl_'+e.error:'rl_err'),false))})};
 }
 /* ---------- 첫 화면 구성: 실제 러닝이 중심, 게임은 배우는 곳 ---------- */
@@ -2462,17 +2467,62 @@ function homeHtml(){
   const step=(n,a,b)=>`<div class="hms"><i>${n}</i><b>${tx(a)}</b><small>${tx(b)}</small></div>`;
   let h=`<div class="hm"><h2>${tx('hmT')}</h2><div class="hmg">${step(1,'hm1','hm1d')}${step(2,'hm2','hm2d')}${step(3,'hm3','hm3d')}</div><p class="hmgoal">${tx('hmGoal',R.name,fmtT(R.goals.full*42.195))}</p></div>`;
   h+=`<div id="realBox"></div>`;
+  if(srvMode()&&NET.on)h+=plqHtml();
   if(srvMode()&&NET.on){h+=`<div class="hub hs"><p class="lbl" style="margin-top:0">${tx('hsT')}</p>${log.length?log.slice(0,5).map(r=>`<p>${tx('hsRow',new Date(r.t0*1000).toLocaleDateString(document.documentElement.lang==='en'?'en-US':'ko-KR',{month:'short',day:'numeric'}),r.km.toFixed(1),fmtP(pc(r)))}</p>`).join(''):`<p class="disc">${tx('hsNone')}</p>`}${log.length>1&&pc(log[1])-pc(log[0])>=1?`<p class="rlM ok">${tx('hsUp',Math.round(pc(log[1])-pc(log[0])))}</p>`:''}</div>`}
   else h+=`<div class="hub"><p class="disc" style="margin:0">${tx('hmOff')}</p></div>`;
   h+=`<div class="hub ls"><h3>${tx('lsT')}</h3><p>${tx('ls_'+ls)}</p><div class="rbtn"><button class="btn pri" id="lsGo" data-m="${ls}">${tx('lsGo')} · ${MODES[ls].name}</button><button class="btn" id="lsCamp">${tx('lsCamp')}</button></div></div>`;
   return h;
 }
 function homeBind(){
-  const e=$('#homeBox');if(!e)return;e.innerHTML=homeHtml();realBind();
+  const e=$('#homeBox');if(!e)return;e.innerHTML=homeHtml();realBind();plqBind();
   $('#lsGo').onclick=()=>{cfg.m=$('#lsGo').dataset.m;cfg.lock=0;if(cfg.m==='10k')SV.met=1;uiTab='run';buildStart()};
   $('#lsCamp').onclick=()=>{setTab('run')};
 }
 function applyHtml(){const k=MO.train?'train':cfg.m;return `<div class="apply"><b>${tx('apT')}</b><p>${tx(TXK['ap_'+k]||TXE['ap_'+k]?'ap_'+k:'ap_train')}</p><button class="btn" id="apGo">${tx('apGo')}</button></div>`}
+/* ---------- 기념패: 인증된 실제 기록으로 받는 패 (10km·하프·풀) ---------- */
+Object.assign(TXK,[,{}][0]);
+Object.assign(TXE,{pqT:'🏆 Real-record plaques',pqD:'When a verified real run passes the 10 km, half or full distance, you earn a plaque for that time. A better tier replaces the plaque.',pqNone:'Not yet',pqView:'View plaque',pqPop:'Plaque earned · {0}',pqSave:'Save image',pqShare:'Share',pqCert:'Verified by watch data',pqNote:'This plaque is based on a watch file you uploaded. It is not an official race certificate.',pqTbl:'Tiers and coin rewards',
+  pd_10k:'10 km',pd_half:'Half marathon',pd_full:'Marathon',pt_sub3:'Sub-3',pt_single:'Sub-3:10',pt_sub330:'Sub-3:30',pt_sub4:'Sub-4',pt_sub430:'Sub-4:30',pt_sub130:'Sub-1:30',pt_sub145:'Sub-1:45',pt_sub2:'Sub-2',pt_sub40:'Sub-40',pt_sub45:'Sub-45',pt_sub50:'Sub-50',pt_sub60:'Sub-60',pt_fin:'Finisher',pqTxt:'I earned the {0} {1} plaque! Time {2} 🏆 #MarathonFinishChallenge #ScienceRunner'});
+const PLQT={full:[['sub3',3000],['single',2500],['sub330',2000],['sub4',1500],['sub430',1200],['fin',1000]],half:[['sub130',1500],['sub145',1000],['sub2',700],['fin',500]],'10k':[['sub40',800],['sub45',600],['sub50',500],['sub60',400],['fin',300]]};
+const plqNow=()=>(SV.meta&&SV.meta.plq)||{};
+function plqHtml(){
+  const P=plqNow();
+  return `<div class="hub pq"><h3>${tx('pqT')}</h3><p>${tx('pqD')}</p><div class="pqg">${['full','half','10k'].map(d=>{const x=P[d];return `<button type="button" class="pqc${x?' on':''}" data-pq="${d}" ${x?'':'disabled'}><i>${x?'🏆':'🔒'}</i><b>${tx('pd_'+d)}</b><span>${x?tx('pt_'+x.tier)+' · '+fmtT(x.T):tx('pqNone')}</span></button>`}).join('')}</div><details class="fold"><summary>${tx('pqTbl')}</summary>${['full','half','10k'].map(d=>`<p class="disc"><b>${tx('pd_'+d)}</b> · ${PLQT[d].map(t=>tx('pt_'+t[0])+' +'+t[1]).join(' · ')}</p>`).join('')}</details><p class="disc">${tx('pqNote')}</p></div>`;
+}
+function plqDraw(cv,d){
+  const x=plqNow()[d];if(!x)return;const W=1080,H=1350,g=cv.getContext('2d');cv.width=W;cv.height=H;
+  const F=(s,w)=>`${w||800} ${s}px "Noto Sans KR",system-ui,sans-serif`,top=PLQT[d].findIndex(t=>t[0]===x.tier);
+  const metal=top===0?['#fff3b0','#f5c542','#a06a00']:top===1?['#f1f5f9','#cbd5e1','#64748b']:top<=3?['#f6c9a0','#d98b4a','#7a4416']:['#e2e8f0','#94a3b8','#475569'];
+  /* 나무 판 */
+  const wd=g.createLinearGradient(0,0,W,H);wd.addColorStop(0,'#5b3516');wd.addColorStop(.5,'#7a4a22');wd.addColorStop(1,'#4a2a10');g.fillStyle=wd;g.fillRect(0,0,W,H);
+  for(let i=0;i<60;i++){g.strokeStyle=`rgba(${i%2?30:255},${i%2?15:220},${i%2?5:170},.05)`;g.lineWidth=2+i%5;g.beginPath();const y=i*23+(i*37)%17;g.moveTo(0,y);g.bezierCurveTo(W*.3,y+18,W*.6,y-14,W,y+8);g.stroke()}
+  /* 금속 판 */
+  const mg=g.createLinearGradient(90,110,W-90,H-110);mg.addColorStop(0,metal[0]);mg.addColorStop(.45,metal[1]);mg.addColorStop(.55,metal[0]);mg.addColorStop(1,metal[1]);
+  g.save();g.shadowColor='rgba(0,0,0,.55)';g.shadowBlur=40;g.shadowOffsetY=18;g.beginPath();g.roundRect(90,110,W-180,H-220,28);g.fillStyle=mg;g.fill();g.restore();
+  g.lineWidth=6;g.strokeStyle=metal[2];g.beginPath();g.roundRect(118,138,W-236,H-276,18);g.stroke();g.lineWidth=2;g.beginPath();g.roundRect(132,152,W-264,H-304,12);g.stroke();
+  for(const [a,b] of [[150,170],[W-150,170],[150,H-170],[W-150,H-170]]){g.beginPath();g.arc(a,b,13,0,7);g.fillStyle=metal[2];g.fill();g.beginPath();g.arc(a-3,b-3,5,0,7);g.fillStyle='rgba(255,255,255,.6)';g.fill()}
+  const ink='#2a1a08';g.fillStyle=ink;g.textAlign='center';g.textBaseline='middle';
+  g.font=F(120);g.fillText('🏆',W/2,290);
+  g.font=F(40,700);g.fillText(tx('pd_'+d).toUpperCase(),W/2,410);
+  g.font=F(top===0?150:118,900);g.fillText(tx('pt_'+x.tier).replace(/ \(.*\)/,''),W/2,540,W-300);
+  g.fillStyle=metal[2];g.fillRect(W/2-220,640,440,5);g.fillStyle=ink;
+  g.font=F(64,900);g.fillText(SV.nick,W/2,730,W-300);
+  g.font=F(132,900);g.fillText(fmtT(x.T),W/2,880);
+  const dt=new Date((x.day*86400000)-9*3600000+43200000).toLocaleDateString(document.documentElement.lang==='en'?'en-US':'ko-KR',{year:'numeric',month:'long',day:'numeric'});
+  g.font=F(40,700);g.fillText(dt,W/2,990);
+  g.font=F(32,800);g.fillText('⌚ '+tx('pqCert'),W/2,1090);
+  g.font=F(28,700);g.fillText(tx('rsFoot'),W/2,1150);
+  g.fillStyle='rgba(0,0,0,.55)';g.fillRect(0,H-58,W,58);g.fillStyle='#fcd34d';g.font=F(24,700);g.fillText('marketerya-lang.github.io/sciencerunner/play',W/2,H-28);
+}
+function openPlq(d){
+  const x=plqNow()[d];if(!x)return;const card=$('#quizCard');$('#quiz').classList.remove('hide');
+  card.innerHTML=`<h1>${tx('pd_'+d)} · ${tx('pt_'+x.tier)}</h1><canvas id="pqCv" class="rsc"></canvas><p class="disc">${tx('pqNote')}</p><div class="rbtn"><button class="btn pri" id="pqSave">${tx('pqSave')}</button><button class="btn" id="pqShare">${tx('pqShare')}</button></div>`;
+  const cv=$('#pqCv');plqDraw(cv,d);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if($('#pqCv')===cv)plqDraw(cv,d)});
+  const blob=()=>new Promise(res=>cv.toBlob(res,'image/png')),dl=b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='plaque-'+d+'-'+x.tier+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+  $('#pqSave').onclick=()=>blob().then(dl);
+  $('#pqShare').onclick=()=>blob().then(b=>{const f=new File([b],'plaque.png',{type:'image/png'}),o={files:[f],text:tx('pqTxt',tx('pd_'+d),tx('pt_'+x.tier),fmtT(x.T))+' '+PROMO.game};if(navigator.canShare&&navigator.canShare(o))navigator.share(o).catch(()=>{});else dl(b)});
+}
+function plqBind(){document.querySelectorAll('[data-pq]').forEach(b=>b.onclick=()=>openPlq(b.dataset.pq))}
 function buildStart(){
   cfg.lock=0;applyCfg();
   const pick=t=>Object.fromEntries(Object.entries(MODES).filter(([k,v])=>!!v.train===t));
