@@ -319,6 +319,8 @@ body:has(#start:not(.hide)) button.sndB{display:none}
 .rl h3{margin:0 0 .4rem;font-size:1.5rem}.rl p{margin:.3rem 0;font-size:1.15rem;line-height:1.5}
 .rlB{display:flex;align-items:center;justify-content:center;min-height:3.6rem;margin:.6rem 0;cursor:pointer;background:linear-gradient(180deg,#38bdf8,#0284c7)!important;border:0!important;color:#fff!important;font-weight:900;font-size:1.25rem;box-shadow:0 .3rem 0 rgba(0,0,0,.35)}
 .rlM{font-weight:800;min-height:1.4rem}.rlM.ok{color:var(--ok)}.rlM.bad{color:#fca5a5}
+.wk{margin-bottom:1rem;padding-bottom:.9rem;border-bottom:1px dashed rgba(255,255,255,.25)}.wk .fbar{display:block;height:.9rem;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;margin:.4rem 0}.wk .fbar i{display:block;height:100%;border-radius:999px}
+.wkt{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:.4rem;margin:.5rem 0}.wkt span{display:flex;justify-content:space-between;gap:.5rem;padding:.4rem .7rem;border-radius:.6rem;background:rgba(255,255,255,.06);font-size:1.05rem}.wkt span.on{outline:2px solid #38bdf8;background:rgba(56,189,248,.18)}
 </style>
 </head>
 <body>
@@ -1647,7 +1649,7 @@ function api(a,body){
 }
 function setPlayer(p){
   if(!p)return;NET.on=true;
-  SV.coins=p.coins;SV.shoe=SHOES[p.shoe]?p.shoe:'gomu';SV.shoes=p.shoes||['gomu'];SV.gels=Object.assign({basic:0,normal:0,prem:0,caf:0},p.gels||{});SV.belt=!!p.belt;SV.quiz=p.quiz||{};if(p.wx)SV.wx=p.wx;if(p.meta){SV.meta=p.meta;SV.today=p.today;SV.feat=p.feat}if(p.rpg){SV.rpg=Object.assign({},p.rpg,{at:Date.now()})}save();
+  SV.coins=p.coins;SV.shoe=SHOES[p.shoe]?p.shoe:'gomu';SV.shoes=p.shoes||['gomu'];SV.gels=Object.assign({basic:0,normal:0,prem:0,caf:0},p.gels||{});SV.belt=!!p.belt;SV.quiz=p.quiz||{};if(p.wx)SV.wx=p.wx;if(p.week){SV.week=p.week;if(typeof realBind==='function'&&!document.querySelector('#rlMsg.ok'))try{realBind()}catch(e){}}if(p.meta){SV.meta=p.meta;SV.today=p.today;SV.feat=p.feat}if(p.rpg){SV.rpg=Object.assign({},p.rpg,{at:Date.now()})}save();
   document.querySelectorAll('.coinNow').forEach(e=>e.textContent=SV.coins);
   const b=$('#shopBtn2');if(b)b.textContent='Shop ('+SV.coins+' coins)';
 }
@@ -2382,7 +2384,7 @@ setInterval(()=>{const e=$('#metChip');if(!e)return;const on=metOn()&&running&&S
   const cad=SIM.cadOf(S),tg=SIM.cadTarget(S),good=Math.abs(cad-tg)/tg<=.03;e.textContent=tx('metChip',Math.round(cad),Math.round(tg));e.classList.toggle('ok',good);e.style.setProperty('--bt',(60/clamp(cad,120,230)).toFixed(3)+'s');e.classList.toggle('stop',paused||S.stopT>0)},200);
 /* ---------- 실제 러닝 인증: 스마트워치 기록 파일(FIT·GPX·TCX)에서 시간·거리만 뽑아 서버에 보낸다 ---------- */
 Object.assign(TXK,[,{}][0]);
-Object.assign(TXE,{rlT:'⌚ Verify a real run',rlD:'Upload a real run from your watch for 10 coins per km (up to 300 a day) plus XP. Once a day, runs from the last 7 days only.',rlBtn:'Upload activity file (.fit · .gpx · .tcx)',rlHow:'Open the activity in the Garmin, COROS, Suunto or Strava app and use "Export" to get the file.',rlPriv:'GPS coordinates never leave your device. Only time and distance are sent.',rlBusy:'Checking your run…',rlOk:'{0} km · {1} verified! +{2} coins · +{3} XP',rlPop:'Real run verified',
+Object.assign(TXE,{rlT:'⌚ Verify a real run',rlD:'Upload a real run from your watch for 10 coins per km (up to 300 a day) plus XP. Once a day, runs from the last 7 days only.',rlBtn:'Upload activity file (.fit · .gpx · .tcx)',rlHow:'Open the activity in the Garmin, COROS, Suunto or Strava app and use "Export" to get the file.',rlPriv:'GPS coordinates never leave your device. Only time and distance are sent.',rlBusy:'Checking your run…',rlOk:'{0} km · {1} verified! +{2} coins · +{3} XP',rlPop:'Real run verified',wkT:'🗓️ Weekly mileage growth',wkP:'Real running this week {0} / {1} km',wkLv:'Weekly goal for {0} · the goal rises as you level up',wkRew:'Fill it for +{0} coins · +{1} XP (once a week) · {2} days left this week',wkDone:'Weekly goal reached! Bonus received 🎉',wkPop:'Weekly mileage reached',wkTbl:'Weekly goal by level',wkNote:'These distances are game rules. Build your real training gradually to match your body (no more than about 10% a week).',
   rl_bad_file:'Could not read this file. Make sure it is a FIT, GPX or TCX file of a run.',rl_bad_dist:'Only runs between 1 km and 60 km can be verified.',rl_bad_pace:'This does not look like a running pace (cycling or driving is not accepted).',rl_old:'Only runs from the last 7 days can be verified.',rl_dup:'This run has already been verified.',rl_done:'You already verified a run today. Come back tomorrow.',rl_err:'Could not verify. Please try again later.'});
 /* FIT: record 메시지(20)의 timestamp(253)와 distance(5)만 읽는다 */
 function fitPts(buf){
@@ -2420,16 +2422,21 @@ function realPack(raw){
 function realRead(file){
   return file.arrayBuffer().then(buf=>{const fit=fitPts(buf);if(fit)return realPack(fit);return realPack(xmlPts(new TextDecoder().decode(buf)))}).catch(()=>null);
 }
+const WKT=[15,25,35,50,65,80];
+function weekHtml(){
+  const w=SV.week;if(!w)return '';const pc=Math.min(100,w.km/w.target*100),lv=lvNow();
+  return `<div class="wk"><h3>${tx('wkT')}</h3><p><b>${tx('wkP',(+w.km).toFixed(1),w.target)}</b></p><i class="fbar"><i style="width:${pc.toFixed(0)}%;background:linear-gradient(90deg,#38bdf8,#4ade80)"></i></i><p class="${w.done?'rlM ok':''}">${w.done?tx('wkDone'):tx('wkRew',w.coins,w.xp,w.left)}</p><p class="disc">${tx('wkLv',RUNNERS['l'+lv].name)}</p><details class="fold"><summary>${tx('wkTbl')}</summary><div class="wkt">${WKT.map((k,i)=>`<span class="${i===lv?'on':''}">${RUNNERS['l'+i].name}<b>${k}km</b></span>`).join('')}</div><p class="disc">${tx('wkNote')}</p></details></div>`;
+}
 function realHtml(){
   if(!srvMode()||!NET.on)return '';
-  return `<div class="hub rl"><h3>${tx('rlT')}</h3><p>${tx('rlD')}</p><label class="btn rlB" for="rlFile">${tx('rlBtn')}</label><input type="file" id="rlFile" accept=".fit,.gpx,.tcx,application/gpx+xml,application/octet-stream" class="hide"><p class="rlM" id="rlMsg" role="status"></p><p class="disc">${tx('rlHow')}<br>🔒 ${tx('rlPriv')}</p></div>`;
+  return `<div class="hub rl">${weekHtml()}<h3>${tx('rlT')}</h3><p>${tx('rlD')}</p><label class="btn rlB" for="rlFile">${tx('rlBtn')}</label><input type="file" id="rlFile" accept=".fit,.gpx,.tcx,application/gpx+xml,application/octet-stream" class="hide"><p class="rlM" id="rlMsg" role="status"></p><p class="disc">${tx('rlHow')}<br>🔒 ${tx('rlPriv')}</p></div>`;
 }
 function realBind(){
   const box=$('#realBox');if(!box)return;box.innerHTML=realHtml();const f=$('#rlFile');if(!f)return;
   const say=(t,ok)=>{const m=$('#rlMsg');if(m){m.textContent=t;m.className='rlM '+(ok?'ok':ok===false?'bad':'')}};
   f.onchange=()=>{const file=f.files&&f.files[0];f.value='';if(!file)return;say(tx('rlBusy'));
     realRead(file).then(r=>{if(!r)return say(tx('rl_bad_file'),false);
-      return api('real',r).then(j=>{const lv0=lvNow();setPlayer(j.player);hubBind();realBind();$('#rlMsg').textContent=tx('rlOk',j.km.toFixed(2),fmtT(j.sec),j.got,j.xp);$('#rlMsg').className='rlM ok';rewardPop(tx('rlPop'),j.got);if(lvNow()>lv0)sfx('lvl');lvBuild()},
+      return api('real',r).then(j=>{const lv0=lvNow();setPlayer(j.player);hubBind();realBind();$('#rlMsg').textContent=tx('rlOk',j.km.toFixed(2),fmtT(j.sec),j.got,j.xp);$('#rlMsg').className='rlM ok';rewardPop(tx('rlPop'),j.got);if(j.wkBonus)setTimeout(()=>rewardPop(tx('wkPop'),j.wkBonus.coins),1700);if(lvNow()>lv0)sfx('lvl');lvBuild()},
         e=>say(tx(TXK['rl_'+(e&&e.error)]||TXE['rl_'+(e&&e.error)]?'rl_'+e.error:'rl_err'),false))})};
 }
 function buildStart(){
