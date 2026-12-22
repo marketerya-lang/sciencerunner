@@ -334,6 +334,12 @@ body:has(#start:not(.hide)) button.sndB{display:none}
 .pqc i{font-style:normal;font-size:2.2rem}.pqc b{font-size:1.15rem}.pqc span{font-size:1.02rem}
 .pqc.on{cursor:pointer;color:#fff;border-color:#fbbf24;background:linear-gradient(180deg,rgba(251,191,36,.28),rgba(180,83,9,.2));box-shadow:0 .3rem 0 rgba(0,0,0,.35)}
 .crew{margin:.6rem 0;padding:.8rem 1rem;border-radius:1rem;border:1px solid rgba(251,191,36,.5);background:rgba(251,191,36,.08);text-align:left}.crew input[type=text]{width:100%;margin:.5rem 0;padding:.7rem .9rem;border-radius:.7rem;border:1px solid var(--line);background:rgba(0,0,0,.3);color:#fff;font:inherit;font-size:1.2rem}
+.rc h3{margin:0 0 .4rem;font-size:1.45rem}.rc p{margin:.3rem 0;font-size:1.12rem;line-height:1.5}
+.rcg{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0}.rcg button{padding:.5rem .9rem;border-radius:999px;border:2px solid var(--line);background:none;color:var(--mut);font:inherit;font-weight:800;font-size:1.1rem;cursor:pointer;min-height:2.8rem}
+.rcg button.on{border-color:#f43f5e;background:rgba(244,63,94,.2);color:#fff}
+.rcv{display:flex;align-items:center;gap:.8rem;width:100%;margin:.35rem 0;padding:.4rem;border-radius:.8rem;border:1px solid var(--line);background:rgba(255,255,255,.04);color:#fff;font:inherit;font-size:1.12rem;font-weight:700;text-align:left;cursor:pointer}
+.rcv img{flex:none;border-radius:.5rem;width:9rem;height:auto;background:#000}
+.rcq{display:grid;gap:.4rem}.rcq a,.rcin{display:flex;align-items:center;min-height:3rem;text-decoration:none;justify-content:flex-start;text-align:left;font-size:1.12rem}.rcin{margin-top:.6rem;justify-content:center;border-color:#f43f5e!important;color:#fda4af!important}
 </style>
 </head>
 <body>
@@ -2517,11 +2523,12 @@ function homeHtml(){
   if(srvMode()&&NET.on)h+=plqHtml();
   if(srvMode()&&NET.on){h+=`<div class="hub hs"><p class="lbl" style="margin-top:0">${tx('hsT')}</p>${log.length?log.slice(0,5).map(r=>`<p>${tx('hsRow',new Date(r.t0*1000).toLocaleDateString(document.documentElement.lang==='en'?'en-US':'ko-KR',{month:'short',day:'numeric'}),r.km.toFixed(1),fmtP(pc(r)))}</p>`).join(''):`<p class="disc">${tx('hsNone')}</p>`}${log.length>1&&pc(log[1])-pc(log[0])>=1?`<p class="rlM ok">${tx('hsUp',Math.round(pc(log[1])-pc(log[0])))}</p>`:''}</div>`}
   else h+=`<div class="hub"><p class="disc" style="margin:0">${tx('hmOff')}</p></div>`;
+  h+=recHtml();
   h+=`<div class="hub ls"><h3>${tx('lsT')}</h3><p>${tx('ls_'+ls)}</p><div class="rbtn"><button class="btn pri" id="lsGo" data-m="${ls}">${tx('lsGo')} · ${MODES[ls].name}</button><button class="btn" id="lsCamp">${tx('lsCamp')}</button></div></div>`;
   return h;
 }
 function homeBind(){
-  const e=$('#homeBox');if(!e)return;e.innerHTML=homeHtml();realBind();plqBind();
+  const e=$('#homeBox');if(!e)return;e.innerHTML=homeHtml();realBind();plqBind();recBind();
   $('#lsGo').onclick=()=>{cfg.m=$('#lsGo').dataset.m;cfg.lock=0;if(cfg.m==='10k')SV.met=1;uiTab='run';buildStart()};
   $('#lsCamp').onclick=()=>{setTab('run')};
 }
@@ -2579,6 +2586,27 @@ function openPlq(d){
   $('#pqShare').onclick=()=>blob().then(b=>{const f=new File([b],'plaque.png',{type:'image/png'}),o={files:[f],text:tx('pqTxt',tx('pd_'+d),tx('pt_'+x.tier),fmtT(x.T))+' '+PROMO.game};if(navigator.canShare&&navigator.canShare(o))navigator.share(o).catch(()=>{});else dl(b)});
 }
 function plqBind(){document.querySelectorAll('[data-pq]').forEach(b=>b.onclick=()=>openPlq(b.dataset.pq))}
+/* ---------- 기록대별 추천 영상: 채널 영상 + 유튜브 검색 바로가기 ---------- */
+Object.assign(TXK,[/*KO<*/{rcT:'🎬 내 목표에 맞는 영상',rcD:'목표를 고르면 사이언스러너 영상과, 그 목표로 유튜브에서 바로 검색하는 버튼이 나옵니다.',rcCh:'사이언스러너 영상 (보고 퀴즈 풀면 코인)',rcYt:'유튜브에서 지금 검색하기',rcIn:'사이언스러너 채널 안에서 찾기',rcNote:'검색 버튼은 유튜브 검색 결과를 새 창으로 엽니다. 결과는 유튜브가 그때그때 보여 주는 영상이며, 이 게임이 고른 영상이 아닙니다.',
+  rg_f10:'첫 10km',rg_fh:'첫 하프',rg_ff:'첫 풀마라톤',rg_s4:'서브4',rg_s330:'서브 3:30',rg_sg:'싱글',rg_s3:'서브3'}/*>KO*/,{}][0]);
+Object.assign(TXE,{rcT:'🎬 Videos for my goal',rcD:'Pick a goal to see ScienceRunner videos and one-tap YouTube searches for that goal.',rcCh:'ScienceRunner videos (watch, take the quiz, earn coins)',rcYt:'Search YouTube now',rcIn:'Search inside the ScienceRunner channel',rcNote:'Search buttons open YouTube results in a new tab. Those results are chosen by YouTube at that moment, not by this game.',
+  rg_f10:'First 10 km',rg_fh:'First half',rg_ff:'First marathon',rg_s4:'Sub-4',rg_s330:'Sub-3:30',rg_sg:'Sub-3:10',rg_s3:'Sub-3'});
+const RECQ=[/*KO<*/{f10:['10km 달리기 초보 훈련법','러닝 초보 호흡과 페이스','초보 러닝화 고르는 법'],fh:['하프마라톤 첫 도전 훈련법','하프마라톤 급수 에너지젤 타이밍','하프마라톤 페이스 전략'],ff:['첫 풀마라톤 준비 훈련 계획','마라톤 에너지젤 먹는 타이밍','마라톤 30km 벽 극복','LSD 장거리주 방법'],s4:['서브4 훈련법','서브4 페이스 전략','마라톤 템포런 인터벌 훈련'],s330:['서브 3:30 마라톤 훈련법','330 주간 마일리지 훈련 스케줄','젖산역치 템포런 방법'],sg:['마라톤 싱글 훈련법','싱글 주자 주간 마일리지','마라톤 페이스주 롱런'],s3:['서브3 훈련법','서브3 주간 훈련 스케줄','서브3 페이스 전략 보급']},/*>KO*/{f10:['10k training plan for beginners','breathing and pacing for new runners','how to choose first running shoes'],fh:['first half marathon training plan','half marathon fueling and hydration','half marathon pacing strategy'],ff:['first marathon training plan','when to take gels in a marathon','how to avoid hitting the wall marathon','long slow distance run how to'],s4:['sub 4 hour marathon training','sub 4 marathon pacing strategy','tempo run and interval training marathon'],s330:['sub 3:30 marathon training plan','weekly mileage for 3:30 marathon','lactate threshold tempo run'],sg:['sub 3:10 marathon training','weekly mileage sub 3:10 marathon','marathon pace long run workout'],s3:['sub 3 marathon training plan','sub 3 marathon weekly schedule','sub 3 marathon pacing and fueling']}][0];
+const RECV={f10:['beginner-run-walk','knee-pain-run','slow-vs-sprint'],fh:['slow-vs-sprint','running-diet','post-race-recovery'],ff:['marathon-wall','marathon-heart','cushion-carbon-shoe'],s4:['marathon-wall','slow-vs-sprint','post-race-recovery'],s330:['marathon-heart','fasted-run','post-race-recovery'],sg:['cushion-carbon-shoe','marathon-wall','sleepless-run'],s3:['cushion-carbon-shoe','marathon-heart','marathon-wall']};
+const RECG=['f10','fh','ff','s4','s330','sg','s3'];
+const recDef=()=>['ff','ff','s4','s330','sg','s3'][lvNow()]||'ff';
+function recHtml(){
+  const g=RECG.includes(SV.recG)?SV.recG:recDef(),yt=q=>'https://www.youtube.com/results?search_query='+encodeURIComponent(q);
+  const vids=RECV[g].map(s=>VQ.find(v=>v.s===s)).filter(Boolean);
+  return `<div class="hub rc"><h3>${tx('rcT')}</h3><p>${tx('rcD')}</p><div class="rcg" role="tablist">${RECG.map(k=>`<button type="button" class="${k===g?'on':''}" data-rg="${k}" aria-pressed="${k===g}">${tx('rg_'+k)}</button>`).join('')}</div>
+  <p class="lbl">${tx('rcCh')}</p>${vids.map(v=>`<button type="button" class="rcv" data-rv="${v.s}"><img src="https://i.ytimg.com/vi/${v.y}/mqdefault.jpg" alt="" loading="lazy" width="120" height="68"><span>${vqT(v)}</span></button>`).join('')}
+  <p class="lbl">${tx('rcYt')}</p><div class="rcq">${RECQ[g].map(q=>`<a class="btn" target="_blank" rel="noopener" href="${yt(q)}">🔎 ${q}</a>`).join('')}</div>
+  <a class="btn rcin" target="_blank" rel="noopener" href="${PROMO.url}/search?query=${encodeURIComponent(tx('rg_'+g))}">${tx('rcIn')} · ${tx('rg_'+g)}</a><p class="disc">${tx('rcNote')}</p></div>`;
+}
+function recBind(){
+  document.querySelectorAll('[data-rg]').forEach(b=>b.onclick=()=>{SV.recG=b.dataset.rg;try{save()}catch(e){}const y=$('#start').scrollTop;homeBind();$('#start').scrollTop=y});
+  document.querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>{const v=VQ.find(x=>x.s===b.dataset.rv);if(srvMode()&&NET.on)openVq(b.dataset.rv);else if(v)window.open('https://www.youtube.com/watch?v='+v.y,'_blank','noopener')});
+}
 function buildStart(){
   cfg.lock=0;applyCfg();
   const pick=t=>Object.fromEntries(Object.entries(MODES).filter(([k,v])=>!!v.train===t));
