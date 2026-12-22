@@ -186,6 +186,29 @@ a.btn{text-decoration:none}
 #face{position:absolute;top:.7rem;right:.8rem;width:5.6rem;height:5.6rem;border-radius:50%;background-color:#dfe8fb;background-size:400% 100%;background-repeat:no-repeat;border:3px solid #1a1a24;transition:background-color .4s}
 .rpg{background:rgba(96,165,250,.08);border:1px solid rgba(96,165,250,.35);border-radius:.8rem;padding:.7rem .9rem;margin-bottom:.7rem;display:grid;gap:.3rem}.rpgf{display:flex;align-items:center;gap:.5rem}.fbar{flex:1;height:.6rem;background:rgba(255,255,255,.12);border-radius:1rem;overflow:hidden;display:block}.fbar i{display:block;height:100%}.rpgb{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.2rem}.fatline{font-size:1.25rem;color:#fcd34d}.anr{display:flex;flex-wrap:wrap;align-items:flex-end}.spa{display:inline-block;max-width:100%;margin:0 .4rem .4rem 0;background-color:#e6edfb;background-repeat:no-repeat;border-radius:.6rem;vertical-align:bottom}.item .spa+.tier{display:block}@keyframes sqa{from{background-position:0 0}to{background-position:100% 0}}
 .chs{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-bottom:.4rem;position:relative}.chc{display:grid;grid-template-columns:4.2rem 1fr;gap:.2rem .7rem;align-items:center;text-align:left;padding:.6rem .7rem;border-radius:.9rem;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.04);color:inherit;font:inherit;cursor:pointer}.chc.sel{border-color:#ff8a4c;background:rgba(255,138,76,.12)}.chc img{grid-row:span 2;width:4.2rem;height:4.2rem;object-fit:cover;object-position:top;border-radius:.7rem;background:#e6edfb}.chn b{font-size:1.5rem}.chn em{font-style:normal;font-size:1rem;color:#ff8a4c;margin-left:.5rem}.chs3{display:grid;grid-template-columns:auto 1fr;gap:.1rem .5rem;align-items:center;font-size:1rem;color:#cbd5e1}.chb{display:block;height:.45rem;background:rgba(255,255,255,.12);border-radius:1rem;overflow:hidden}.chb i{display:block;height:100%;background:#60a5fa}.chd{grid-column:1/-1;font-size:1.1rem;color:#e2e8f0}.chd small{display:block;color:#4ade80;font-size:1rem}.chsay{position:absolute;left:50%;top:-1.2rem;transform:translate(-50%,.6rem);margin:0;padding:.3rem 1rem;border-radius:2rem;background:#facc15;color:#111;font-weight:900;font-size:1.4rem;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}.chsay.on{opacity:1;transform:translate(-50%,0)}
+.hub{margin:.2rem 0 1rem;padding:1rem 1.2rem;border-radius:1.2rem;border:1px solid rgba(251,191,36,.45);background:linear-gradient(135deg,rgba(251,191,36,.13),rgba(96,165,250,.10) 60%,rgba(192,132,252,.12));box-shadow:0 .6rem 2rem rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.12)}
+.hhead{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem 1.2rem;font-size:1.35rem}.hhead>b{font-size:1.6rem}.hcoin{margin-left:auto;font-weight:900;color:#fbbf24;font-size:1.6rem}.hcoin b{display:inline-block}.hcoin b.bump{animation:bump .7s}.hstreak{font-weight:800;color:#fdba74}
+@keyframes bump{30%{transform:scale(1.35);color:#fff}}
+.hgoal{margin:.5rem 0 .7rem;font-size:1.15rem;display:grid;gap:.3rem}.hgoal .fbar{height:.8rem}
+.hgrid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem 1.4rem;align-items:start}@media (max-width:760px){.hgrid{grid-template-columns:1fr}}
+.hdots{display:flex;gap:.35rem;margin-bottom:.5rem}.hdots i{flex:1;font-style:normal;text-align:center;font-weight:900;font-size:1.15rem;padding:.35rem 0 .2rem;border-radius:.7rem;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--mut)}.hdots small{display:block;font-size:.8rem;font-weight:700}
+.hdots i.on{background:linear-gradient(180deg,#fbbf24,#f59e0b);color:#1a0d05;border-color:#fbbf24}.hdots i.nx{border-color:#fbbf24;color:#fbbf24;animation:pulse 1s infinite alternate}
+.hsub{margin:0;font-size:1.1rem;color:var(--mut)}
+.btn.gold{background:linear-gradient(180deg,#fcd34d,#f59e0b);border-color:#fbbf24;color:#1a0d05;font-weight:900;box-shadow:0 0 1.2rem rgba(251,191,36,.45)}.btn.gold:disabled{opacity:.5;box-shadow:none}
+.mrow{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.3rem 0;font-size:1.15rem;border-top:1px dashed var(--line)}.mrow em{font-style:normal;color:var(--mut);font-size:1rem;white-space:nowrap}.mrow.cl{opacity:.6}.mrow .btn{min-height:2.6rem}
+.vid.feat{border-color:#fbbf24;background:rgba(251,191,36,.12);box-shadow:0 0 1rem rgba(251,191,36,.25)}.vid.dn{opacity:.55}.vid.big{margin:.2rem 0!important}
+.hbtns{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.6rem}.hbtns .btn{flex:1 1 auto;min-height:3.2rem;font-size:1.1rem}
+.vqg{display:grid;grid-template-columns:repeat(auto-fill,minmax(24rem,1fr));gap:.6rem}
+.achg{display:grid;grid-template-columns:repeat(auto-fill,minmax(20rem,1fr));gap:.6rem}.ach{display:grid;grid-template-columns:auto 1fr auto;gap:.1rem .7rem;align-items:center;padding:.7rem .9rem;border-radius:.9rem;border:1px solid var(--line);background:rgba(255,255,255,.04);opacity:.7}.ach i{grid-row:span 2;font-style:normal;font-size:2rem}.ach b{font-size:1.2rem}.ach span{grid-column:2;font-size:1rem;color:var(--mut)}.ach em{grid-row:1/span 2;grid-column:3;font-style:normal;font-weight:900;color:#fbbf24}.ach.on{opacity:1;border-color:#fbbf24;background:rgba(251,191,36,.12)}
+.aftr{margin:.6rem 0;padding:.6rem .9rem;border-radius:.9rem;border:1px solid rgba(251,191,36,.45);background:rgba(251,191,36,.08);font-size:1.15rem}.aftr p{margin:.25rem 0;display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+.rpop{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;pointer-events:none;transition:opacity .45s}.rpop.out{opacity:0}
+.rpop>div{position:relative;display:grid;justify-items:center;padding:1.2rem 2.6rem;border-radius:1.4rem;background:radial-gradient(circle at 50% 30%,#fde68a,#f59e0b 70%);color:#1a0d05;box-shadow:0 0 4rem rgba(251,191,36,.7);animation:rpin .45s cubic-bezier(.2,1.6,.4,1)}
+.rpop small{font-size:1.15rem;font-weight:800}.rpop b{font-size:4rem;line-height:1}.rpop span{font-weight:800}
+.rpop i{position:absolute;left:50%;top:50%;width:.9rem;height:.9rem;border-radius:50%;background:#fde047;box-shadow:0 0 .5rem #fff;animation:rfly .9s ease-out forwards}
+@keyframes rpin{from{transform:scale(.3);opacity:0}}@keyframes rfly{to{transform:rotate(var(--a)) translateX(var(--d)) scale(.2);opacity:0}}
+.gobar .btn.pri{position:relative;overflow:hidden;box-shadow:0 0 1.6rem rgba(255,138,76,.55)}.gobar .btn.pri::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);transform:translateX(-120%);animation:shine 2.8s infinite}
+@keyframes shine{60%,100%{transform:translateX(120%)}}
+@media (prefers-reduced-motion:reduce){.gobar .btn.pri::after,.hdots i.nx{animation:none}.rpop i{display:none}}
 </style>
 </head>
 <body>
@@ -239,6 +262,7 @@ a.btn{text-decoration:none}
   <h1>Marathon Finish Challenge</h1>
   <p class="sub2">A running game about finishing uninjured with pacing, gels and hydration timing</p>
   <div id="vsBox" class="case" style="display:none;border-left:.4rem solid #facc15;font-size:1.25rem;line-height:1.5"></div>
+  <div id="hub"></div>
   <div class="cols">
     <div>
       <div id="optCh" class="chs"></div>
@@ -371,7 +395,8 @@ const SHOES={
   entry:{name:'Entry running shoes',tier:'Tier 1',price:150,m:1.3,e:1.03,c:'#93c5fd',fx:'Muscle load +30% · energy cost +3%',d:'Your first running shoes with basic cushioning.'},
   cush:{name:'Cushioned trainers',tier:'Tier 2',price:400,m:1.0,e:1.0,c:'#4ade80',fx:'Baseline performance',d:'Standard daily trainers. Good for long runs.'},
   light:{name:'Lightweight racers',tier:'Tier 3',price:900,m:1.05,e:0.98,c:'#fbbf24',fx:'Energy cost -2% · muscle load +5%',d:'Light race shoes. Lighter means a little less cushioning.'},
-  carbon:{name:'Carbon-plate racers',tier:'Top tier',price:2000,m:0.95,e:0.96,c:'#f472b6',fx:'Energy cost -4% · muscle load -5%',d:'In studies they cut the energy cost of running by about 4% on average versus earlier racing shoes. The effect is thought to come from resilient foam and the plate together. They do not replace training.',src:'shoe'}
+  carbon:{name:'Carbon-plate racers',tier:'Tier 4',price:2000,m:0.95,e:0.96,c:'#f472b6',fx:'Energy cost -4% · muscle load -5%',d:'In studies they cut the energy cost of running by about 4% on average versus earlier racing shoes. The effect is thought to come from resilient foam and the plate together. They do not replace training.',src:'shoe'},
+  elite:{name:'Elite super racing shoe',tier:'Top tier',price:5000,m:0.92,e:0.95,c:'#c084fc',fx:'Energy cost -5% · muscle load -8%',d:'The top race shoe in the game. The numbers are game rules. Even an expensive shoe cannot save you from going out too fast or fuelling badly.'}
 };
 const GELS={
   basic:{name:'Honey stick',tier:'Starter fuel',price:15,g:15,fx:'15 g carbs',d:'A small, simple fuel.'},
@@ -411,7 +436,7 @@ function makeBag(inv,belt){
 const CHARS={mj:{g:.95,e:1.10,m:1.15},hy:{g:1.06,e:.88,m:.6}};
 const RPG={
   REC:4,MAXLV:5,BLOCK:70,
-  REST:{sleep:{fat:-35,day:1},roll:{fat:-10,day:0}},
+  REST:{sleep:{fat:-35,day:1},roll:{fat:-10,day:0},spa:{fat:-50,day:0,price:120}},
   TRAIN:{leg:{fat:10},core:{fat:8},calf:{fat:8}},
   norm(r,now){
     r=r&&typeof r==='object'?r:{};
@@ -676,9 +701,9 @@ const chA=k=>SV.ch==='hy'?k.replace(/^mj/,'hy'):k;
 function ani(k,cls,dur){k=chA(k);const m=ANI[k];dur=(dur||m.n*.25)*(m.n<4?m.n/4:1);return `<i class="spa ${cls||''}" style="width:${Math.min(12,7.5*m.r).toFixed(1)}rem;background-image:url(${ART[k]});aspect-ratio:${m.r};background-size:${m.n*100}% 100%;animation:sqa ${dur||m.n*.25}s steps(${m.n},jump-none) infinite"></i>`}
 function rpgDo(kind,k,again0){
   const again=m=>{if($('#shop').classList.contains('hide'))buildStart();else again0(m)};
-  if(srvMode()){api(kind,{k}).then(j=>{setPlayer(j.player);again()},e=>{syncState();again(errMsg(e))});return}
+  if(srvMode()){api(kind,{k}).then(j=>{setPlayer(j.player);(j.ach||[]).forEach((id,i)=>setTimeout(()=>rewardPop(tx('popAch',tx('a_'+id)),ACHS[id]),i*1700));again()},e=>{syncState();again(errMsg(e))});return}
   const q=kind==='rest'?RPG.rest(SV.rpg,k,Date.now()):RPG.train(SV.rpg,k,Date.now());
-  if(q){SV.rpg=q;save()}again();
+  if(q){if(kind==='rest'&&RPG.REST[k].price){if(SV.coins<RPG.REST[k].price)return again();SV.coins-=RPG.REST[k].price}SV.rpg=q;save()}again();
 }
 function rpgCard(title,img,bg,sub,items,again,msg){
   const card=$('#shopCard');
@@ -691,7 +716,8 @@ function openRest(msg){
   const q=rpgNow(),f=Math.round(q.fat);
   rpgCard('Rest Room',ART[chA('mjSit')],'#dbe6fb',`Fatigue <b>${f}</b>/100 · ${q.day}. Fatigue builds from running and strength work and drops with rest. It also recovers in real time by ${RPG.REC} per hour.`,[
     {tier:'Core recovery',name:'A full night of sleep',fx:'Fatigue -35 · a day passes',d:'Training gains are built while the body recovers. Sleep is the most basic recovery tool.',k:'sleep',btn:'Go to sleep',off:f<=0,an:ani('mjSleep','',2.4)},
-    {tier:'Light recovery',name:'Foam roll and stretch',fx:'Fatigue -10 · once a day',d:'Light recovery that loosens tight muscles. It does not replace sleep.',k:'roll',btn:q.roll===q.day?'Already done today':'Loosen up',off:q.roll===q.day||f<=0,an:ani('mjFoamroll','',1.4)}
+    {tier:'Light recovery',name:'Foam roll and stretch',fx:'Fatigue -10 · once a day',d:'Light recovery that loosens tight muscles. It does not replace sleep.',k:'roll',btn:q.roll===q.day?'Already done today':'Loosen up',off:q.roll===q.day||f<=0,an:ani('mjFoamroll','',1.4)},
+    {tier:tx('spaT'),name:tx('spaN'),fx:tx('spaFx'),d:tx('spaD'),k:'spa',btn:SV.coins<RPG.REST.spa.price?tx('spaPoor',RPG.REST.spa.price):tx('spaB',RPG.REST.spa.price),off:f<=0||SV.coins<RPG.REST.spa.price}
   ],k=>rpgDo('rest',k,openRest),typeof msg==='string'?msg:'');
 }
 function openGym(msg){
@@ -1500,7 +1526,7 @@ function api(a,body){
 }
 function setPlayer(p){
   if(!p)return;NET.on=true;
-  SV.coins=p.coins;SV.shoe=SHOES[p.shoe]?p.shoe:'gomu';SV.shoes=p.shoes||['gomu'];SV.gels=Object.assign({basic:0,normal:0,prem:0,caf:0},p.gels||{});SV.belt=!!p.belt;SV.quiz=p.quiz||{};if(p.rpg){SV.rpg=Object.assign({},p.rpg,{at:Date.now()})}save();
+  SV.coins=p.coins;SV.shoe=SHOES[p.shoe]?p.shoe:'gomu';SV.shoes=p.shoes||['gomu'];SV.gels=Object.assign({basic:0,normal:0,prem:0,caf:0},p.gels||{});SV.belt=!!p.belt;SV.quiz=p.quiz||{};if(p.meta){SV.meta=p.meta;SV.today=p.today;SV.feat=p.feat}if(p.rpg){SV.rpg=Object.assign({},p.rpg,{at:Date.now()})}save();
   document.querySelectorAll('.coinNow').forEach(e=>e.textContent=SV.coins);
   const b=$('#shopBtn2');if(b)b.textContent='Shop ('+SV.coins+' coins)';
 }
@@ -1517,7 +1543,7 @@ function submitRun(local){
   st('The server is recalculating and verifying your run…');
   const s=S;
   api('submit',{run:s.run,log:s.log}).then(j=>{
-    setPlayer(j.player);const r=j.res;
+    setPlayer(j.player);const r=j.res;afterRun(j);
     if(j.id&&j.saved){s.vsText='[Marathon Finish Challenge] '+SV.nick+' challenges you!\n'+raceName()+' '+(r.finished?fmtT(r.T)+' finish':(r.d/1000).toFixed(1)+'km')+' · beat my time\n'+(PROMO.game||location.href.split('?')[0])+'?vs='+j.id+(PROMO.channel?'\n'+PROMO.channel+' '+PROMO.url:'');document.querySelectorAll('.vsBtn').forEach(b=>{b.style.display='';b.onclick=e=>sendVs(e.currentTarget)})}
     const same=r.finished===local.finished&&Math.abs(r.T-local.T)<2;
     st('Server verified · official result '+(r.finished?fmtT(r.T)+' finish':(r.d/1000).toFixed(1)+' km DNF')+' · coins +'+r.earn+(j.saved?' · result saved':' · ranking skipped')+(same?'':' (differs from the device calculation; the server value was applied)'));
@@ -1608,6 +1634,134 @@ function gearHtml(){
   const g=Object.entries(GELS).filter(([id])=>SV.gels[id]>0).map(([id,o])=>o.name+' '+SV.gels[id]+'').join(', ')||'None';
   return `<div><span class="coin">${SV.coins} coins</span> · shoes: <b>${SHOES[SV.shoe].name}</b> (${SHOES[SV.shoe].fx})</div><div>Gels: ${g} · carry up to ${carryCap()}</div><button class="btn" id="shopBtn" style="margin-top:.5rem">Open shop</button>`;
 }
+/* ---------- 오늘의 할 일 · 영상 퀴즈 · 메달 (보상은 모두 서버가 계산한다) ---------- */
+const EN_=document.documentElement.lang==='en';
+const TXK=[][0]||{};
+const TXE={
+ coinU:'coins',hubT:'Today',streak:'{0}-day check-in streak',streak0:'Start your check-in streak',attBtn:'Claim check-in reward +{0}',attDone:'Checked in today · tomorrow +{0}',
+ goal:'Next goal: {0}',goalLeft:'{0} coins to go',goalOk:'You can buy it now!',goalAll:'You own every shoe',
+ mT:'Daily missions',m_run:'Finish 1 run',m_gym:'Do 1 strength or rest session',m_vq:'Answer 1 video quiz question',m_all:'Bonus for all 3 missions',
+ claim:'Claim +{0}',done:'Done',doing:'In progress +{0}',
+ featT:"Today's video quiz · double coins for correct answers",featB:'Take the quiz',featDone:"You've answered today's video quiz",
+ vqBtn:'Video quiz · {0} left · up to +{1} coins',vqBtn0:'Video quiz · all done',achBtn:'Medals {0} / {1}',
+ off:'Check-ins, missions and the video quiz are online only.',
+ vqT:'Video quiz',vqSub:'Questions come from Science Runner videos (the videos are in Korean). Correct +{0} coins, wrong +{1} coins. Each question can be answered once, so watching first pays off.',
+ vqNote:'Coins come from correct answers. Opening a video or subscribing does not give coins.',
+ x2:'2x today',left:'{0} left',allDone:'Done · {0}/3 correct',back:'All videos',watch:'1. Watch the video first',solve:'2. Answer ({0} / 3)',
+ right:'Correct!',wrong:'Not quite.',next:'Next question',fin:'All questions for this video answered · {0}/3 correct',other:'More video quizzes',grading:'Checking…',close:'Close',
+ achT:'Medals',achSub:'The first time you earn a medal you get a one-time coin bonus.',got:'Earned',lock:'Locked',
+ a_first:'First finish',a_first_d:'Finish any run',a_half:'Half marathon',a_half_d:'Finish a half marathon',a_full:'Marathoner',a_full_d:'Finish 42.195 km',
+ a_podium:'Podium',a_podium_d:'Place in the top 3 of a race',a_win:'Champion',a_win_d:'Win a race',a_safe:'Injury-free marathon',a_safe_d:'Finish a marathon with injury index under 40',
+ a_perfect:'Model runner',a_perfect_d:'Finish with a perfect learning check',a_world:'World majors',a_world_d:'Finish Boston, New York and London',a_km100:'100 km total',a_km100_d:'Run 100 km in total',
+ a_streak7:'7-day streak',a_streak7_d:'Check in every day for a week',a_scholar:'Running scholar',a_scholar_d:'20 correct video quiz answers',a_gym:'Strength master',a_gym_d:'Strength levels add up to 9 or more',
+ popAtt:'Check-in reward',popMis:'Mission reward',popAch:'Medal earned: {0}',popPb:'Personal best!',popQuiz:'Correct answer',
+ pbLine:'Personal best! Bonus +{0} coins',achLine:'Medal earned: {0} +{1} coins',misLine:'Daily mission complete: claim it on the start screen',
+ nudge:'{1} coins to go for {0}. {2} correct video quiz answers would cover it.',nudgeBtn:'Go to the video quiz',nudgeOk:'You can buy {0} now!',nudgeShop:'Open shop',
+ spaT:'Coin recovery',spaN:'Sports massage',spaFx:'Fatigue -50 · no day passes',spaD:'Pay coins to recover right away and keep training without waiting for sleep.',spaB:'Get a massage · {0} coins',spaPoor:'Not enough coins · {0} coins',
+ e_done:'Already claimed or answered.',e_retry:'Please tap once more.',e_no:'Not completed yet.'
+};
+const tx=(k,...a)=>String((EN_?TXE:TXK)[k]||TXE[k]||k).replace(/\{(\d)\}/g,(m,i)=>a[i]!==undefined?a[i]:'');
+const VQ=(()=>{const B=[{"s":"winter-dawn-bp","y":"84hOJCxi6yM","te":"Winter Blood Pressure: 6 a.m. vs 4 p.m. Runs","q":[{"qe":"At dawn in -8°C, Hyungnim's blood pressure was 132. What did it rise to after just 5 minutes standing outside?","ae":["142","152","162"]},{"qe":"After moving his runs to 4 p.m., how many of the 28 days did Hyungnim run?","ae":["12 days","17 days","21 days"]},{"qe":"In Hyungnim's winter formula, if you run at dawn, when should you head out after waking?","ae":["30 minutes later","Right away","2 hours later"]}]},{"s":"character-intro","y":"xNxHilIgudM","te":"Minjae vs Hyungnim: How They First Met","q":[{"qe":"Which bib number does Minjae still insist on wearing at races?","ae":["No. 7","No. 27","No. 52"]},{"qe":"What warning did Hyungnim get on his first health checkup at age 32?","ae":["Blood pressure caution","Blood sugar caution","Cholesterol caution"]},{"qe":"On the running crew's first day, Minjae's calf cramped at 8 km. What did Hyungnim hand him?","ae":["A bottle of water","An energy gel","The towel from around his neck"]}]},{"s":"glucose-spike-walk","y":"70fAxw0zrn4","te":"Glucose Spikes: 10-Min Walk vs a Later Run","q":[{"qe":"After jjajangmyeon, Hyungnim walked 10 minutes right after eating. His post-meal peak glucose went from 198 to what?","ae":["162","172","185"]},{"qe":"About how long after you start eating does post-meal blood sugar peak?","ae":["Within 5-10 minutes","Between 30 and 60 minutes","Between 3 and 4 hours"]},{"qe":"In Hyungnim's blood sugar formula, within how many minutes of finishing a meal should you start walking?","ae":["Within 60 minutes","Within 45 minutes","Within 15 minutes"]}]},{"s":"belly-walk-run","y":"jlF8rGYmC5U","te":"Belly Fat in Your 50s: Walking vs Running","q":[{"qe":"How much did Hyungnim's waist shrink after three months of brisk one-hour walks every day?","ae":["1 cm","3 cm","5 cm"]},{"qe":"How many steps per minute counts as 'brisk walking', as opposed to a stroll, in the video?","ae":["60 steps per minute","100 steps per minute","180 steps per minute"]},{"qe":"If walking's landing impact is about 1.2 times body weight, what is it for running?","ae":["About 2.5 times","About 1.5 times","About 6 times"]}]},{"s":"diet-muscle","y":"5VogLgIdfT8","te":"Running Diets and Muscle Loss","q":[{"qe":"Minjae lost 3 kg on 10 km a day and a bowl of salad. How much of it was muscle?","ae":["0.2 kg","1.2 kg","2.8 kg"]},{"qe":"About how many calories a day does 1 kg of muscle burn, according to the video?","ae":["About 13 kcal","About 130 kcal","About 500 kcal"]},{"qe":"About what percentage of muscle is lost each year in your 50s?","ae":["About 10%","About 5%","About 1%"]}]},{"s":"beginner-run-walk","y":"DQVa6HbjhP8","te":"Beginner Running: Nonstop vs Run-Walk","q":[{"qe":"In Hyungnim's 4-week beginner formula, how do you run in week 1?","ae":["Run 1 min, walk 5 min","Run 10 min, walk 1 min","Run 3 min, walk 2 min"]},{"qe":"Hyungnim started with run 3, walk 2. What was his nonstop 5 km time four weeks later?","ae":["27 min 30 sec","37 min 30 sec","47 min 30 sec"]},{"qe":"Minjae insisted on 30 minutes nonstop from day one. What stopped him on day 9?","ae":["Shin pain","Knee pain","Sole pain"]}]},{"s":"winter-running-wear","y":"YPW60IlU_TQ","te":"Winter Running Wear: Parka vs 3 Thin Layers","q":[{"qe":"For winter runs, you should dress as if it were how many degrees warmer than the actual temperature?","ae":["3 degrees","10 degrees","20 degrees"]},{"qe":"About how many times faster does the body cool when it is wet?","ae":["About 2 times","About 5 times","About 25 times"]},{"qe":"In Hyungnim's bonus tip, within how many minutes of finishing should you change into dry clothes?","ae":["Within 10 minutes","Within 30 minutes","Within 1 hour"]}]},{"s":"running-diet","y":"Dkfj73Nngmg","te":"10 km Every Day: Why No Weight Loss?","q":[{"qe":"People who slept 5.5 hours lost about what percent less fat than those who slept 8.5 hours?","ae":["About 5%","About 55%","About 95%"]},{"qe":"In Hyungnim's formula, how should you treat the calories burned shown on your watch?","ae":["Trust them as shown","Count them double","Cut them in half"]},{"qe":"What happened to Minjae's weight after three months of running 10 km every day?","ae":["Gained 2 kg","Lost 5 kg","Lost 1 kg"]}]},{"s":"knee-pain-run","y":"Jt1-dFwiND4","te":"Runner's Knee Pain: Rest or Keep Running?","q":[{"qe":"Raising cadence by 10% reduces the force behind the kneecap by about how much?","ae":["About 1%","About 14%","About 60%"]},{"qe":"After a one-leg squat test, where did Hyungnim say the cause of Minjae's knee pain was?","ae":["The ankle","The lower back","The hip (glutes)"]},{"qe":"On Hyungnim's pain traffic light, above what pain score out of 10 should you cut back during a run?","ae":["3","5","8"]}]},{"s":"sleepless-run","y":"mkODyKoK-uI","te":"Should You Run After a Sleepless Night?","q":[{"qe":"On which interval rep did Minjae, on 3 hours of sleep, roll his ankle?","ae":["The 1st","The 3rd","The 9th"]},{"qe":"Hyungnim slept 7 hours. About how much of it was deep sleep, according to his sleep record?","ae":["About 45 minutes","About 2 hours","About 4 hours"]},{"qe":"In Hyungnim's formula, until what time is coffee allowed?","ae":["Before 9 a.m.","Before 7 p.m.","Before 2 p.m."]}]},{"s":"hangover-run","y":"atAqZcYhqsg","te":"Running the Morning After Drinking","q":[{"qe":"After a bottle of soju and two beers, at what heart rate did Minjae stop at 4 km the next morning?","ae":["142","162","182"]},{"qe":"In Hyungnim's formula, if your morning heart rate lying down is more than how much above normal do you rest or walk?","ae":["10","25","40"]},{"qe":"If you do run the day after heavy drinking, what limit does Hyungnim's formula set?","ae":["Over an hour, sweating hard","30 minutes or less, at talking pace","A short all-out sprint"]}]},{"s":"post-race-recovery","y":"jk-vNLYppio","te":"Day After a Half: Lie Down or Walk?","q":[{"qe":"When does delayed-onset muscle soreness peak after exercise?","ae":["1-6 hours","24-72 hours","7-10 days"]},{"qe":"Hyungnim walked an hour the morning after the half. On which day could he run lightly again?","ae":["Day 3","Day 6","Day 10"]},{"qe":"In Hyungnim's recovery formula, how long after a half should you avoid hard running even if nothing hurts?","ae":["3 days","5 days","2 weeks"]}]},{"s":"slow-vs-sprint","y":"PT1WUH0NOZI","te":"Slow Running vs Daily Sprints for 10 Years","q":[{"qe":"About what percent of their training do elite athletes run slowly?","ae":["About 20%","About 50%","About 80%"]},{"qe":"In the test ten years later, about how old was 62-year-old Hyungnim's heart?","ae":["About 50","About 62","About 70"]},{"qe":"How is the 4x4 interval that Hyungnim added once a week run?","ae":["1 min fast, 1 min easy, ten times","4 min fast, 3 min easy, four times","Four all-out 400 m sprints"]}]},{"s":"cushion-carbon-shoe","y":"3gjR-IfvWgo","te":"A Year in Carbon Shoes vs Cushioned Shoes","q":[{"qe":"By about what percent do carbon-plated shoes improve running economy?","ae":["About 15%","About 4%","About 30%"]},{"qe":"What injury did Minjae get after two months of running daily in carbon shoes?","ae":["Navicular stress fracture","Achilles tendon rupture","Plantar fasciitis"]},{"qe":"In Hyungnim's shoe formula, after about how many km should cushioned shoes be replaced?","ae":["200 km","2,000 km","800 km"]}]},{"s":"dawn-evening-run","y":"VmBkDeUmdPc","te":"Morning vs Evening Runs: BP and Sleep","q":[{"qe":"After a year of 5:30 a.m. runs, Hyungnim's blood pressure went from about 138/88 to what?","ae":["About 126/80","About 134/86","About 110/65"]},{"qe":"Minjae ran at 10 p.m. At one point, how long did it take him to fall asleep?","ae":["About 15 minutes","About 30 minutes","About 70 minutes"]},{"qe":"In this video's formula, how long before bed should intervals be finished?","ae":["30 minutes before","2 hours before","6 hours before"]}]},{"s":"fasted-run","y":"weMC2AS1bCc","te":"Fasted Running: Does It Burn More Belly Fat?","q":[{"qe":"How much did Minjae's waist shrink after three months of fasted running?","ae":["1.5 cm","4.5 cm","7.5 cm"]},{"qe":"What did Hyungnim eat before his morning runs?","ae":["Bread and milk","An energy bar and coffee","A banana and eggs"]},{"qe":"What was Hyungnim's own reward-eating trap after weekend crew runs?","ae":["Fried chicken and beer","Makgeolli and pajeon","Pork belly and soju"]}]},{"s":"marathon-wall","y":"TW2IlGFTujg","te":"The 32 km Marathon Wall and the Fuel Tank","q":[{"qe":"Hyungnim's goal was 4 hours. What was his marathon finish time?","ae":["3:45:30","4:02:14","3:58:14"]},{"qe":"In Hyungnim's formula, how often should you take an energy gel?","ae":["Every 40 minutes","Every 10 minutes","Every 90 minutes"]},{"qe":"What problem did Hyungnim get from drinking two cups of water at every aid station?","ae":["Dehydration","Hyponatremia","Low blood sugar"]}]},{"s":"marathon-heart","y":"ZGn2s6PD-Fs","te":"Is the Marathon Hard on Your Heart?","q":[{"qe":"Which test does Hyungnim say he gets without fail once a year?","ae":["A lung CT","A gastroscopy","An ECG"]},{"qe":"At the checkup, what was Minjae's blood pressure of 136 over 88 classified as?","ae":["Normal","Prehypertension","Low blood pressure"]},{"qe":"About how many beats per minute was the resting heart rate of Hyungnim, who has run 10 marathons?","ae":["About 48","About 63","About 78"]}]}],K=[][0]||[];B.forEach((v,i)=>{const k=K[i];if(k){v.t=k.t;v.q.forEach((q,n)=>{q.q=k.q[n][0];q.a=k.q[n][1]})}});return B})();
+const MREW={run:30,gym:20,vq:30,all:50},STREAKREW=[20,30,40,50,60,80,150],VREW=30,VWRONG=5;
+const ACHS={first:50,half:100,full:200,podium:100,win:200,safe:200,perfect:100,world:300,km100:150,streak7:100,scholar:150,gym:150};
+Object.assign(ERRMSG,{done:tx('e_done'),retry:tx('e_retry'),not_yet:tx('e_no')});
+const metaNow=()=>SV.meta||{};
+const vqState=(s,i)=>(metaNow().vq||{})[s+'.'+i]||0;
+const vqLeft=v=>[0,1,2].filter(i=>!vqState(v.s,i)).length;
+const vqTotalLeft=()=>VQ.reduce((n,v)=>n+vqLeft(v),0);
+const vqT=v=>EN_?v.te:v.t;
+function nextShoe(){const ids=Object.keys(SHOES);return ids.find(id=>!SV.shoes.includes(id))||null}
+function rewardPop(title,amt){
+  const d=document.createElement('div');d.className='rpop';
+  d.innerHTML=`<div><small>${esc(title)}</small><b>+${amt}</b><span>${tx('coinU')}</span>${Array.from({length:14},(_,i)=>`<i style="--a:${i*25.7}deg;--d:${5+i%4*1.6}rem;animation-delay:${i%5*.03}s"></i>`).join('')}</div>`;
+  document.body.appendChild(d);setTimeout(()=>d.classList.add('out'),1500);setTimeout(()=>d.remove(),2000);
+}
+let coinShown=null;
+function coinTick(el,to){
+  if(coinShown===null||coinShown===to||!el){coinShown=to;if(el)el.textContent=to;return}
+  const from=coinShown,t0=performance.now();coinShown=to;el.classList.add('bump');
+  (function f(t){const k=Math.min(1,(t-t0)/700);el.textContent=Math.round(from+(to-from)*(1-Math.pow(1-k,3)));if(k<1&&el.isConnected)requestAnimationFrame(f);else el.classList.remove('bump')})(t0);
+}
+function metaCall(a,body,popTitle,again){
+  return api(a,body).then(j=>{setPlayer(j.player);if(j.got&&popTitle)rewardPop(popTitle,j.got);(j.ach||[]).forEach((id,i)=>setTimeout(()=>rewardPop(tx('popAch',tx('a_'+id)),ACHS[id]),(i+1)*1700));if(again)again(j);return j},
+    e=>{if(e&&(e.error==='done'||e.error==='retry'))syncState();if(again)again(null,errMsg(e))});
+}
+function hubHtml(){
+  if(!srvMode()||!NET.on)return SUPA.url&&!NET.dead?'':`<div class="hub"><p class="disc" style="margin:0">${tx('off')}</p></div>`;
+  const m=metaNow(),today=SV.today|0,att=m.att===today,st=att?m.streak|0:(m.att===today-1?m.streak|0:0),nextRew=STREAKREW[st%7];
+  const ns=nextShoe(),need=ns?SHOES[ns].price-SV.coins:0;
+  const goal=ns?`<div class="hgoal"><span>${tx('goal','<b>'+SHOES[ns].name+'</b>')} · ${need>0?tx('goalLeft',need):'<b style="color:var(--ok)">'+tx('goalOk')+'</b>'}</span><i class="fbar"><i style="width:${Math.min(100,SV.coins/SHOES[ns].price*100).toFixed(0)}%;background:linear-gradient(90deg,#fbbf24,#fb923c)"></i></i></div>`:`<div class="hgoal"><span>${tx('goalAll')}</span></div>`;
+  const dots=Array.from({length:7},(_,i)=>{const on=i<(st%7||(st&&att?7:0));return `<i class="${on?'on':''}${i===st%7&&!att?' nx':''}">${i===6?'★':i+1}<small>+${STREAKREW[i]}</small></i>`}).join('');
+  const mp=m.m||{},mc=m.mc||{};
+  const row=k=>{const ok=k==='all'?['run','gym','vq'].every(x=>mc[x]):mp[k],cl=mc[k];return `<div class="mrow${cl?' cl':''}"><span>${cl?'✔':ok?'●':'○'} ${tx('m_'+k)}</span>${cl?`<em>${tx('done')}</em>`:ok?`<button class="btn mini gold" data-mc="${k}">${tx('claim',MREW[k])}</button>`:`<em>${tx('doing',MREW[k])}</em>`}</div>`};
+  const fv=VQ.find(v=>v.s===SV.feat),fl=fv?vqLeft(fv):0;
+  const feat=fv?`<a class="vid feat" href="#" data-vq="${fv.s}"><img src="https://i.ytimg.com/vi/${fv.y}/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><span><small>${fl?tx('featT'):tx('featDone')}</small><b>${esc(vqT(fv))}</b><i>${fl?'▶ '+tx('featB')+' · '+tx('left',fl):tx('allDone',[0,1,2].filter(i=>vqState(fv.s,i)===2).length)}</i></span></a>`:'';
+  const tl=vqTotalLeft(),ac=Object.keys(m.ach||{}).length;
+  return `<div class="hub"><div class="hhead"><b>${tx('hubT')}</b><span class="hcoin">🪙 <b id="hubCoin">${SV.coins}</b></span><span class="hstreak">🔥 ${st?tx('streak',st):tx('streak0')}</span></div>${goal}
+  <div class="hgrid"><div><div class="hdots">${dots}</div>${att?`<p class="hsub">${tx('attDone',nextRew)}</p>`:`<button class="btn gold" id="attBtn">${tx('attBtn',nextRew)}</button>`}
+  <p class="lbl">${tx('mT')}</p>${['run','gym','vq','all'].map(row).join('')}</div>
+  <div>${feat}<div class="hbtns"><button class="btn" id="vqBtn">${tl?tx('vqBtn',tl,tl*VREW):tx('vqBtn0')}</button><button class="btn" id="achBtn">🏅 ${tx('achBtn',ac,Object.keys(ACHS).length)}</button></div></div></div></div>`;
+}
+function hubBind(){
+  const h=$('#hub');if(!h)return;h.innerHTML=hubHtml();
+  coinTick($('#hubCoin'),SV.coins);
+  const a=$('#attBtn');if(a)a.onclick=()=>{a.disabled=true;metaCall('daily',{},tx('popAtt'),()=>hubBind())};
+  h.querySelectorAll('[data-mc]').forEach(b=>b.onclick=()=>{b.disabled=true;metaCall('mclaim',{k:b.dataset.mc},tx('popMis'),()=>hubBind())});
+  h.querySelectorAll('[data-vq]').forEach(b=>b.onclick=e=>{e.preventDefault();openVq(b.dataset.vq)});
+  if($('#vqBtn'))$('#vqBtn').onclick=()=>openVq();
+  if($('#achBtn'))$('#achBtn').onclick=openAch;
+}
+function openVq(slug){
+  const card=$('#quizCard');$('#quiz').classList.remove('hide');
+  const close=()=>{$('#quiz').classList.add('hide');if(!$('#start').classList.contains('hide'))buildStart()};
+  const v=slug&&VQ.find(x=>x.s===slug);
+  if(!v){
+    card.innerHTML=`<h1>${tx('vqT')}</h1><p class="sub2">${tx('vqSub',VREW,VWRONG)}</p><p class="disc" style="margin:.2rem 0 .8rem">${tx('vqNote')} <span class="coin">🪙 <span class="coinNow">${SV.coins}</span></span></p><div class="vqg">${VQ.map(x=>{const l=vqLeft(x),ok=[0,1,2].filter(i=>vqState(x.s,i)===2).length,f=x.s===SV.feat&&l;return `<a class="vid${l?'':' dn'}${f?' feat':''}" href="#" data-vq="${x.s}"><img src="https://i.ytimg.com/vi/${x.y}/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"><span><small>${f?tx('x2')+' · ':''}${l?tx('left',l)+' · +'+l*VREW*(f?2:1):tx('allDone',ok)}</small><b>${esc(vqT(x))}</b></span></a>`}).join('')}</div><div style="margin-top:1.2rem"><button class="btn pri" id="closeQuiz">${tx('close')}</button></div>`;
+    $('#closeQuiz').onclick=close;card.querySelectorAll('[data-vq]').forEach(b=>b.onclick=e=>{e.preventDefault();openVq(b.dataset.vq)});card.scrollIntoView&&card.scrollIntoView({block:'start'});return;
+  }
+  const i=[0,1,2].find(k=>!vqState(v.s,k)),f=v.s===SV.feat,ok=[0,1,2].filter(k=>vqState(v.s,k)===2).length;
+  const head=`<p class="sub2" style="margin:0">${tx('vqT')}${f?' · <b class="coin">'+tx('x2')+'</b>':''}</p><h1 style="font-size:2.2rem;margin:.3rem 0 .6rem">${esc(vqT(v))}</h1><a class="vid big" href="https://www.youtube.com/watch?v=${v.y}" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/${v.y}/mqdefault.jpg" alt="" onerror="this.remove()"><span><small>${tx('vqNote')}</small><b>${tx('watch')}</b><i>▶ YouTube</i></span></a>`;
+  const foot=`<div style="display:flex;gap:.8rem;flex-wrap:wrap;margin-top:1rem"><button class="btn" id="vqBack">${tx('back')}</button><button class="btn" id="closeQuiz">${tx('close')}</button></div>`;
+  if(i===undefined){card.innerHTML=head+`<p style="font-size:1.4rem;font-weight:800;margin:1rem 0">${tx('fin',ok)}</p>`+foot.replace(tx('back'),tx('other'));$('#closeQuiz').onclick=close;$('#vqBack').onclick=()=>openVq();return}
+  const q=v.q[i],Q=EN_?q.qe:q.q,A=EN_?q.ae:q.a;
+  card.innerHTML=head+`<p class="lbl" style="margin-top:1rem!important">${tx('solve',i+1)} · +${VREW*(f?2:1)}</p><h2 style="font-size:1.7rem;margin:.2rem 0">${esc(Q)}</h2><div class="qa">${A.map((a,k)=>`<button class="btn" data-i="${k}">${esc(a)}</button>`).join('')}</div><div id="qExp"></div>`+foot;
+  $('#closeQuiz').onclick=close;$('#vqBack').onclick=()=>openVq();
+  let sent=false;
+  card.querySelectorAll('.qa .btn').forEach(b=>b.onclick=()=>{
+    if(sent)return;sent=true;const k=+b.dataset.i;
+    card.querySelectorAll('.qa .btn').forEach(x=>x.disabled=true);$('#qExp').innerHTML='<p class="sub2">'+tx('grading')+'</p>';
+    api('vquiz',{v:v.s,i,ans:k,en:EN_?1:0}).then(j=>{
+      setPlayer(j.player);if(j.ok)rewardPop(tx('popQuiz'),j.got);(j.ach||[]).forEach((id,n)=>setTimeout(()=>rewardPop(tx('popAch',tx('a_'+id)),ACHS[id]),(n+1)*1700));
+      card.querySelectorAll('.qa .btn').forEach((x,n)=>{if(n===j.c)x.classList.add('right');else if(n===k)x.classList.add('wrong')});
+      $('#qExp').innerHTML=`<p style="font-size:1.5rem;font-weight:900;color:${j.ok?'var(--ok)':'var(--bad)'}">${j.ok?tx('right'):tx('wrong')} <span class="coin">+${j.got}</span></p><p style="font-size:1.25rem;line-height:1.5">${esc(j.why||'')}</p><button class="btn pri" id="nextQ" style="margin-top:.6rem">${tx('next')}</button>`;
+      $('#nextQ').onclick=()=>openVq(v.s);
+    },e=>{sent=false;card.querySelectorAll('.qa .btn').forEach(x=>x.disabled=false);$('#qExp').innerHTML='<p class="sub2">'+errMsg(e)+'</p>';if(e&&e.error==='done')api('state').then(j=>{setPlayer(j.player);openVq(v.s)},()=>{})});
+  });
+}
+function openAch(){
+  const card=$('#quizCard'),a=metaNow().ach||{};$('#quiz').classList.remove('hide');
+  card.innerHTML=`<h1>${tx('achT')}</h1><p class="sub2">${tx('achSub')}</p><div class="achg">${Object.keys(ACHS).map(id=>`<div class="ach${a[id]?' on':''}"><i>${a[id]?'🏅':'🔒'}</i><b>${tx('a_'+id)}</b><span>${tx('a_'+id+'_d')}</span><em>${a[id]?tx('got'):'+'+ACHS[id]}</em></div>`).join('')}</div><div style="margin-top:1.2rem"><button class="btn pri" id="closeQuiz">${tx('close')}</button></div>`;
+  $('#closeQuiz').onclick=()=>{$('#quiz').classList.add('hide');if(!$('#start').classList.contains('hide'))buildStart()};
+}
+/* 결과 화면: 서버가 알려 준 신기록·메달과, 다음 장비까지 남은 코인 */
+function afterRunHtml(j){
+  const r=j.res||{},L=[];
+  if(r.pb)L.push(`<b style="color:#fcd34d">${tx('pbLine',r.pbBonus||0)}</b>`);
+  (j.ach||[]).forEach(id=>L.push(`<b style="color:#fcd34d">🏅 ${tx('achLine',tx('a_'+id),ACHS[id])}</b>`));
+  if(j.mis)L.push(tx('misLine'));
+  const ns=nextShoe();
+  if(ns){const need=SHOES[ns].price-SV.coins;
+    L.push(need>0?`${tx('nudge','<b>'+SHOES[ns].name+'</b>',need,Math.ceil(need/VREW))}${vqTotalLeft()?` <button class="btn mini gold" id="nudgeVq">${tx('nudgeBtn')}</button>`:''}`:`${tx('nudgeOk','<b>'+SHOES[ns].name+'</b>')} <button class="btn mini gold" id="nudgeShop">${tx('nudgeShop')}</button>`)}
+  return L.length?`<div class="aftr">${L.map(x=>`<p>${x}</p>`).join('')}</div>`:'';
+}
+function afterRun(j){
+  const e=$('#dbStat');if(!e)return;const o=$('#aftr');if(o)o.remove();
+  e.insertAdjacentHTML('afterend',afterRunHtml(j).replace('class="aftr"','class="aftr" id="aftr"'));
+  if(j.res&&j.res.pb&&j.res.pbBonus)rewardPop(tx('popPb'),j.res.pbBonus);
+  (j.ach||[]).forEach((id,i)=>setTimeout(()=>rewardPop(tx('popAch',tx('a_'+id)),ACHS[id]),(i+(j.res&&j.res.pb?1:0))*1700));
+  if($('#nudgeVq'))$('#nudgeVq').onclick=()=>openVq();
+  if($('#nudgeShop'))$('#nudgeShop').onclick=openShop;
+}
 /* ---------- 시작 / 루프 ---------- */
 const CHN={mj:'Minjae',hy:'Hyungnim'};
 const CHINFO={
@@ -1655,6 +1809,7 @@ function buildStart(){
   $('#courseBox').style.display=cfg.m==='full'?'block':'none';
   optBtns($('#optC'),COURSES,'c',(o,k)=>`${o.name}<small>${k==='std'?'Fictional · flat':['boston','nyc','london'].includes(k)?'World major':'Korean race'}</small>`);
   $('#courseDesc').textContent=COURSES[cfg.c].desc+(cfg.c==='std'?'':' (elevation simplified for the game)')+(SIM.hillsOf(cfg.m,cfg.c,4).some(h=>h[2]>0)?' · Hill sections: '+SIM.hillsOf(cfg.m,cfg.c,4).filter(h=>h[2]>0).map(h=>h[0]+'km').join(', '):'');
+  hubBind();
   $('#promo').innerHTML=chanHtml();
   $('#mission').innerHTML=missionHtml();$('#quizBtn').onclick=openQuiz;if($('#rankBtn'))$('#rankBtn').onclick=openRank;
   $('#nick').addEventListener('input',e=>{SV.nick=e.target.value.trim().slice(0,12)||'Runner';save()});
