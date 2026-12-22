@@ -321,6 +321,14 @@ body:has(#start:not(.hide)) button.sndB{display:none}
 .rlM{font-weight:800;min-height:1.4rem}.rlM.ok{color:var(--ok)}.rlM.bad{color:#fca5a5}
 .wk{margin-bottom:1rem;padding-bottom:.9rem;border-bottom:1px dashed rgba(255,255,255,.25)}.wk .fbar{display:block;height:.9rem;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden;margin:.4rem 0}.wk .fbar i{display:block;height:100%;border-radius:999px}
 .wkt{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:.4rem;margin:.5rem 0}.wkt span{display:flex;justify-content:space-between;gap:.5rem;padding:.4rem .7rem;border-radius:.6rem;background:rgba(255,255,255,.06);font-size:1.05rem}.wkt span.on{outline:2px solid #38bdf8;background:rgba(56,189,248,.18)}
+.hm{margin:0 0 1rem;padding:1rem 1.2rem;border-radius:1.2rem;background:linear-gradient(135deg,rgba(56,189,248,.18),rgba(74,222,128,.12));border:1px solid rgba(56,189,248,.45)}
+.hm h2{margin:0 0 .7rem;font-size:1.55rem;line-height:1.35}.hmg{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+.hms{position:relative;padding:.7rem .6rem .6rem;border-radius:.9rem;background:rgba(0,0,0,.25);text-align:center}.hms i{display:inline-grid;place-items:center;width:2rem;height:2rem;border-radius:50%;background:#38bdf8;color:#04121f;font-style:normal;font-weight:900;margin-bottom:.3rem}
+.hms b{display:block;font-size:1.15rem}.hms small{display:block;font-size:.98rem;color:var(--mut);line-height:1.35;margin-top:.2rem}
+.hmgoal{margin:.7rem 0 0;font-weight:800;font-size:1.15rem;color:#fcd34d}
+.hs p{margin:.25rem 0;font-size:1.15rem}.ls h3{margin:0 0 .4rem;font-size:1.4rem}.ls p{margin:.2rem 0 .7rem;font-size:1.15rem;line-height:1.5}
+.apply{margin:1rem 0;padding:.9rem 1.1rem;border-radius:1rem;border:1px solid rgba(74,222,128,.5);background:rgba(74,222,128,.1)}.apply p{margin:.4rem 0 .7rem;line-height:1.5}
+@media (max-width:600px){.tabs button{font-size:1.08rem!important}.hms small{display:none}}
 </style>
 </head>
 <body>
@@ -372,8 +380,9 @@ body:has(#start:not(.hide)) button.sndB{display:none}
 
 <div class="ov" id="start"><div class="card">
   <div class="shd"><h1>Marathon Finish Challenge</h1><button type="button" id="coinPill"></button><a class="lang" href="../">한국어</a></div>
-  <div class="tabs" id="tabs" role="tablist"><button type="button" role="tab" data-tb="run"></button><button type="button" role="tab" data-tb="me"></button><button type="button" role="tab" data-tb="coin"></button></div>
-  <div data-pane="run">
+  <div class="tabs" id="tabs" role="tablist"><button type="button" role="tab" data-tb="real"></button><button type="button" role="tab" data-tb="run"></button><button type="button" role="tab" data-tb="me"></button><button type="button" role="tab" data-tb="coin"></button></div>
+  <div data-pane="real"><div id="homeBox"></div></div>
+  <div data-pane="run" class="hide">
   <div id="vsBox" class="case" style="display:none;border-left:.4rem solid #facc15;font-size:1.25rem;line-height:1.5"></div>
   <div id="campBar"></div>
   <div id="planTop"></div>
@@ -418,7 +427,7 @@ body:has(#start:not(.hide)) button.sndB{display:none}
       </div>
       <div id="pfOut"></div></div>
   </div></details></div>
-  <div data-pane="coin" class="hide"><div id="hub"></div><div id="realBox"></div><p class="lbl" id="lbM"></p><div id="mission"></div></div>
+  <div data-pane="coin" class="hide"><div id="hub"></div><p class="lbl" id="lbM"></p><div id="mission"></div></div>
   <div class="gobar"><span id="goSum"></span><button class="btn pri" id="goBtn">▶ Start run</button></div>
   <div class="foot"><button class="btn mini" id="sndF" type="button"></button><button class="btn mini hide" id="instBtn" style="border-color:#fcd34d;color:#fcd34d"></button><button class="btn mini" id="exitBtn">✕ Exit game</button></div>
   <p class="disc">This game is a simplified model for learning and people differ a lot. It is not medical advice. In a real race, only use strategies you have tested in training.</p>
@@ -1569,9 +1578,11 @@ function finish(why){
   else if(tr)coinHtml=`<p style="font-size:1.7rem;margin:.3rem 0"><span class="coin">Training reward +${earn} coins</span> · balance <span class="coinNow">${SV.coins}</span> coins${ok?'':' (dropped out: 10% reward)'}</p>`;
   if(ghostOn()){const v=vsVerdict(ok);S.vsHtml=v.html;S.vsTxt=v.txt;S.share=S.share.replace('] ','] '+v.txt);coinHtml+=v.html}if(GHOST&&GHOST.camp!=null&&!S.demo)coinHtml+=campResult(ok);if(!S.demo)coinHtml+=planAfterRun(ok,T,tr);
   html=html.replace('</h1>','</h1>'+coinHtml);
+  html+=applyHtml();
   html+=`<div class="rbtn"><button class="btn pri" id="againBtn">${tr?'Choose training / race':'Try again'}</button><button class="btn" id="shopBtn2">Shop (${SV.coins} coins)</button><button class="btn vsBtn" style="display:none;border-color:#facc15;color:#facc15">Challenge a friend</button></div><details class="fold"><summary><b>${tx('rMore')}</b></summary><div class="rbtn" style="margin-top:0"><button class="btn" id="shareBtn">Copy result text</button><button class="btn" id="caseBtn2">All real cases</button>${SUPA.url?'<button class="btn" id="rankBtn2">Ranking</button>':''}</div></details>${chanHtml()}<p class="disc" id="dbStat"></p><p class="disc">This game is a simplified learning model and people differ a lot. It is not medical advice.</p>`;
   $('#endCard').innerHTML=html;
   $('#againBtn').onclick=()=>{$('#end').classList.add('hide');$('#start').classList.remove('hide');S=null;buildStart()};
+  {const ag=$('#apGo');if(ag)ag.onclick=()=>{uiTab='real';$('#againBtn').click()}}
   $('#caseBtn2').onclick=openCases;$('#shopBtn2').onclick=openShop;$('#shareBtn').onclick=e=>share(e.currentTarget);if($('#rankBtn2'))$('#rankBtn2').onclick=openRank;
   if(ok&&!tr)showPodium(T,res.place,earn);else $('#end').classList.remove('hide');
   submitRun(res);
@@ -1649,7 +1660,7 @@ function api(a,body){
 }
 function setPlayer(p){
   if(!p)return;NET.on=true;
-  SV.coins=p.coins;SV.shoe=SHOES[p.shoe]?p.shoe:'gomu';SV.shoes=p.shoes||['gomu'];SV.gels=Object.assign({basic:0,normal:0,prem:0,caf:0},p.gels||{});SV.belt=!!p.belt;SV.quiz=p.quiz||{};if(p.wx)SV.wx=p.wx;if(p.week){SV.week=p.week;if(typeof realBind==='function'&&!document.querySelector('#rlMsg.ok'))try{realBind()}catch(e){}}if(p.meta){SV.meta=p.meta;SV.today=p.today;SV.feat=p.feat}if(p.rpg){SV.rpg=Object.assign({},p.rpg,{at:Date.now()})}save();
+  SV.coins=p.coins;SV.shoe=SHOES[p.shoe]?p.shoe:'gomu';SV.shoes=p.shoes||['gomu'];SV.gels=Object.assign({basic:0,normal:0,prem:0,caf:0},p.gels||{});SV.belt=!!p.belt;SV.quiz=p.quiz||{};if(p.wx)SV.wx=p.wx;if(p.week){SV.week=p.week;if(typeof homeBind==='function'&&!document.querySelector('#rlMsg.ok'))try{homeBind()}catch(e){}}if(p.meta){SV.meta=p.meta;SV.today=p.today;SV.feat=p.feat}if(p.rpg){SV.rpg=Object.assign({},p.rpg,{at:Date.now()})}save();
   document.querySelectorAll('.coinNow').forEach(e=>e.textContent=SV.coins);
   const b=$('#shopBtn2');if(b)b.textContent='Shop ('+SV.coins+' coins)';
 }
@@ -2237,13 +2248,13 @@ function pfInit(){
 /* ---------- 시작 화면 구조: 탭 3개(달리기·내 러너·코인), 훈련/대회 중 고른 쪽만 펼침 ---------- */
 Object.assign(TXK,[,{}][0]);
 Object.assign(TXE,{tbRun:'Run',tbMe:'My runner',tbCoin:'Coins',sgT:'Training',sgTs:'Earn coins · grow',sgR:'Race',sgRs:'Records · prize money',cond:'Level · weather',kit:'Race kit',kitOk:'ready',kitNo:'{0} missing',kitCost:'{0} coins needed',lvR:'Runner level',lvW:'Weather',nickT:'Ranking and quiz',shShoe:'Shoes',shGel:'Energy gels',shGear:'Gear',shSub:'You have {0} · Gear will not make up for pacing or fuelling mistakes.',rChk:'Lesson check {0} / {1}',rDet:'Detailed numbers and splits',rMore:'Share · ranking · real cases'});
-let uiTab='run',shopTab='shoe';const segLast={train:'t5',race:'10k'};
+let uiTab=/[?&]vs=/.test(location.search)?'run':'real',shopTab='shoe';const segLast={train:'t5',race:'10k'};
 function setTab(t){uiTab=t;uiSync();$('#start').scrollTop=0}
 function uiSync(){
   const m=SV&&srvMode()&&NET.on?metaNow():null,mp=m&&m.m||{},mc=m&&m.mc||{};
   const dot={me:rpgNow().fat>=50,coin:!!m&&(m.att!==(SV.today|0)||['run','gym','vq'].some(k=>mp[k]&&!mc[k]))};
-  document.querySelectorAll('#tabs [data-tb]').forEach(b=>{const k=b.dataset.tb,on=k===uiTab;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);b.innerHTML={run:'🏃 ',me:'👤 ',coin:'🪙 '}[k]+tx({run:'tbRun',me:'tbMe',coin:'tbCoin'}[k])+(dot[k]?'<i class="dot"></i>':'')});
-  document.querySelectorAll('#start [data-pane]').forEach(e=>e.classList.toggle('hide',e.dataset.pane!==uiTab));
+  document.querySelectorAll('#tabs [data-tb]').forEach(b=>{const k=b.dataset.tb,on=k===uiTab;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);b.innerHTML={real:'⌚ ',run:'🎮 ',me:'👤 ',coin:'🪙 '}[k]+tx({real:'tbReal',run:'tbRun2',me:'tbMe',coin:'tbCoin'}[k])+(dot[k]?'<i class="dot"></i>':'')});
+  document.querySelectorAll('#start [data-pane]').forEach(e=>e.classList.toggle('hide',e.dataset.pane!==uiTab));{const gb=document.querySelector('#start .gobar');if(gb)gb.classList.toggle('hide',uiTab!=='run')}
   $('#coinPill').innerHTML='🪙 <b>'+SV.coins+'</b>';
 }
 function uiBuild(){
@@ -2436,9 +2447,32 @@ function realBind(){
   const say=(t,ok)=>{const m=$('#rlMsg');if(m){m.textContent=t;m.className='rlM '+(ok?'ok':ok===false?'bad':'')}};
   f.onchange=()=>{const file=f.files&&f.files[0];f.value='';if(!file)return;say(tx('rlBusy'));
     realRead(file).then(r=>{if(!r)return say(tx('rl_bad_file'),false);
-      return api('real',r).then(j=>{const lv0=lvNow();setPlayer(j.player);hubBind();realBind();$('#rlMsg').textContent=tx('rlOk',j.km.toFixed(2),fmtT(j.sec),j.got,j.xp);$('#rlMsg').className='rlM ok';rewardPop(tx('rlPop'),j.got);if(j.wkBonus)setTimeout(()=>rewardPop(tx('wkPop'),j.wkBonus.coins),1700);if(lvNow()>lv0)sfx('lvl');lvBuild()},
+      return api('real',r).then(j=>{const lv0=lvNow();SV.realLog=[{t0:r.t0,km:j.km,sec:j.sec}].concat(SV.realLog||[]).slice(0,20);setPlayer(j.player);hubBind();homeBind();$('#rlMsg').textContent=tx('rlOk',j.km.toFixed(2),fmtT(j.sec),j.got,j.xp);$('#rlMsg').className='rlM ok';rewardPop(tx('rlPop'),j.got);if(j.wkBonus)setTimeout(()=>rewardPop(tx('wkPop'),j.wkBonus.coins),1700);if(lvNow()>lv0)sfx('lvl');lvBuild()},
         e=>say(tx(TXK['rl_'+(e&&e.error)]||TXE['rl_'+(e&&e.error)]?'rl_'+e.error:'rl_err'),false))})};
 }
+/* ---------- 첫 화면 구성: 실제 러닝이 중심, 게임은 배우는 곳 ---------- */
+Object.assign(TXK,[,{}][0]);
+Object.assign(TXE,{tbReal:'Real runs',tbRun2:'Learn',hmT:'Learn in the game, grow by running for real',hm1:'Learn in the game',hm1d:'Understand fuelling, pacing and injury by simulation',hm2:'Run for real',hm2d:'Fill this week\'s distance the way you learned',hm3:'Verify with your watch',hm3d:'Get coins and XP, level up',hmGoal:'My goal · {0} (marathon {1})',hmOff:'Practice mode: real-run verification is unavailable right now. You can still learn in the game.',
+  lsT:'🎮 Today\'s game lesson',lsGo:'Go to this lesson',lsCamp:'🗺️ Conquest mode',ls_t5:'Before your first verified run, learn pacing with the 5 km easy run.',ls_10k:'Use the 10 km metronome mode to learn a steady cadence by ear.',ls_half:'You ran long. Practise gel and water timing in the half marathon.',ls_full:'Weekly goal done. Meet the wall after 30 km in the marathon before race day.',
+  hsT:'Recent real runs (verified on this device)',hsRow:'{0} · {1} km · {2}/km',hsNone:'No verified runs yet.',hsUp:'{0} s/km faster than your previous run 👏',
+  apT:'🏃 Apply it for real',apGo:'Run for real and verify',ap_train:'On real runs too, start the first km slower than goal pace.',ap_10k:'In a real 10 km, keep your cadence steady instead of over-striding.',ap_half:'In a real half, sip at every aid station before you are thirsty and take gels with water.',ap_full:'In a real marathon, avoid a fast first 5 km and fuel at steady intervals before the wall arrives.'});
+function lessonOf(){const L=(SV.realLog||[])[0],w=SV.week;if(!L)return 't5';if(w&&w.done&&lvNow()>=1)return 'full';if(L.km>=15)return 'half';return '10k'}
+function homeHtml(){
+  const lv=lvNow(),R=RUNNERS['l'+lv],ls=lessonOf(),log=SV.realLog||[],pc=r=>r.sec/r.km;
+  const step=(n,a,b)=>`<div class="hms"><i>${n}</i><b>${tx(a)}</b><small>${tx(b)}</small></div>`;
+  let h=`<div class="hm"><h2>${tx('hmT')}</h2><div class="hmg">${step(1,'hm1','hm1d')}${step(2,'hm2','hm2d')}${step(3,'hm3','hm3d')}</div><p class="hmgoal">${tx('hmGoal',R.name,fmtT(R.goals.full*42.195))}</p></div>`;
+  h+=`<div id="realBox"></div>`;
+  if(srvMode()&&NET.on){h+=`<div class="hub hs"><p class="lbl" style="margin-top:0">${tx('hsT')}</p>${log.length?log.slice(0,5).map(r=>`<p>${tx('hsRow',new Date(r.t0*1000).toLocaleDateString(document.documentElement.lang==='en'?'en-US':'ko-KR',{month:'short',day:'numeric'}),r.km.toFixed(1),fmtP(pc(r)))}</p>`).join(''):`<p class="disc">${tx('hsNone')}</p>`}${log.length>1&&pc(log[1])-pc(log[0])>=1?`<p class="rlM ok">${tx('hsUp',Math.round(pc(log[1])-pc(log[0])))}</p>`:''}</div>`}
+  else h+=`<div class="hub"><p class="disc" style="margin:0">${tx('hmOff')}</p></div>`;
+  h+=`<div class="hub ls"><h3>${tx('lsT')}</h3><p>${tx('ls_'+ls)}</p><div class="rbtn"><button class="btn pri" id="lsGo" data-m="${ls}">${tx('lsGo')} · ${MODES[ls].name}</button><button class="btn" id="lsCamp">${tx('lsCamp')}</button></div></div>`;
+  return h;
+}
+function homeBind(){
+  const e=$('#homeBox');if(!e)return;e.innerHTML=homeHtml();realBind();
+  $('#lsGo').onclick=()=>{cfg.m=$('#lsGo').dataset.m;cfg.lock=0;if(cfg.m==='10k')SV.met=1;uiTab='run';buildStart()};
+  $('#lsCamp').onclick=()=>{setTab('run')};
+}
+function applyHtml(){const k=MO.train?'train':cfg.m;return `<div class="apply"><b>${tx('apT')}</b><p>${tx(TXK['ap_'+k]||TXE['ap_'+k]?'ap_'+k:'ap_train')}</p><button class="btn" id="apGo">${tx('apGo')}</button></div>`}
 function buildStart(){
   cfg.lock=0;applyCfg();
   const pick=t=>Object.fromEntries(Object.entries(MODES).filter(([k,v])=>!!v.train===t));
@@ -2449,7 +2483,7 @@ function buildStart(){
   $('#courseBox').style.display=cfg.m==='full'?'block':'none';
   optBtns($('#optC'),COURSES,'c',(o,k)=>`${o.name}<small>${k==='std'?'Fictional · flat':['boston','nyc','london'].includes(k)?'World major':'Korean race'}</small>`);
   $('#courseDesc').textContent=COURSES[cfg.c].desc+(cfg.c==='std'?'':' (elevation simplified for the game)')+(SIM.hillsOf(cfg.m,cfg.c,4).some(h=>h[2]>0)?' · Hill sections: '+SIM.hillsOf(cfg.m,cfg.c,4).filter(h=>h[2]>0).map(h=>h[0]+'km').join(', '):'');
-  hubBind();realBind();campHome();planHome();$('#prep').innerHTML=prepHtml(cfg.m);prepBind($('#prep'));$('#tourBar').innerHTML=tourBarHtml();$('#tourBtn').onclick=()=>openTour();
+  hubBind();homeBind();campHome();planHome();$('#prep').innerHTML=prepHtml(cfg.m);prepBind($('#prep'));$('#tourBar').innerHTML=tourBarHtml();$('#tourBtn').onclick=()=>openTour();
   $('#promo').innerHTML=chanHtml();lvBuild();uiBuild();$('#metBar').innerHTML=metBarHtml();if(metMode())$('#metBtn').onclick=()=>{SV.met=SV.met?0:1;save();sndInit();buildStart()};$('#rsBar').innerHTML=MO.train?'':rsBarHtml();if(!MO.train)$('#rsBtn').onclick=openReady;$('#duo').classList.toggle('hide',!!MO.train);
   $('#mission').innerHTML=missionHtml();$('#quizBtn').onclick=openQuiz;if($('#rankBtn'))$('#rankBtn').onclick=openRank;
   $('#nick').addEventListener('input',e=>{SV.nick=e.target.value.trim().slice(0,12)||'Runner';save()});
