@@ -26,6 +26,7 @@ const RUNNERS={
   me:{name:'내 프로필'}
 };
 const WEATHERS={
+  cold:{name:'맑은 겨울 아침',T:3,desc:'3°C · 땀이 적어 과음 주의'},
   cool:{name:'선선한 가을 아침',T:10,desc:'10°C · 땀이 적어 과음 주의'},
   mild:{name:'맑은 봄 날씨',T:16,desc:'16°C · 기본 난이도'},
   hot:{name:'무더운 날',T:25,desc:'25°C · 열사병·탈수 주의'}
@@ -56,7 +57,7 @@ const FACT={full:1,half:.959,'10k':.917,t5:1.12,t10:.935,t25:1.06};
 const LEVELS=[['입문 러너',420],['서브 4:30 러너',383],['서브4 러너',341],['서브 3:30 러너',297],['싱글 러너',269],['서브3 러너',255]];
 LEVELS.forEach(([name,full],i)=>{const goals={};for(const m in FACT)goals[m]=Math.round(full*FACT[m]);RUNNERS['l'+i]={name,goals,lv:i}});
 /* 날씨는 고르지 않는다: 씨앗 문자열(플레이어·날짜·누적 거리)로 정해져 달릴 때마다 바뀐다 */
-function wxOf(seed){let h=2166136261;const t=String(seed);for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}const x=(h>>>0)%100;return x<35?'cool':x<80?'mild':'hot'}
+function wxOf(seed){let h=2166136261;const t=String(seed);for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}const x=(h>>>0)%100;return x<15?'cold':x<40?'cool':x<80?'mild':'hot'}
 const SHOES={
   gomu:{name:'고무신',tier:'시작 장비',price:0,m:1.7,e:1.06,c:'#f1f5f9',fx:'근육 부담 +70% · 에너지 소모 +6%',d:'쿠션이 거의 없는 시작 신발. 짧은 훈련부터 천천히 시작하세요.'},
   entry:{name:'입문 러닝화',tier:'1등급',price:150,m:1.3,e:1.03,c:'#93c5fd',fx:'근육 부담 +30% · 에너지 소모 +3%',d:'기본 쿠션을 갖춘 첫 러닝화.'},
