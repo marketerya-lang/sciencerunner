@@ -333,6 +333,7 @@ body:has(#start:not(.hide)) button.sndB{display:none}
 .pqc{display:flex;flex-direction:column;align-items:center;gap:.2rem;padding:.8rem .4rem;border-radius:1rem;border:2px solid var(--line);background:rgba(255,255,255,.04);color:var(--mut);font:inherit;min-height:8rem}
 .pqc i{font-style:normal;font-size:2.2rem}.pqc b{font-size:1.15rem}.pqc span{font-size:1.02rem}
 .pqc.on{cursor:pointer;color:#fff;border-color:#fbbf24;background:linear-gradient(180deg,rgba(251,191,36,.28),rgba(180,83,9,.2));box-shadow:0 .3rem 0 rgba(0,0,0,.35)}
+.crew{margin:.6rem 0;padding:.8rem 1rem;border-radius:1rem;border:1px solid rgba(251,191,36,.5);background:rgba(251,191,36,.08);text-align:left}.crew input[type=text]{width:100%;margin:.5rem 0;padding:.7rem .9rem;border-radius:.7rem;border:1px solid var(--line);background:rgba(0,0,0,.3);color:#fff;font:inherit;font-size:1.2rem}
 </style>
 </head>
 <body>
@@ -2526,12 +2527,16 @@ function homeBind(){
 }
 function applyHtml(){const k=MO.train?'train':cfg.m;return `<div class="apply"><b>${tx('apT')}</b><p>${tx(TXK['ap_'+k]||TXE['ap_'+k]?'ap_'+k:'ap_train')}</p><button class="btn" id="apGo">${tx('apGo')}</button></div>`}
 /* ---------- 기념패: 인증된 실제 기록으로 받는 패 (10km·하프·풀) ---------- */
-Object.assign(TXK,[/*KO<*/{pqT:'🏆 실제 기록 기념패',pqD:'인증한 실제 러닝이 10km·하프·풀 거리를 통과하면 그 기록으로 기념패를 받습니다. 더 좋은 등급을 받으면 패가 바뀝니다.',pqNone:'아직 없음',pqView:'기념패 보기',pqPop:'기념패 획득 · {0}',pqSave:'이미지 저장',pqShare:'공유하기',pqCert:'스마트워치 기록 인증',pqNote:'시계 기록 파일로 인증한 기념패이며, 대회 공식 기록증이 아닙니다.',pqTbl:'등급과 보상 코인',
+Object.assign(TXK,[/*KO<*/{pqT:'🏆 실제 기록 기념패',pqD:'인증한 실제 러닝이 10km·하프·풀 거리를 통과하면 그 기록으로 기념패를 받습니다. 더 좋은 등급을 받으면 패가 바뀝니다.',pqNone:'아직 없음',pqView:'기념패 보기',pqPop:'기념패 획득 · {0}',pqSave:'이미지 저장',pqShare:'공유하기',pqCert:'스마트워치 기록 인증',pqNote:'시계 기록 파일로 인증한 기념패이며, 대회 공식 기록증이 아닙니다.',pqTbl:'등급과 보상 코인',crT:'러닝 크루 이름으로 받기',crName:'크루 이름',crLogo:'크루 로고 넣기 (PNG · JPG)',crDel:'로고 지우기',crNote:'크루 이름과 로고는 이 기기에만 저장되고 서버로 보내지 않습니다.',crBad:'PNG나 JPG 이미지 파일만 넣을 수 있습니다.',
   pd_10k:'10km',pd_half:'하프 마라톤',pd_full:'풀 마라톤',pt_sub3:'서브3',pt_single:'싱글 (3:10 이내)',pt_sub330:'서브 3:30',pt_sub4:'서브4',pt_sub430:'서브 4:30',pt_sub130:'서브 1:30',pt_sub145:'서브 1:45',pt_sub2:'서브2',pt_sub40:'서브40',pt_sub45:'서브45',pt_sub50:'서브50',pt_sub60:'서브60',pt_fin:'완주',pqTxt:'{0} {1} 기념패를 받았습니다! 기록 {2} 🏆 #마라톤완주챌린지 #사이언스러너'}/*>KO*/,{}][0]);
-Object.assign(TXE,{pqT:'🏆 Real-record plaques',pqD:'When a verified real run passes the 10 km, half or full distance, you earn a plaque for that time. A better tier replaces the plaque.',pqNone:'Not yet',pqView:'View plaque',pqPop:'Plaque earned · {0}',pqSave:'Save image',pqShare:'Share',pqCert:'Verified by watch data',pqNote:'This plaque is based on a watch file you uploaded. It is not an official race certificate.',pqTbl:'Tiers and coin rewards',
+Object.assign(TXE,{pqT:'🏆 Real-record plaques',pqD:'When a verified real run passes the 10 km, half or full distance, you earn a plaque for that time. A better tier replaces the plaque.',pqNone:'Not yet',pqView:'View plaque',pqPop:'Plaque earned · {0}',pqSave:'Save image',pqShare:'Share',pqCert:'Verified by watch data',pqNote:'This plaque is based on a watch file you uploaded. It is not an official race certificate.',pqTbl:'Tiers and coin rewards',crT:'Put your running crew on it',crName:'Crew name',crLogo:'Add crew logo (PNG · JPG)',crDel:'Remove logo',crNote:'The crew name and logo stay on this device and are never sent to the server.',crBad:'Only PNG or JPG images can be used.',
   pd_10k:'10 km',pd_half:'Half marathon',pd_full:'Marathon',pt_sub3:'Sub-3',pt_single:'Sub-3:10',pt_sub330:'Sub-3:30',pt_sub4:'Sub-4',pt_sub430:'Sub-4:30',pt_sub130:'Sub-1:30',pt_sub145:'Sub-1:45',pt_sub2:'Sub-2',pt_sub40:'Sub-40',pt_sub45:'Sub-45',pt_sub50:'Sub-50',pt_sub60:'Sub-60',pt_fin:'Finisher',pqTxt:'I earned the {0} {1} plaque! Time {2} 🏆 #MarathonFinishChallenge #ScienceRunner'});
 const PLQT={full:[['sub3',3000],['single',2500],['sub330',2000],['sub4',1500],['sub430',1200],['fin',1000]],half:[['sub130',1500],['sub145',1000],['sub2',700],['fin',500]],'10k':[['sub40',800],['sub45',600],['sub50',500],['sub60',400],['fin',300]]};
 const plqNow=()=>(SV.meta&&SV.meta.plq)||{};
+let CRIMG=null;
+function crewImg(cb){const c=SV.crew||{};if(!c.logo){CRIMG=null;return cb&&cb()}if(CRIMG&&CRIMG.src===c.logo&&CRIMG.complete)return cb&&cb();const im=new Image();im.onload=()=>{CRIMG=im;cb&&cb()};im.onerror=()=>{CRIMG=null;cb&&cb()};im.src=c.logo}
+/* 로고는 기기 안에서 320px로 줄여 저장한다 */
+function crewLogoSet(file,done){if(!file||!/^image\/(png|jpe?g)$/.test(file.type))return done(false);const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,320/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));c.getContext('2d').drawImage(im,0,0,c.width,c.height);SV.crew=Object.assign({},SV.crew,{logo:c.toDataURL('image/png')});try{save()}catch(e){}done(true)};im.onerror=()=>done(false);im.src=rd.result};rd.onerror=()=>done(false);rd.readAsDataURL(file)}
 function plqHtml(){
   const P=plqNow();
   return `<div class="hub pq"><h3>${tx('pqT')}</h3><p>${tx('pqD')}</p><div class="pqg">${['full','half','10k'].map(d=>{const x=P[d];return `<button type="button" class="pqc${x?' on':''}" data-pq="${d}" ${x?'':'disabled'}><i>${x?'🏆':'🔒'}</i><b>${tx('pd_'+d)}</b><span>${x?tx('pt_'+x.tier)+' · '+fmtT(x.T):tx('pqNone')}</span></button>`}).join('')}</div><details class="fold"><summary>${tx('pqTbl')}</summary>${['full','half','10k'].map(d=>`<p class="disc"><b>${tx('pd_'+d)}</b> · ${PLQT[d].map(t=>tx('pt_'+t[0])+' +'+t[1]).join(' · ')}</p>`).join('')}</details><p class="disc">${tx('pqNote')}</p></div>`;
@@ -2549,11 +2554,12 @@ function plqDraw(cv,d){
   g.lineWidth=6;g.strokeStyle=metal[2];g.beginPath();g.roundRect(118,138,W-236,H-276,18);g.stroke();g.lineWidth=2;g.beginPath();g.roundRect(132,152,W-264,H-304,12);g.stroke();
   for(const [a,b] of [[150,170],[W-150,170],[150,H-170],[W-150,H-170]]){g.beginPath();g.arc(a,b,13,0,7);g.fillStyle=metal[2];g.fill();g.beginPath();g.arc(a-3,b-3,5,0,7);g.fillStyle='rgba(255,255,255,.6)';g.fill()}
   const ink='#2a1a08';g.fillStyle=ink;g.textAlign='center';g.textBaseline='middle';
-  g.font=F(120);g.fillText('🏆',W/2,290);
+  const cr=SV.crew||{},cn=String(cr.name||'').trim();
+  if(CRIMG&&cr.logo){const k=Math.min(230/CRIMG.width,190/CRIMG.height),iw=CRIMG.width*k,ih=CRIMG.height*k;g.drawImage(CRIMG,W/2-iw/2,285-ih/2,iw,ih)}else{g.font=F(120);g.fillText('🏆',W/2,290)}
   g.font=F(40,700);g.fillText(tx('pd_'+d).toUpperCase(),W/2,410);
   g.font=F(top===0?150:118,900);g.fillText(tx('pt_'+x.tier).replace(/ \(.*\)/,''),W/2,540,W-300);
   g.fillStyle=metal[2];g.fillRect(W/2-220,640,440,5);g.fillStyle=ink;
-  g.font=F(64,900);g.fillText(SV.nick,W/2,730,W-300);
+  if(cn){g.font=F(50,900);g.fillText(cn,W/2,695,W-300);g.font=F(54,800);g.fillText(SV.nick,W/2,768,W-300)}else{g.font=F(64,900);g.fillText(SV.nick,W/2,730,W-300)}
   g.font=F(132,900);g.fillText(fmtT(x.T),W/2,880);
   const dt=new Date((x.day*86400000)-9*3600000+43200000).toLocaleDateString(document.documentElement.lang==='en'?'en-US':'ko-KR',{year:'numeric',month:'long',day:'numeric'});
   g.font=F(40,700);g.fillText(dt,W/2,990);
@@ -2563,8 +2569,11 @@ function plqDraw(cv,d){
 }
 function openPlq(d){
   const x=plqNow()[d];if(!x)return;const card=$('#quizCard');$('#quiz').classList.remove('hide');
-  card.innerHTML=`<h1>${tx('pd_'+d)} · ${tx('pt_'+x.tier)}</h1><canvas id="pqCv" class="rsc"></canvas><p class="disc">${tx('pqNote')}</p><div class="rbtn"><button class="btn pri" id="pqSave">${tx('pqSave')}</button><button class="btn" id="pqShare">${tx('pqShare')}</button></div>`;
-  const cv=$('#pqCv');plqDraw(cv,d);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if($('#pqCv')===cv)plqDraw(cv,d)});
+  card.innerHTML=`<h1>${tx('pd_'+d)} · ${tx('pt_'+x.tier)}</h1><canvas id="pqCv" class="rsc"></canvas><div class="crew"><b>${tx('crT')}</b><input type="text" id="crName" maxlength="20" placeholder="${tx('crName')}" aria-label="${tx('crName')}"><div class="rbtn"><label class="btn" for="crFile">${tx('crLogo')}</label><input type="file" id="crFile" accept="image/png,image/jpeg" class="hide"><button class="btn hide" id="crDel" type="button">${tx('crDel')}</button></div><p class="disc" id="crMsg">${tx('crNote')}</p></div><p class="disc">${tx('pqNote')}</p><div class="rbtn"><button class="btn pri" id="pqSave">${tx('pqSave')}</button><button class="btn" id="pqShare">${tx('pqShare')}</button></div>`;
+  const cv=$('#pqCv'),redraw=()=>crewImg(()=>{if($('#pqCv')===cv){plqDraw(cv,d);$('#crDel').classList.toggle('hide',!(SV.crew&&SV.crew.logo))}});redraw();if(document.fonts&&document.fonts.ready)document.fonts.ready.then(redraw);
+  $('#crName').value=(SV.crew&&SV.crew.name)||'';$('#crName').oninput=e=>{SV.crew=Object.assign({},SV.crew,{name:e.target.value.replace(/[<>]/g,'').slice(0,20)});try{save()}catch(x){}redraw()};
+  $('#crFile').onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';crewLogoSet(f,ok=>{$('#crMsg').textContent=tx(ok?'crNote':'crBad');redraw()})};
+  $('#crDel').onclick=()=>{SV.crew=Object.assign({},SV.crew,{logo:''});try{save()}catch(x){}redraw()};
   const blob=()=>new Promise(res=>cv.toBlob(res,'image/png')),dl=b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='plaque-'+d+'-'+x.tier+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
   $('#pqSave').onclick=()=>blob().then(dl);
   $('#pqShare').onclick=()=>blob().then(b=>{const f=new File([b],'plaque.png',{type:'image/png'}),o={files:[f],text:tx('pqTxt',tx('pd_'+d),tx('pt_'+x.tier),fmtT(x.T))+' '+PROMO.game};if(navigator.canShare&&navigator.canShare(o))navigator.share(o).catch(()=>{});else dl(b)});
