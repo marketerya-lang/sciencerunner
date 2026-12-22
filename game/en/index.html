@@ -309,6 +309,12 @@ body:has(#start:not(.hide)) button.sndB{display:none}
 .rsB b{font-size:1.35rem}.rsB small{font-size:1.05rem;opacity:.9}
 .rsc{display:block;width:min(100%,46rem);height:auto;margin:.6rem auto;border-radius:1rem;border:3px solid #1a1a24}
 @media (max-width:600px){.rsB small{display:none}}
+.metB{width:100%;margin-top:.7rem;min-height:3.8rem;display:flex;align-items:center;justify-content:center;gap:.8rem;border:2px solid var(--line)!important;background:rgba(255,255,255,.04)!important;color:var(--mut)!important}
+.metB b{font-size:1.3rem}.metB small{font-size:1.05rem}.metB.on{border-color:#38bdf8!important;background:rgba(56,189,248,.2)!important;color:#fff!important}
+#metChip{position:fixed;left:50%;top:9rem;transform:translateX(-50%);z-index:6;padding:.5rem 1.2rem;border-radius:999px;font-size:1.4rem;font-weight:900;color:#fff;background:rgba(30,41,59,.88);border:2px solid #fb923c;animation:metb var(--bt,.35s) infinite;pointer-events:none}
+#metChip.ok{border-color:#4ade80}#metChip.stop{animation:none}
+@keyframes metb{0%{box-shadow:0 0 0 0 rgba(255,255,255,.55);transform:translateX(-50%) scale(1.07)}60%{box-shadow:0 0 0 .9rem rgba(255,255,255,0);transform:translateX(-50%) scale(1)}100%{transform:translateX(-50%) scale(1)}}
+@media (max-width:600px){.metB small{display:none}}
 </style>
 </head>
 <body>
@@ -375,6 +381,7 @@ body:has(#start:not(.hide)) button.sndB{display:none}
   <p id="modeDesc" class="sub2" style="margin:.2rem 0 0;font-size:1.15rem"></p>
   <div class="duo" id="duo"><div id="planSlot"><div id="planBar"></div></div><div id="tourBar"></div></div>
   <div id="rsBar"></div>
+  <div id="metBar"></div>
   <div class="lvc"><div id="lvCard"></div><p id="lvHow"></p></div>
   <div class="hide"><span id="condSum"></span><p id="lbR"></p><div id="optR"></div><p id="lbW"></p><div id="optW"></div></div>
   <details class="fold" id="prepBox"><summary id="prepSum"></summary><div id="prep"></div></details>
@@ -419,7 +426,7 @@ body:has(#start:not(.hide)) button.sndB{display:none}
 <div class="ov hide" id="rank"><button class="xB" type="button" data-x title="Close">✕</button><div class="card" id="rankCard"></div></div>
 <div class="ov hide" id="shop"><button class="xB" type="button" data-x title="Close">✕</button><div class="card" id="shopCard"></div></div>
 
-<button class="sndB" type="button" title="Sound">🔊</button>
+<div id="metChip" class="hide" aria-hidden="true"></div><button class="sndB" type="button" title="Sound">🔊</button>
 <button class="xB" id="quitB" type="button" title="Quit run">✕</button>
 <script>
 (()=>{
@@ -1935,7 +1942,7 @@ const MUSB=[110,110,146.8,130.8,110,110,98,130.8],MUSA=[0,7,12,7,16,12,7,12];
 function musTick(){
   const c=SND.ctx;if(!c||!SND.on)return;
   const play=running&&!paused&&S&&!S.over&&!document.hidden;
-  SND.mus.gain.setTargetAtTime(play?.55:0,c.currentTime,.25);
+  const met=play&&metOn();SND.mus.gain.setTargetAtTime(play&&!met?.55:0,c.currentTime,.25);metTick(c,met);
   if(!play){SND.next=0;return}
   const sp=60/148/2;if(SND.next<c.currentTime)SND.next=c.currentTime+.05;
   while(SND.next<c.currentTime+.25){
@@ -2352,6 +2359,23 @@ function openReady(){
   $('#rsShare').onclick=()=>blob().then(b=>{const f=new File([b],'readyshot.png',{type:'image/png'}),d={files:[f],text:tx('rsTxt',r.race)+' '+PROMO.game};if(navigator.canShare&&navigator.canShare(d))navigator.share(d).catch(()=>{});else dl(b)});
   if(r.miss.length){$('#rsShop').classList.remove('hide');$('#rsShop').onclick=()=>{shopTab=!SIM.makeBag(SV.gels,SV.belt).length?'gel':'gear';$('#quiz').classList.add('hide');openShop()}}
 }
+/* ---------- 메트로놈 모드 (10km): 지금 케이던스를 박자 소리로 들려준다 ---------- */
+Object.assign(TXK,[,{}][0]);
+Object.assign(TXE,{metOnT:'🎵 Metronome mode on',metOffT:'🎵 Metronome mode',metSub:'Hear your step rhythm · a clear tone means you are at the right cadence',metChip:'🎵 {0} · ideal {1}'});
+const MET={next:0,n:0};
+const metMode=()=>cfg.m==='10k'||cfg.m==='t10';
+const metOn=()=>!!SV.met&&metMode();
+function metBarHtml(){return metMode()?`<button class="btn metB${SV.met?' on':''}" id="metBtn" aria-pressed="${!!SV.met}"><b>${tx(SV.met?'metOnT':'metOffT')}</b><small>${tx('metSub')}</small></button>`:''}
+function metTick(c,play){
+  if(!play||S.stopT>0){MET.next=0;return}
+  const cad=clamp(SIM.cadOf(S),120,230),tg=SIM.cadTarget(S),good=Math.abs(cad-tg)/tg<=.03,dt=60/cad;
+  if(MET.next<c.currentTime)MET.next=c.currentTime+.04;
+  while(MET.next<c.currentTime+.25){const t=MET.next,a=MET.n++%4===0;
+    if(good){tone(a?1568:1175,t,.07,'sine',a?.5:.34,0,SND.out)}else{tone(a?520:392,t,.06,'triangle',a?.45:.3,0,SND.out);noise(t,.03,.06,2500,SND.out)}
+    MET.next+=dt}
+}
+setInterval(()=>{const e=$('#metChip');if(!e)return;const on=metOn()&&running&&S&&!S.over;e.classList.toggle('hide',!on);if(!on)return;
+  const cad=SIM.cadOf(S),tg=SIM.cadTarget(S),good=Math.abs(cad-tg)/tg<=.03;e.textContent=tx('metChip',Math.round(cad),Math.round(tg));e.classList.toggle('ok',good);e.style.setProperty('--bt',(60/clamp(cad,120,230)).toFixed(3)+'s');e.classList.toggle('stop',paused||S.stopT>0)},200);
 function buildStart(){
   cfg.lock=0;applyCfg();
   const pick=t=>Object.fromEntries(Object.entries(MODES).filter(([k,v])=>!!v.train===t));
@@ -2363,7 +2387,7 @@ function buildStart(){
   optBtns($('#optC'),COURSES,'c',(o,k)=>`${o.name}<small>${k==='std'?'Fictional · flat':['boston','nyc','london'].includes(k)?'World major':'Korean race'}</small>`);
   $('#courseDesc').textContent=COURSES[cfg.c].desc+(cfg.c==='std'?'':' (elevation simplified for the game)')+(SIM.hillsOf(cfg.m,cfg.c,4).some(h=>h[2]>0)?' · Hill sections: '+SIM.hillsOf(cfg.m,cfg.c,4).filter(h=>h[2]>0).map(h=>h[0]+'km').join(', '):'');
   hubBind();campHome();planHome();$('#prep').innerHTML=prepHtml(cfg.m);prepBind($('#prep'));$('#tourBar').innerHTML=tourBarHtml();$('#tourBtn').onclick=()=>openTour();
-  $('#promo').innerHTML=chanHtml();lvBuild();uiBuild();$('#rsBar').innerHTML=MO.train?'':rsBarHtml();if(!MO.train)$('#rsBtn').onclick=openReady;$('#duo').classList.toggle('hide',!!MO.train);
+  $('#promo').innerHTML=chanHtml();lvBuild();uiBuild();$('#metBar').innerHTML=metBarHtml();if(metMode())$('#metBtn').onclick=()=>{SV.met=SV.met?0:1;save();sndInit();buildStart()};$('#rsBar').innerHTML=MO.train?'':rsBarHtml();if(!MO.train)$('#rsBtn').onclick=openReady;$('#duo').classList.toggle('hide',!!MO.train);
   $('#mission').innerHTML=missionHtml();$('#quizBtn').onclick=openQuiz;if($('#rankBtn'))$('#rankBtn').onclick=openRank;
   $('#nick').addEventListener('input',e=>{SV.nick=e.target.value.trim().slice(0,12)||'Runner';save()});
   pfOut();vsBox();
@@ -2426,7 +2450,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&!
 resize();applyCfg();pfInit();buildStart();buildHud();syncState();loadGhost();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(resize);
 requestAnimationFrame(loop);
-window.__g={SUPA,PROMO,SV,SHOES,save,cfg,get S(){return S},set:(m,r,w,s,c)=>{cfg.lock=1;cfg.m=m;cfg.r=r;cfg.w=w;cfg.s=s;cfg.c=c||'std';applyCfg()},begin:d=>{applyCfg();S=newState(d);running=true;paused=false},step:n=>{for(let i=0;i<n&&S&&!S.over;i++)tick()},coach,actGel,actDrink,actPace,doAct,NET,SIM,drawRunner,get GHOST(){return GHOST},get R(){return R}};
+window.__g={MET,SNDt:()=>SND.ctx?SND.ctx.currentTime:0,SNDmus:()=>SND.mus?+SND.mus.gain.value.toFixed(2):-1,SUPA,PROMO,SV,SHOES,save,cfg,get S(){return S},set:(m,r,w,s,c)=>{cfg.lock=1;cfg.m=m;cfg.r=r;cfg.w=w;cfg.s=s;cfg.c=c||'std';applyCfg()},begin:d=>{applyCfg();S=newState(d);running=true;paused=false},step:n=>{for(let i=0;i<n&&S&&!S.over;i++)tick()},coach,actGel,actDrink,actPace,doAct,NET,SIM,drawRunner,get GHOST(){return GHOST},get R(){return R}};
 })();
 </script>
 </body>
