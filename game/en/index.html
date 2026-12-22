@@ -293,6 +293,18 @@ a.btn{text-decoration:none}
 .fold>summary:has(span)::after{margin-left:.2rem}
 #start>.card{margin:0 0 auto}#start .gobar .btn.pri{justify-content:center}
 body:has(#start:not(.hide)) button.sndB{display:none}
+.lvc{margin:.8rem 0 0;padding:.9rem 1.1rem;border:1px solid var(--line);border-radius:1rem;background:rgba(255,255,255,.03)}
+.lvr{display:flex;align-items:center;gap:1rem}.lvb{font-size:1.7rem;font-weight:900;color:#fcd34d;white-space:nowrap}
+.lvm{flex:1;min-width:0;display:flex;flex-direction:column;gap:.3rem;font-size:1.3rem}.lvm small,.lvw small{font-size:1.05rem;color:var(--mut)}
+.lvbar{display:block;height:.6rem;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}.lvbar>i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#fbbf24,#fb923c)}
+.lvw{display:flex;flex-direction:column;align-items:flex-end;text-align:right;font-size:1.2rem;padding-left:1rem;border-left:1px solid var(--line)}
+.lvup{margin:.7rem 0 0;padding:.6rem .9rem;border-radius:.8rem;background:rgba(252,211,77,.16);color:#fde68a;font-weight:800;font-size:1.25rem}
+#lvHow{margin:.6rem 0 0;font-size:1.05rem;color:var(--mut)}
+.rpgb{display:grid!important;grid-template-columns:1fr 1fr;gap:.7rem;margin-top:.5rem}
+.rpgb .btn{min-height:4.6rem;justify-content:center;font-size:1.4rem;font-weight:900;color:#fff;border:0;border-radius:1rem;box-shadow:0 .35rem 0 rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.3)}
+.rpgb .btn:active{transform:translateY(.25rem);box-shadow:0 .1rem 0 rgba(0,0,0,.35)}
+#restBtn{background:linear-gradient(180deg,#34d399,#059669)}#restBtn::before{content:"😴";margin-right:.5rem;font-size:1.6rem}
+#gymBtn{background:linear-gradient(180deg,#a78bfa,#7c3aed)}#gymBtn::before{content:"💪";margin-right:.5rem;font-size:1.6rem}
 </style>
 </head>
 <body>
@@ -358,18 +370,8 @@ body:has(#start:not(.hide)) button.sndB{display:none}
   </div>
   <p id="modeDesc" class="sub2" style="margin:.2rem 0 0;font-size:1.15rem"></p>
   <div class="duo" id="duo"><div id="planSlot"><div id="planBar"></div></div><div id="tourBar"></div></div>
-  <details class="fold" id="condBox"><summary id="condSum"></summary><div>
-      <p class="lbl" id="lbR"></p><div class="opts" id="optR"></div>
-      <div id="pfBox" style="display:none">
-      <div class="pf">
-        <label for="pfH">Height (cm)<input id="pfH" type="number" inputmode="numeric" min="130" max="210"></label>
-        <label for="pfW">Weight (kg)<input id="pfW" type="number" inputmode="numeric" min="35" max="150"></label>
-        <label for="pfK">Weekly mileage (km)<input id="pfK" type="number" inputmode="numeric" min="0" max="200"></label>
-        <label for="pfP">Training pace (optional)<input id="pfP" type="text" placeholder="e.g. 6:00" maxlength="5"></label>
-      </div>
-      <div id="pfOut"></div></div>
-      <p class="lbl" id="lbW"></p><div class="opts" id="optW"></div>
-  </div></details>
+  <div class="lvc"><div id="lvCard"></div><p id="lvHow"></p></div>
+  <div class="hide"><span id="condSum"></span><p id="lbR"></p><div id="optR"></div><p id="lbW"></p><div id="optW"></div></div>
   <details class="fold" id="prepBox"><summary id="prepSum"></summary><div id="prep"></div></details>
   <details class="more fold"><summary>Controls · Speed · Auto demo</summary><div>
     <div class="keys"><span><kbd>↑</kbd> <kbd>↓</kbd></span><span>Target pace 5 s faster / slower</span>
@@ -387,7 +389,17 @@ body:has(#start:not(.hide)) button.sndB{display:none}
     </div><span id="promo" hidden></span>
   </div></details>
   </div>
-  <div data-pane="me" class="hide"><div id="optCh" class="chs"></div><div id="gear"></div></div>
+  <div data-pane="me" class="hide"><div id="optCh" class="chs"></div><div id="gear"></div>
+  <details class="fold" id="meBox"><summary><b id="meT"></b><span id="meSum"></span></summary><div><p class="sub2" id="meNote" style="font-size:1.1rem"></p><button type="button" class="btn" id="meTog" style="margin:.4rem 0 .8rem"></button>
+      <div id="pfBox" style="display:none">
+      <div class="pf">
+        <label for="pfH">Height (cm)<input id="pfH" type="number" inputmode="numeric" min="130" max="210"></label>
+        <label for="pfW">Weight (kg)<input id="pfW" type="number" inputmode="numeric" min="35" max="150"></label>
+        <label for="pfK">Weekly mileage (km)<input id="pfK" type="number" inputmode="numeric" min="0" max="200"></label>
+        <label for="pfP">Training pace (optional)<input id="pfP" type="text" placeholder="e.g. 6:00" maxlength="5"></label>
+      </div>
+      <div id="pfOut"></div></div>
+  </div></details></div>
   <div data-pane="coin" class="hide"><div id="hub"></div><p class="lbl" id="lbM"></p><div id="mission"></div></div>
   <div class="gobar"><span id="goSum"></span><button class="btn pri" id="goBtn">▶ Start run</button></div>
   <div class="foot"><button class="btn mini" id="sndF" type="button"></button><button class="btn mini hide" id="instBtn" style="border-color:#fcd34d;color:#fcd34d"></button><button class="btn mini" id="exitBtn">✕ Exit game</button></div>
@@ -473,6 +485,10 @@ const COURSES={
 };
 const gMus=g=>g>0?1+0.06*g:1+0.14*-g;
 const FACT={full:1,half:.959,'10k':.917,t5:1.12,t10:.935,t25:1.06};
+const LEVELS=[['Novice',420],['Sub-4:30 runner',383],['Sub-4 runner',341],['Sub-3:30 runner',297],['Sub-3:10 runner',269],['Sub-3 runner',255]];
+LEVELS.forEach(([name,full],i)=>{const goals={};for(const m in FACT)goals[m]=Math.round(full*FACT[m]);RUNNERS['l'+i]={name,goals,lv:i}});
+/* 날씨는 고르지 않는다: 씨앗 문자열(플레이어·날짜·누적 거리)로 정해져 달릴 때마다 바뀐다 */
+function wxOf(seed){let h=2166136261;const t=String(seed);for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}const x=(h>>>0)%100;return x<35?'cool':x<80?'mild':'hot'}
 const SHOES={
   gomu:{name:'Rubber shoes',tier:'Starter gear',price:0,m:1.7,e:1.06,c:'#f1f5f9',fx:'Muscle load +70% · energy cost +6%',d:'Starter shoes with almost no cushioning. Begin slowly with short training runs.'},
   entry:{name:'Entry running shoes',tier:'Tier 1',price:150,m:1.3,e:1.03,c:'#93c5fd',fx:'Muscle load +30% · energy cost +3%',d:'Your first running shoes with basic cushioning.'},
@@ -527,6 +543,9 @@ const RPG={
     const fat=clamp(n('fat')-RPG.REC*Math.max(0,now-at)/3.6e6,0,100);
     return {fat:Math.round(fat*10)/10,at:now,leg:clamp(n('leg')|0,0,5),core:clamp(n('core')|0,0,5),calf:clamp(n('calf')|0,0,5),calfx:Math.max(0,n('calfx')|0),legx:Math.max(0,n('legx')|0),corex:Math.max(0,n('corex')|0),km:Math.max(0,Math.round(n('km')*10)/10),day:Math.max(1,n('day')|0),roll:n('roll')|0};
   },
+  LVXP:[0,30,80,160,280,450],
+  xpOf(r){const q=RPG.norm(r,0);return Math.round(q.km+8*(q.leg+q.core+q.calf))},
+  lvOf(r){const x=RPG.xpOf(r);let l=0;for(let i=1;i<RPG.LVXP.length;i++)if(x>=RPG.LVXP[i])l=i;return l},
   endOf(km){return clamp(Math.floor(Math.sqrt(Math.max(0,km)/4)),0,10)},
   stOf(r,now){const q=RPG.norm(r,now);return {fat:Math.round(q.fat),leg:q.leg,core:q.core,calf:q.calf,end:RPG.endOf(q.km)}},
   rest(r,k,now){
@@ -712,7 +731,7 @@ function result(S){
   else if(ok){const Tg=(E.goal0||E.goal)*E.DIST/1000;place=1+[.975,.995,1.03].filter(x=>x*Tg<S.T).length;earn=Math.round((PRIZE[place]||30)*PMUL[E.m])}
   return {finished:ok,why:S.end,T:S.T,d:Math.min(S.d,E.DIST),M:S.maxM,score,n,place,earn,gels:S.gelCount,w:S.cups.w,i:S.cups.i,used:S.used};
 }
-return {HILLS,hillsOf,cadTarget,CHARS,RPG,ZONE,WASHWIN,MODES,RUNNERS,WEATHERS,COURSES,FACT,SHOES,GELS,BELT,gMus,cadOpt,cadOf,profCalc,goalOf,gradeOf,makeBag,create,derived,effParts,zone,nextSt,cnt,step,act,replay,checks,result};
+return {LEVELS,wxOf,HILLS,hillsOf,cadTarget,CHARS,RPG,ZONE,WASHWIN,MODES,RUNNERS,WEATHERS,COURSES,FACT,SHOES,GELS,BELT,gMus,cadOpt,cadOf,profCalc,goalOf,gradeOf,makeBag,create,derived,effParts,zone,nextSt,cnt,step,act,replay,checks,result};
 })();
 /*SIM-END*/
 const {ZONE,WASHWIN,MODES,RUNNERS,WEATHERS,COURSES,FACT,SHOES,GELS,BELT,gMus}=SIM;
@@ -819,7 +838,7 @@ function fatLine(){
   return `<p class="fatline">Fatigue from this run <b>+${RPG.gain(S)}</b>. Running while fatigued makes the injury index climb faster. Recover in the Rest Room.</p>`;
 }
 function newState(demo,srv){
-  const s=SIM.create({v:4,ch:demo?'':SV.ch,st:demo?null:srv?srv.st:rpgNow().st,m:cfg.m,c:cfg.c,r:cfg.r,w:cfg.w,shoe:demo?'cush':srv?srv.shoe:SV.shoe,bag:demo?Array(MO.gels).fill('normal'):srv?srv.bag:SIM.makeBag(SV.gels,SV.belt),prof:SV.prof,demo:!!demo});
+  const s=SIM.create({v:5,ch:demo?'':SV.ch,st:demo?null:srv?srv.st:rpgNow().st,m:cfg.m,c:cfg.c,r:cfg.r,w:cfg.w,shoe:demo?'cush':srv?srv.shoe:SV.shoe,bag:demo?Array(MO.gels).fill('normal'):srv?srv.bag:SIM.makeBag(SV.gels,SV.belt),prof:SV.prof,demo:!!demo});
   s.others=mkOthers();
   return Object.assign(s,{demo:demo||null,run:srv?srv.run:null,botCd:0,botGel:{},shown:{},overFlags:{},vis:0});
 }
@@ -1610,7 +1629,7 @@ function api(a,body){
 }
 function setPlayer(p){
   if(!p)return;NET.on=true;
-  SV.coins=p.coins;SV.shoe=SHOES[p.shoe]?p.shoe:'gomu';SV.shoes=p.shoes||['gomu'];SV.gels=Object.assign({basic:0,normal:0,prem:0,caf:0},p.gels||{});SV.belt=!!p.belt;SV.quiz=p.quiz||{};if(p.meta){SV.meta=p.meta;SV.today=p.today;SV.feat=p.feat}if(p.rpg){SV.rpg=Object.assign({},p.rpg,{at:Date.now()})}save();
+  SV.coins=p.coins;SV.shoe=SHOES[p.shoe]?p.shoe:'gomu';SV.shoes=p.shoes||['gomu'];SV.gels=Object.assign({basic:0,normal:0,prem:0,caf:0},p.gels||{});SV.belt=!!p.belt;SV.quiz=p.quiz||{};if(p.wx)SV.wx=p.wx;if(p.meta){SV.meta=p.meta;SV.today=p.today;SV.feat=p.feat}if(p.rpg){SV.rpg=Object.assign({},p.rpg,{at:Date.now()})}save();
   document.querySelectorAll('.coinNow').forEach(e=>e.textContent=SV.coins);
   const b=$('#shopBtn2');if(b)b.textContent='Shop ('+SV.coins+' coins)';
 }
@@ -1623,7 +1642,7 @@ const errMsg=e=>(e&&ERRMSG[e.error])||'Could not connect to the server.';
 function submitRun(local){
   const st=m=>{const e=$('#dbStat');if(e)e.textContent=m};
   if(S.demo)return;
-  if(!S.run){if(SUPA.url)st(NET.dead?'Offline practice mode: this result and coins stay on this device and do not go on the ranking.':'Could not reach the server, so this run will not count for ranking or coins.');return}
+  if(!S.run){wxRoll();if(SUPA.url)st(cfg.r==='me'?tx('mePrac'):NET.dead?'Offline practice mode: this result and coins stay on this device and do not go on the ranking.':'Could not reach the server, so this run will not count for ranking or coins.');return}
   st('The server is recalculating and verifying your run…');
   const s=S;
   api('submit',{run:s.run,log:s.log}).then(j=>{
@@ -1969,7 +1988,7 @@ const KRMAP=[["busan","m 362.20429,382.50884 0.04,0.76 3.97,0 1.34,1.34 0,0 1,1.
 /* ---------- 정복 모드: 지도에서 지역을 고르고 그 지역 러너를 이기면 다음 지역이 열린다 (진행은 이 기기에 저장) ---------- */
 Object.assign(TXK,[][0]||{});
 Object.assign(TXE,{
- cT:'Conquest mode',cSub:'Pick a region on the map and reach the finish before the runner who holds it to win the territory. Rival times scale with the runner level you chose ({0}).',
+ cT:'Conquest mode',cSub:'Pick a region on the map and reach the finish before the runner who holds it to win the territory. Each rival has a fixed level, so later regions need you to level up through training. (Your level: {0})',
  cBar:'Conquest mode · territories {0} / {1}',cNext:'Next rival: {0}',cAll:'You conquered the whole country!',
  cMis:'Mission',cBeat:'{0} · {1} · finish faster than the rival\'s {2} ({3}/km)',cTip:'Tip',cGo:'Challenge',cRe:'Challenge again',cLock:'Conquer the previous region first',cOwn:'Conquered',cNow:'Open',
  cWin:'Territory won! {0} conquered · territories {1} / {2}',cWinAll:'The whole country is yours!',cWon:'You won! This territory was already yours',cLose:'You lost to {0}. Upgrade your gear and strength, then try again.',cMap:'Back to the map',
@@ -1993,7 +2012,7 @@ const CAMP=[
 let campSel=-1,campBack=false,campPrev=null;
 const campN=()=>Math.min(CAMP.length,SV.camp|0);
 const campBoss=i=>i===CAMP.length-1?CHN[SV.ch==='hy'?'mj':'hy']:tx('c'+i+'b');
-const campT=i=>{const s=CAMP[i],g=(RUNNERS[cfg.r].goals||{})[s.m]||R.goal;return Math.round(g*s.f*MODES[s.m].dist/1000)};
+const CAMPLV=[0,0,1,1,2,2,3,4,5];const campT=i=>{const s=CAMP[i],g=RUNNERS['l'+CAMPLV[i]].goals[s.m];return Math.round(g*s.f*MODES[s.m].dist/1000)};
 function campFace(i,sz){const s=CAMP[i];return s.a?`<i style="display:inline-block;width:${sz}rem;aspect-ratio:.72;background:url(${ART[s.a]}) 0 0/800% 100% no-repeat;filter:drop-shadow(0 0 .3rem #fff)"></i>`:`<img src="${ART[SV.ch==='hy'?'mjCheer':'hyCheer']}" alt="" style="width:${sz*1.3}rem;background:#e6edfb;border-radius:.8rem">`}
 function campBarHtml(){const n=campN();return `<button class="btn gold campB" id="campBtn">🗺️ ${tx('cBar',n,CAMP.length)}<small>${n>=CAMP.length?tx('cAll'):tx('cNext',tx('c'+n+'n')+' · '+campBoss(n))}</small></button>`}
 function openCamp(sel){
@@ -2005,9 +2024,9 @@ function openCamp(sel){
   const own=id=>n>=CAMP.length||(CAMP.some(q=>q.p===id)&&CAMP.every((q,k)=>q.p!==id||k<n)),tgt=CAMP[Math.min(n,CAMP.length-1)].p;
   const land=KRMAP.map(([id,d])=>`<path class="land${own(id)?' own':n<CAMP.length&&id===tgt?' tgt':''}" d="${d}"/>`).join('');
   const path=CAMP.map((q,k)=>(k?'L':'M')+q.x+' '+q.y).join(' ');
-  card.innerHTML=`<h1>${tx('cT')}</h1><p class="sub2">${tx('cSub',RUNNERS[cfg.r].name)}</p><div class="campg"><svg viewBox="0 0 524 631" class="cmap" role="img" aria-label="${tx('cT')}">${land}<path class="route" d="${path}"/>${nodes}</svg>
+  card.innerHTML=`<h1>${tx('cT')}</h1><p class="sub2">${tx('cSub','Lv.'+(lvNow()+1)+' '+RUNNERS['l'+lvNow()].name)}</p><div class="campg"><svg viewBox="0 0 524 631" class="cmap" role="img" aria-label="${tx('cT')}">${land}<path class="route" d="${path}"/>${nodes}</svg>
   <div class="cinfo"><div class="chead">${campFace(i,5.2)}<div><small>${i+1} / ${CAMP.length} · ${tx(st==='own'?'cOwn':st==='now'?'cNow':'cLock')}</small><b>${tx('c'+i+'n')}</b><span>${campBoss(i)}</span></div></div>
-  <p class="cq">“${tx('c'+i+'q')}”</p><p><b>${tx('cMis')}</b> ${tx('cBeat',s.m==='full'&&s.c!=='std'?COURSES[s.c].name:MODES[s.m].name,WEATHERS[s.w].name,fmtT(T),fmtP(T/(MODES[s.m].dist/1000)))}</p><p><b>${tx('cTip')}</b> ${tx('c'+i+'t')}</p><p class="sub2" style="font-size:1.1rem">🎒 ${prepMini(s.m)}</p>
+  <p class="cq">“${tx('c'+i+'q')}”</p><p><b>${tx('cMis')}</b> ${tx('cBeat',s.m==='full'&&s.c!=='std'?COURSES[s.c].name:MODES[s.m].name,WEATHERS[s.w].name,fmtT(T),fmtP(T/(MODES[s.m].dist/1000)))} · ${tx('cLv')}: ${RUNNERS['l'+CAMPLV[i]].name}</p><p><b>${tx('cTip')}</b> ${tx('c'+i+'t')}</p><p class="sub2" style="font-size:1.1rem">🎒 ${prepMini(s.m)}</p>
   <button class="btn pri" id="campGo" ${st==='lock'?'disabled':''}>${st==='lock'?tx('cLock'):st==='own'?tx('cRe'):'▶ '+tx('cGo')}</button><p class="disc">${tx('cNote')}<br>${tx('cBy')}</p></div></div><div style="margin-top:1rem"><button class="btn" id="closeQuiz">${tx('close')}</button></div>`;
   $('#closeQuiz').onclick=()=>{$('#quiz').classList.add('hide');if(!$('#start').classList.contains('hide'))buildStart()};
   card.querySelectorAll('[data-c]').forEach(g=>g.onclick=()=>openCamp(+g.dataset.c));
@@ -2176,6 +2195,7 @@ function optBtns(el,map,key,fmt){
   for(const k in map){const b=document.createElement('button');b.className='btn'+(cfg[key]===k?' sel':'');b.innerHTML=fmt(map[k],k);b.onclick=()=>{cfg[key]=k;applyCfg();buildStart()};el.appendChild(b)}
 }
 function applyCfg(){
+  syncAuto();
   MO=MODES[cfg.m];DIST=MO.dist;ST=MO.st;GELST=MO.gelst;CAP_H=MO.cap;
   R={name:RUNNERS[cfg.r].name,goal:goalFor(cfg.r)};
   PROF=cfg.r==='me'?{m:profCalc().m,w:profCalc().w}:{m:1,w:70};
@@ -2225,7 +2245,32 @@ function shopTabs(card){
   const sync=()=>{el.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.sh===shopTab));card.querySelectorAll('[data-shp]').forEach(e=>e.classList.toggle('hide',e.dataset.shp!==shopTab))};
   el.innerHTML=T.map(([k,t])=>`<button data-sh="${k}">${tx(t)}</button>`).join('');el.querySelectorAll('button').forEach(b=>b.onclick=()=>{shopTab=b.dataset.sh;sync()});sync();
 }
+/* ---------- 러너 레벨(훈련으로 승급)과 자동 날씨 ---------- */
+Object.assign(TXK,[,{}][0]);
+Object.assign(TXE,{lvNext:'{1} XP to {0}',lvMax:'Top level reached',lvHow:'XP: +1 per km run, +8 per strength level. A higher level means a faster goal pace. Weather changes every run.',lvUp:'🎉 Level up! You are now a {0}',wxNow:'Weather this run',wxFix:'Set weather',meT:'Predict with my real body',meOn:'on · practice mode',meOff:'off',meBtnOn:'Turn profile runner off',meBtnOff:'Run as my profile (practice mode)',meNote:'Enter height, weight and weekly distance to estimate your time and injury index. These are self-entered numbers, so the run does not count for coins, ranking or level.',mePrac:'Profile practice mode: this run does not count for coins, ranking or level.',cLv:'Rival level'});
+let lvFlash=0;
+function lvNow(){return SIM.RPG.lvOf(SV.rpg)}
+function wxRoll(){SV.wx=SIM.wxOf('local:'+Math.random()+Date.now());save()}
+function syncAuto(){
+  if(cfg.lock)return;
+  cfg.r=cfg.me?'me':'l'+lvNow();
+  const g=typeof GHOST!=='undefined'&&GHOST&&GHOST.mode===cfg.m&&WEATHERS[GHOST.weather]&&(cfg.m!=='full'||GHOST.course===cfg.c);
+  if(!WEATHERS[SV.wx])wxRoll();
+  cfg.fx=g?1:0;cfg.w=g?GHOST.weather:SV.wx;
+}
+function lvHtml(){
+  const l=lvNow(),x=SIM.RPG.xpOf(SV.rpg),X=SIM.RPG.LVXP,nx=X[l+1],pc=nx?Math.round((x-X[l])/(nx-X[l])*100):100,W=WEATHERS[cfg.w],ic={cool:'🍂',mild:'🌤️',hot:'🔥'}[cfg.w];
+  if(SV.lvSeen==null||l<SV.lvSeen){SV.lvSeen=l;save()}
+  if(l>SV.lvSeen){SV.lvSeen=l;save();if(performance.now()>8000){lvFlash=Date.now();sfx('lvl')}}
+  return `<div class="lvr"><b class="lvb">Lv.${l+1}</b><div class="lvm"><b>${cfg.me?RUNNERS.me.name:RUNNERS['l'+l].name}</b><i class="lvbar"><i style="width:${pc}%"></i></i><small>${nx?tx('lvNext',RUNNERS['l'+(l+1)].name,nx-x):tx('lvMax')}</small></div><div class="lvw"><small>${tx(cfg.fx?'wxFix':'wxNow')}</small><b>${ic} ${W.name}</b><small>${W.desc}</small></div></div>`+(Date.now()-lvFlash<30000?`<p class="lvup">${tx('lvUp',RUNNERS['l'+l].name)}</p>`:'');
+}
+function lvBuild(){
+  $('#lvCard').innerHTML=lvHtml();$('#lvHow').textContent=tx('lvHow');
+  $('#meT').textContent=tx('meT');$('#meSum').textContent=tx(cfg.me?'meOn':'meOff');$('#meNote').textContent=tx('meNote');
+  const b=$('#meTog');b.textContent=tx(cfg.me?'meBtnOn':'meBtnOff');b.onclick=()=>{cfg.me=cfg.me?0:1;applyCfg();buildStart()};
+}
 function buildStart(){
+  cfg.lock=0;applyCfg();
   const pick=t=>Object.fromEntries(Object.entries(MODES).filter(([k,v])=>!!v.train===t));
   optBtns($('#optT'),pick(true),'m',o=>`${o.name}<small>Reward up to ${o.reward} coins</small>`);
   optBtns($('#optM'),pick(false),'m',o=>`${o.name}<small>Aid stations: ${o.st.length} · prize for placing</small>`);
@@ -2235,7 +2280,7 @@ function buildStart(){
   optBtns($('#optC'),COURSES,'c',(o,k)=>`${o.name}<small>${k==='std'?'Fictional · flat':['boston','nyc','london'].includes(k)?'World major':'Korean race'}</small>`);
   $('#courseDesc').textContent=COURSES[cfg.c].desc+(cfg.c==='std'?'':' (elevation simplified for the game)')+(SIM.hillsOf(cfg.m,cfg.c,4).some(h=>h[2]>0)?' · Hill sections: '+SIM.hillsOf(cfg.m,cfg.c,4).filter(h=>h[2]>0).map(h=>h[0]+'km').join(', '):'');
   hubBind();campHome();planHome();$('#prep').innerHTML=prepHtml(cfg.m);prepBind($('#prep'));$('#tourBar').innerHTML=tourBarHtml();$('#tourBtn').onclick=()=>openTour();
-  $('#promo').innerHTML=chanHtml();uiBuild();$('#duo').classList.toggle('hide',!!MO.train);
+  $('#promo').innerHTML=chanHtml();lvBuild();uiBuild();$('#duo').classList.toggle('hide',!!MO.train);
   $('#mission').innerHTML=missionHtml();$('#quizBtn').onclick=openQuiz;if($('#rankBtn'))$('#rankBtn').onclick=openRank;
   $('#nick').addEventListener('input',e=>{SV.nick=e.target.value.trim().slice(0,12)||'Runner';save()});
   pfOut();vsBox();
@@ -2249,10 +2294,10 @@ function buildStart(){
 }
 function begin(demo){
   applyCfg();
-  if(demo||NET.dead)return launch(demo,null);
+  if(demo||NET.dead||cfg.r==='me')return launch(demo,null);
   if(NET.starting)return;NET.starting=true;
   const btn=$('#goBtn'),lab=btn.innerHTML;btn.disabled=true;btn.textContent='Connecting to server…';
-  api('start',{cfg:{v:4,ch:SV.ch,m:cfg.m,c:cfg.c,r:cfg.r,w:cfg.w},prof:cfg.r==='me'?SV.prof:null}).then(j=>{setPlayer(j.player);return {run:j.run,bag:j.bag,shoe:j.shoe,st:j.st||{}}},()=>null)
+  api('start',{cfg:{v:5,ch:SV.ch,m:cfg.m,c:cfg.c,r:cfg.r,w:cfg.w,fx:cfg.fx?1:0}}).then(j=>{setPlayer(j.player);if(RUNNERS[j.r]&&WEATHERS[j.w]){cfg.r=j.r;cfg.w=j.w;cfg.lock=1}return {run:j.run,bag:j.bag,shoe:j.shoe,st:j.st||{}}},()=>null)
     .then(srv=>{NET.starting=false;btn.disabled=false;btn.innerHTML=lab;launch(null,srv)});
 }
 function launch(demo,srv){
@@ -2298,7 +2343,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&!
 resize();applyCfg();pfInit();buildStart();buildHud();syncState();loadGhost();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(resize);
 requestAnimationFrame(loop);
-window.__g={SUPA,PROMO,SV,SHOES,save,cfg,get S(){return S},set:(m,r,w,s,c)=>{cfg.m=m;cfg.r=r;cfg.w=w;cfg.s=s;cfg.c=c||'std';applyCfg()},begin:d=>{applyCfg();S=newState(d);running=true;paused=false},step:n=>{for(let i=0;i<n&&S&&!S.over;i++)tick()},coach,actGel,actDrink,actPace,doAct,NET,SIM,drawRunner,get GHOST(){return GHOST},get R(){return R}};
+window.__g={SUPA,PROMO,SV,SHOES,save,cfg,get S(){return S},set:(m,r,w,s,c)=>{cfg.lock=1;cfg.m=m;cfg.r=r;cfg.w=w;cfg.s=s;cfg.c=c||'std';applyCfg()},begin:d=>{applyCfg();S=newState(d);running=true;paused=false},step:n=>{for(let i=0;i<n&&S&&!S.over;i++)tick()},coach,actGel,actDrink,actPace,doAct,NET,SIM,drawRunner,get GHOST(){return GHOST},get R(){return R}};
 })();
 </script>
 </body>
