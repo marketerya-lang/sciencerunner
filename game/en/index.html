@@ -227,6 +227,14 @@ a.btn{text-decoration:none}
 .tourB{background:linear-gradient(180deg,#1e3a5f,#172a46)!important;color:#e2e8f0!important;border:1px solid #60a5fa!important}
 .tprof{width:100%;background:#0b1730;border:1px solid var(--line);border-radius:1rem}.tprof .ta{fill:rgba(96,165,250,.25)}.tprof .tl{fill:none;stroke:#60a5fa;stroke-width:2.5}.tprof .tm{stroke:#fde68a;stroke-width:1;stroke-dasharray:3 4;opacity:.6}.tprof .tc{fill:#7c4a1e;stroke:#fff}.tprof .tn{fill:#fff;font-size:11px;font-weight:900;text-anchor:middle}.tprof .th{font-size:11px;font-weight:800;text-anchor:middle}
 .tlist{margin:.2rem 0 0;padding-left:2.2rem;display:grid;grid-template-columns:repeat(auto-fill,minmax(20rem,1fr));gap:.3rem 2.4rem;font-size:1.25rem}.tlist li::marker{font-weight:900;color:#fde68a}.tlist small{display:block;color:var(--mut);font-weight:700}
+#dpad{position:absolute;right:2.2rem;bottom:2.4rem;width:15rem;height:15rem;pointer-events:none;z-index:3}
+#dpad .dp{position:absolute;left:50%;top:50%;width:10.6rem;height:10.6rem;margin:-5.3rem 0 0 -5.3rem;transform:rotate(45deg);display:grid;grid-template-columns:1fr 1fr;gap:.35rem;padding:.35rem;background:rgba(9,15,28,.85);border:1px solid var(--line);border-radius:1.6rem;box-shadow:0 .4rem 1.4rem rgba(0,0,0,.5);pointer-events:auto}
+#dpad button{border:0;border-radius:1.1rem;cursor:pointer;color:#fff;padding:0;display:grid;place-items:center;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .08s,filter .08s}
+#dpad button:active{transform:scale(.92);filter:brightness(1.35)}
+#dpad .dS{background:linear-gradient(135deg,#ff8a4c,#e2551c)}#dpad .dC{background:linear-gradient(135deg,#3b82f6,#1d4ed8)}
+#dpad button span{transform:rotate(-45deg);display:grid;justify-items:center;line-height:1.05}#dpad b{font-size:1.9rem}#dpad small{font-size:1.05rem;font-weight:800;white-space:nowrap}
+#dpad i{position:absolute;left:0;right:0;bottom:-1.3rem;text-align:center;font-style:normal;font-size:1rem;font-weight:800;color:#e2e8f0;text-shadow:0 1px 3px #000}
+@media (orientation:portrait),(max-width:899px){#bar{padding-right:15.4rem!important;min-height:15.6rem;align-content:center}#bar .btn{flex:1 1 45%!important}#dpad{right:.8rem;bottom:1rem;width:14.4rem;height:14.4rem}#dpad i{display:none}}
 </style>
 </head>
 <body>
@@ -262,17 +270,17 @@ a.btn{text-decoration:none}
     <button class="btn" id="bE"><kbd>E</kbd>Sports drink</button>
     <button class="btn" id="bS"><kbd>S</kbd>Sponge</button>
     <span class="sep"></span>
-    <button class="btn" id="bUp"><kbd>↑</kbd>Faster</button>
-    <button class="btn" id="bDn"><kbd>↓</kbd>Slower</button>
-    <span class="sep"></span>
-    <button class="btn" id="bCc"><kbd>←</kbd>Stride−</button>
-    <button class="btn" id="bCk"><kbd>→</kbd>Stride+</button>
-    <span class="sep"></span>
     <button class="btn" id="bPause"><kbd>Space</kbd>Pause</button>
     <button class="btn" id="bSpd">Speed ×60</button>
     <button class="btn" id="bFs"><kbd>F</kbd>Fullscreen</button>
     <button class="btn" id="bQuit">✕ Quit</button>
   </div>
+  <div id="dpad"><div class="dp">
+    <button id="bUp" class="dS" type="button" aria-label="Faster"><span><b>▲</b><small>Faster</small></span></button>
+    <button id="bCk" class="dC" type="button" aria-label="Stride+"><span><b>▶</b><small>Stride+</small></span></button>
+    <button id="bCc" class="dC" type="button" aria-label="Stride−"><span><b>◀</b><small>Stride−</small></span></button>
+    <button id="bDn" class="dS" type="button" aria-label="Slower"><span><b>▼</b><small>Slower</small></span></button>
+  </div><i>Pace ↕ · Stride ↔</i></div>
 </div>
 <div id="big"></div>
 
