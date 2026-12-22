@@ -269,6 +269,30 @@ a.btn{text-decoration:none}
 .plt{margin:.3rem 0;font-size:1.2rem;color:#d1fae5}.plt b{color:#86efac;margin-right:.4rem}
 .plb{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.6rem;align-items:center}.plb .plx{margin-left:auto;opacity:.7}
 .plpick{display:flex;flex-direction:column;gap:.8rem;margin-top:1rem}.plpick .btn{font-size:1.4rem;padding:1.1rem}
+#start>.card{width:min(100%,76rem);padding:1.6rem 2rem}
+.shd{display:flex;align-items:center;gap:.7rem;margin-bottom:1rem}.shd h1{margin:0 auto 0 0!important}.shd .lang{float:none;white-space:nowrap}
+#coinPill{font:inherit;font-size:1.25rem;color:#fcd34d;background:rgba(252,211,77,.12);border:1px solid rgba(252,211,77,.45);border-radius:999px;padding:.4rem 1rem;cursor:pointer;white-space:nowrap}
+.tabs{display:flex;gap:.3rem;padding:.3rem;margin:0 0 1rem;border-radius:1rem;background:rgba(255,255,255,.06)}
+.tabs button{position:relative;flex:1;min-height:3.6rem;border:0;border-radius:.8rem;background:none;color:var(--mut);font:inherit;font-size:1.3rem;font-weight:800;cursor:pointer;white-space:nowrap}
+.tabs button.on{background:#26385c;color:#fff}.tabs .dot{position:absolute;top:.6rem;margin-left:.3rem;width:.75rem;height:.75rem;border-radius:50%;background:#f43f5e}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin:.2rem 0 .9rem}
+.seg button{display:flex;flex-direction:column;align-items:center;gap:.1rem;padding:.9rem .5rem;border-radius:1.1rem;border:2px solid var(--line);background:rgba(255,255,255,.04);color:var(--mut);font:inherit;cursor:pointer}
+.seg b{font-size:1.7rem;font-weight:900}.seg small{font-size:1.05rem;font-weight:700}.seg button.on{border-color:var(--acc);background:rgba(255,138,76,.18);color:#fff}
+#segTrain .opts,#segRace #optM{display:grid;grid-template-columns:repeat(3,1fr)}#start .opts .btn{min-width:0;text-align:left}
+#start .campB{margin:0 0 .8rem}.duo{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin-top:.8rem}.duo .campB{margin:0!important;height:100%;font-size:1.25rem;min-height:3.8rem;background:rgba(255,255,255,.05)!important;border:1px solid var(--line)!important}.duo .campB small{display:none}
+.fold{margin:.7rem 0 0;border:1px solid var(--line);border-radius:1rem;background:rgba(255,255,255,.03)}
+.fold>summary{display:flex;align-items:center;gap:.8rem;padding:.9rem 1.1rem;cursor:pointer;font-size:1.2rem;list-style:none}.fold>summary::-webkit-details-marker{display:none}
+.fold>summary::after{content:"▾";margin-left:.2rem;color:var(--mut);transition:transform .15s}.fold[open]>summary::after{transform:rotate(180deg)}
+.fold>summary>span{margin-left:auto;color:var(--mut);text-align:right}.fold>summary .ok{color:var(--ok)}.fold>summary .no{color:#fde68a}.fold>div{padding:0 1.1rem 1rem}
+.fold .prep{margin:0;padding:0;border:0;background:none}.fold .prep .ph b{display:none}
+#start .hub{margin-top:0}#start .foot{display:flex;flex-wrap:wrap;gap:.5rem;justify-content:flex-end;margin-top:.9rem}
+.rbtn{display:flex;gap:.8rem;margin-top:1.2rem;flex-wrap:wrap}.rbtn .btn{min-height:4.4rem}
+@media (max-width:600px){#start>.card{padding:1.2rem 1.1rem}.shd h1{font-size:2rem!important}.seg b{font-size:1.5rem}#segTrain .opts .btn,#segRace #optM .btn{padding:.5rem .6rem;justify-content:flex-start}.rbtn .btn{flex:1 1 40%;justify-content:center}.rbtn .pri{flex:1 1 100%}}
+.hide{display:none!important}
+.more.fold{margin:.7rem 0 0;padding:0;border-top:1px solid var(--line)}.more.fold>summary{padding:.9rem 1.1rem;margin:0!important;color:var(--tx);font-size:1.2rem}.fold>summary::after{margin-left:auto}.fold>summary>span+*{margin:0}.fold>summary>span~::after{margin:0}
+.fold>summary:has(span)::after{margin-left:.2rem}
+#start>.card{margin:0 0 auto}#start .gobar .btn.pri{justify-content:center}
+body:has(#start:not(.hide)) button.sndB{display:none}
 </style>
 </head>
 <body>
@@ -319,26 +343,23 @@ a.btn{text-decoration:none}
 <div id="big"></div>
 
 <div class="ov" id="start"><div class="card">
-  <a class="lang" href="../">한국어</a>
-  <h1>Marathon Finish Challenge</h1>
-  <p class="sub2">A running game about finishing uninjured with pacing, gels and hydration timing</p>
+  <div class="shd"><h1>Marathon Finish Challenge</h1><button type="button" id="coinPill"></button><a class="lang" href="../">한국어</a></div>
+  <div class="tabs" id="tabs" role="tablist"><button type="button" role="tab" data-tb="run"></button><button type="button" role="tab" data-tb="me"></button><button type="button" role="tab" data-tb="coin"></button></div>
+  <div data-pane="run">
   <div id="vsBox" class="case" style="display:none;border-left:.4rem solid #facc15;font-size:1.25rem;line-height:1.5"></div>
-  <div id="campBar"></div><div id="tourBar"></div><div id="planBar"></div>
-  <div id="hub"></div>
-  <div class="cols">
-    <div>
-      <div id="optCh" class="chs"></div>
-      <h2>1. Event</h2>
-      <p class="lbl">Training (earn coins)</p>
-      <div class="opts" id="optT"></div>
-      <p class="lbl">Race</p>
-      <div class="opts" id="optM"></div>
-      <p id="modeDesc" class="sub2" style="margin:.2rem 0 0;font-size:1.15rem"></p>
-      <div id="courseBox"><p class="lbl">Course</p>
-      <div class="opts" id="optC"></div>
-      <p id="courseDesc" class="sub2" style="margin:.2rem 0 0;font-size:1.15rem"></p></div>
-      <h2>2. Runner</h2>
-      <div class="opts" id="optR"></div>
+  <div id="campBar"></div>
+  <div id="planTop"></div>
+  <div class="seg" id="seg"></div>
+  <div id="segTrain"><div class="opts" id="optT"></div></div>
+  <div id="segRace"><div class="opts" id="optM"></div>
+    <div id="courseBox"><p class="lbl">Course</p>
+    <div class="opts" id="optC"></div>
+    <p id="courseDesc" class="sub2" style="margin:.2rem 0 0;font-size:1.15rem"></p></div>
+  </div>
+  <p id="modeDesc" class="sub2" style="margin:.2rem 0 0;font-size:1.15rem"></p>
+  <div class="duo" id="duo"><div id="planSlot"><div id="planBar"></div></div><div id="tourBar"></div></div>
+  <details class="fold" id="condBox"><summary id="condSum"></summary><div>
+      <p class="lbl" id="lbR"></p><div class="opts" id="optR"></div>
       <div id="pfBox" style="display:none">
       <div class="pf">
         <label for="pfH">Height (cm)<input id="pfH" type="number" inputmode="numeric" min="130" max="210"></label>
@@ -347,17 +368,10 @@ a.btn{text-decoration:none}
         <label for="pfP">Training pace (optional)<input id="pfP" type="text" placeholder="e.g. 6:00" maxlength="5"></label>
       </div>
       <div id="pfOut"></div></div>
-      <h2>3. Weather</h2>
-      <div class="opts" id="optW"></div>
-    </div>
-    <div>
-      <h2>My gear</h2>
-      <div id="gear"></div>
-      <h2>Coins · Ranking</h2>
-      <div id="mission"></div>
-    </div>
-  </div>
-  <details class="more"><summary>Controls · Speed · Auto demo</summary>
+      <p class="lbl" id="lbW"></p><div class="opts" id="optW"></div>
+  </div></details>
+  <details class="fold" id="prepBox"><summary id="prepSum"></summary><div id="prep"></div></details>
+  <details class="more fold"><summary>Controls · Speed · Auto demo</summary><div>
     <div class="keys"><span><kbd>↑</kbd> <kbd>↓</kbd></span><span>Target pace 5 s faster / slower</span>
     <span><kbd>←</kbd> <kbd>→</kbd></span><span>Shorten / lengthen stride. Cadence (steps per minute) follows from speed and stride</span>
     <span><kbd>G</kbd></span><span>Take a gel (wash it down with water for a calm stomach)</span>
@@ -371,10 +385,12 @@ a.btn{text-decoration:none}
       <button class="btn mini" id="demoBad">Auto demo: common mistakes</button>
       <button class="btn mini" id="casesBtn">Real cases</button>
     </div><span id="promo" hidden></span>
-  </details>
-  <div id="prep"></div>
+  </div></details>
+  </div>
+  <div data-pane="me" class="hide"><div id="optCh" class="chs"></div><div id="gear"></div></div>
+  <div data-pane="coin" class="hide"><div id="hub"></div><p class="lbl" id="lbM"></p><div id="mission"></div></div>
   <div class="gobar"><span id="goSum"></span><button class="btn pri" id="goBtn">▶ Start run</button></div>
-  <div style="text-align:right;margin-top:.8rem"><button class="btn mini hide" id="instBtn" style="margin-right:.5rem;border-color:#fcd34d;color:#fcd34d"></button><button class="btn mini" id="exitBtn">✕ Exit game</button></div>
+  <div class="foot"><button class="btn mini" id="sndF" type="button"></button><button class="btn mini hide" id="instBtn" style="border-color:#fcd34d;color:#fcd34d"></button><button class="btn mini" id="exitBtn">✕ Exit game</button></div>
   <p class="disc">This game is a simplified model for learning and people differ a lot. It is not medical advice. In a real race, only use strategies you have tested in training.</p>
 </div></div>
 
@@ -1498,16 +1514,14 @@ function finish(why){
     const B=badgesFor(T),score=B.filter(b=>b[0]).length;
     html+=`<img class="downimg upimg" src="${ART.hyThumb}" alt=""><h1>${tr?'Training complete!':'Run analysis'}</h1><p class="sub2">${raceName()} · ${R.name} · ${WX.name} · ${S.shoe.name} · time ${fmtT(T)}</p>`;
     html+=`<p style="font-size:1.45rem">Predicted <b>${fmtT(R.goal*DIST/1000)}</b> → actual <b>${fmtT(T)}</b> (${T<=R.goal*DIST/1000?'−':'+'}${fmtT(Math.abs(T-R.goal*DIST/1000))}) · injury index <b>${Math.round(S.maxM)}/100</b> (${injLvl(S.maxM)})</p>`+fatLine();
-    html+=statsHtml();
-    html+=`<h2>Learning checks (${score} / ${B.length})</h2>`+B.map(b=>`<div class="badge ${b[0]?'ok':'no'}"><i>${b[0]?'✓':'✗'}</i><b>${b[1]}</b><span>${b[2]}${!b[0]?' — '+CASE[b[3]].h+' for reference':''}</span></div>`).join('');
-    html+=chartHtml();
+    html+=`<details class="fold" ${score<B.length?'open':''}><summary><b>${tx('rChk',score,B.length)}</b></summary><div>`+B.map(b=>`<div class="badge ${b[0]?'ok':'no'}"><i>${b[0]?'✓':'✗'}</i><b>${b[1]}</b><span>${b[2]}${!b[0]?' — '+CASE[b[3]].h+' for reference':''}</span></div>`).join('')+'</div></details>';
+    html+=`<details class="fold"><summary><b>${tx('rDet')}</b></summary><div>${statsHtml()}${chartHtml()}</div></details>`;
     S.score=score;S.scoreN=B.length;
   }else{
     const r=REASON[why];
     html+=`<img class="downimg" src="${S.E.ch==='hy'?ART.hyDown:ART.mjDown}" alt=""><h1>${r[0]}</h1><p class="sub2">${(S.d/1000).toFixed(1)} km mark · ${fmtT(T)} · ${raceName()} · ${R.name} · ${WX.name} · ${S.shoe.name}</p><p>${r[1]}</p><p style="font-size:1.45rem">Injury index <b>${Math.round(S.maxM)}/100</b> (${injLvl(S.maxM)}) · predicted time ${fmtT(R.goal*DIST/1000)}</p>`+fatLine();
-    html+=statsHtml();
     html+=`<h2>Why did this happen?</h2><div class="case"><h3>${CASE[r[2]].h}</h3>${CASE[r[2]].b.map(x=>`<p>${x}</p>`).join('')}<div>${srcLinks(CASE[r[2]].s)}</div></div>`;
-    html+=chartHtml();
+    html+=`<details class="fold"><summary><b>${tx('rDet')}</b></summary><div>${statsHtml()}${chartHtml()}</div></details>`;
   }
   if(earn){SV.coins+=earn;save()}
   S.share=shareText(ok?'Finished '+fmtT(T):(S.d/1000).toFixed(1)+' km: '+REASON[why][0]);
@@ -1516,7 +1530,7 @@ function finish(why){
   else if(tr)coinHtml=`<p style="font-size:1.7rem;margin:.3rem 0"><span class="coin">Training reward +${earn} coins</span> · balance <span class="coinNow">${SV.coins}</span> coins${ok?'':' (dropped out: 10% reward)'}</p>`;
   if(ghostOn()){const v=vsVerdict(ok);S.vsHtml=v.html;S.vsTxt=v.txt;S.share=S.share.replace('] ','] '+v.txt);coinHtml+=v.html}if(GHOST&&GHOST.camp!=null&&!S.demo)coinHtml+=campResult(ok);if(!S.demo)coinHtml+=planAfterRun(ok,T,tr);
   html=html.replace('</h1>','</h1>'+coinHtml);
-  html+=`<div style="display:flex;gap:.8rem;margin-top:1.4rem;flex-wrap:wrap"><button class="btn pri" id="againBtn">${tr?'Choose training / race':'Try again'}</button><button class="btn" id="shopBtn2">Shop (${SV.coins} coins)</button><button class="btn vsBtn" style="display:none;border-color:#facc15;color:#facc15">Challenge a friend</button><button class="btn" id="shareBtn">Copy result text</button><button class="btn" id="caseBtn2">All real cases</button>${SUPA.url?'<button class="btn" id="rankBtn2">Ranking</button>':''}${chanHtml()}</div><p class="disc" id="dbStat"></p><p class="disc">This game is a simplified learning model and people differ a lot. It is not medical advice.</p>`;
+  html+=`<div class="rbtn"><button class="btn pri" id="againBtn">${tr?'Choose training / race':'Try again'}</button><button class="btn" id="shopBtn2">Shop (${SV.coins} coins)</button><button class="btn vsBtn" style="display:none;border-color:#facc15;color:#facc15">Challenge a friend</button></div><details class="fold"><summary><b>${tx('rMore')}</b></summary><div class="rbtn" style="margin-top:0"><button class="btn" id="shareBtn">Copy result text</button><button class="btn" id="caseBtn2">All real cases</button>${SUPA.url?'<button class="btn" id="rankBtn2">Ranking</button>':''}</div></details>${chanHtml()}<p class="disc" id="dbStat"></p><p class="disc">This game is a simplified learning model and people differ a lot. It is not medical advice.</p>`;
   $('#endCard').innerHTML=html;
   $('#againBtn').onclick=()=>{$('#end').classList.add('hide');$('#start').classList.remove('hide');S=null;buildStart()};
   $('#caseBtn2').onclick=openCases;$('#shopBtn2').onclick=openShop;$('#shareBtn').onclick=e=>share(e.currentTarget);if($('#rankBtn2'))$('#rankBtn2').onclick=openRank;
@@ -1677,15 +1691,15 @@ function openShop(){
   const card=$('#shopCard');
   const item=(cls,tier,name,fx,d,src,btn)=>`<div class="item ${cls}"><span class="tier">${tier}</span><b>${name}</b><span class="fx">${fx}</span><p>${d}${src?` <a href="#" data-case="${src}">Evidence</a>`:''}</p>${btn}</div>`;
   const buyBtn=(kind,id,price,label)=>`<button class="btn" data-buy="${kind}:${id}" ${SV.coins<price?'disabled':''}>${label||'Buy'} · ${price} coins</button>`;
-  let h=`<h1>Shop</h1><p class="sub2">Balance <span class="coin">${SV.coins} coins</span> · Earn coins from training, race placings and the running quiz. Your character’s outfit changes as your shoe tier rises. Good gear helps, but it will not save you from pacing, drinking and fueling mistakes.</p>`;
-  h+='<h2>Shoes</h2><div class="shopg">'+Object.entries(SHOES).map(([id,o])=>{
+  let h=`<h1>Shop</h1><p class="sub2">${tx('shSub','<span class="coin">'+SV.coins+' '+tx('coinU')+'</span>')}</p><div class="tabs" id="shTabs"></div>`;
+  h+='<div class="shopg" data-shp="shoe">'+Object.entries(SHOES).map(([id,o])=>{
     const own=SV.shoes.includes(id),eq=SV.shoe===id;
     const btn=eq?'<button class="btn" disabled>Equipped</button>':own?`<button class="btn" data-eq="${id}">Equip</button>`:buyBtn('shoe',id,o.price);
     return item(eq?'eq':'',o.tier,o.name,o.fx,o.d,o.src,btn)}).join('')+'</div>';
-  h+='<h2>Energy gels (consumable)</h2><div class="shopg">'+Object.entries(GELS).map(([id,o])=>item('',o.tier,o.name+' · balance '+(SV.gels[id]||0)+'',o.fx,o.d,o.src,buyBtn('gel',id,o.price,'Buy 1'))).join('')+'</div>';
-  h+='<h2>Accessory</h2><div class="shopg">'+item(SV.belt?'eq':'',BELT.tier,BELT.name,BELT.fx,BELT.d,'',SV.belt?'<button class="btn" disabled>Owned</button>':buyBtn('belt','belt',BELT.price))+'</div>';
+  h+='<div class="shopg" data-shp="gel">'+Object.entries(GELS).map(([id,o])=>item('',o.tier,o.name+' · balance '+(SV.gels[id]||0)+'',o.fx,o.d,o.src,buyBtn('gel',id,o.price,'Buy 1'))).join('')+'</div>';
+  h+='<div class="shopg" data-shp="gear">'+item(SV.belt?'eq':'',BELT.tier,BELT.name,BELT.fx,BELT.d,'',SV.belt?'<button class="btn" disabled>Owned</button>':buyBtn('belt','belt',BELT.price))+'</div>';
   h+='<div style="margin-top:1.2rem"><button class="btn pri" id="closeShop">Close</button></div>';
-  card.innerHTML=h;$('#shop').classList.remove('hide');
+  card.innerHTML=h;shopTabs(card);$('#shop').classList.remove('hide');
   $('#closeShop').onclick=()=>{$('#shop').classList.add('hide');buildStart();const b=$('#shopBtn2');if(b)b.textContent='Shop ('+SV.coins+' coins)'};
   card.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{
     const [k,id]=b.dataset.buy.split(':');
@@ -1774,7 +1788,7 @@ function hubHtml(){
 }
 function hubBind(){
   const h=$('#hub');if(!h)return;h.innerHTML=hubHtml();
-  coinTick($('#hubCoin'),SV.coins);
+  coinTick($('#hubCoin'),SV.coins);uiSync();
   const a=$('#attBtn');if(a)a.onclick=()=>{a.disabled=true;metaCall('daily',{},tx('popAtt'),()=>hubBind())};
   h.querySelectorAll('[data-mc]').forEach(b=>b.onclick=()=>{b.disabled=true;metaCall('mclaim',{k:b.dataset.mc},tx('popMis'),()=>hubBind())});
   h.querySelectorAll('[data-vq]').forEach(b=>b.onclick=e=>{e.preventDefault();openVq(b.dataset.vq)});
@@ -2041,7 +2055,7 @@ function planHome(){
   on('planBtn',openPlan);
   on('plRun',()=>{planSet(p.left<=3?'t5':p.m==='full'?'t25':p.m==='half'?'t10':'t5');$('#goBtn').scrollIntoView({behavior:'smooth',block:'center'})});
   on('plGym',()=>openGym());on('plRest',()=>openRest());
-  on('plCancel',()=>{if(confirm(tx('plCancelQ'))){SV.plan=null;save();planHome()}});
+  on('plCancel',()=>{if(confirm(tx('plCancelQ'))){SV.plan=null;save();buildStart()}});
   on('plGo',()=>{cfg.m=p.m;if(p.m==='full'&&COURSES[p.c])cfg.c=p.c;applyCfg();buildStart();planRace=true;$('#goBtn').click()});
 }
 function openPlan(){
@@ -2140,7 +2154,7 @@ function prepHtml(m){
   else{const short=Math.max(0,p.cost-SV.coins);h+=`<p class="pv no">${tx('pNeed',p.items.join(', '))}<br>${tx('pCost',p.cost,SV.coins)} · <b>${short?tx('pShort',short):tx('pEnough')}</b></p><div class="pb"><button class="btn mini" data-pshop>${tx('pShop')}</button>${short&&srvMode()?`<button class="btn mini gold" data-pquiz>${tx('pQuiz')}</button>`:''}</div>`}
   return h+'</div>';
 }
-function prepBind(root){root.querySelectorAll('[data-pshop]').forEach(b=>b.onclick=openShop);root.querySelectorAll('[data-pquiz]').forEach(b=>b.onclick=()=>openVq())}
+function prepBind(root){root.querySelectorAll('[data-pshop]').forEach(b=>b.onclick=()=>{const p=prepCalc(cfg.m);shopTab=p.gelMiss?'gel':p.beltMiss?'gear':'shoe';openShop()});root.querySelectorAll('[data-pquiz]').forEach(b=>b.onclick=()=>openVq())}
 function prepMini(m){const p=prepCalc(m);return tx('pMini',p.need,p.beltNeed?' + '+BELT.name:'',tx('pShoeMin',SHOES[p.min].name))+(p.items.length?' · <b style="color:var(--warn)">'+tx('pNeed',p.items.join(', '))+'</b>':' · <b style="color:var(--ok)">✓</b>')}
 /* ---------- 시작 / 루프 ---------- */
 const CHN={mj:'Minjae',hy:'Hyungnim'};
@@ -2180,6 +2194,37 @@ function pfInit(){
     optBtns($('#optR'),RUNNERS,'r',(o,k)=>`${o.name}<small>${k==='me'?'Predicted':'Target'} ${fmtT(goalFor(k)*DIST/1000)} · ${fmtP(goalFor(k))}/km</small>`)};
   for(const id of['pfH','pfW','pfK','pfP'])$('#'+id).addEventListener('input',on);
 }
+/* ---------- 시작 화면 구조: 탭 3개(달리기·내 러너·코인), 훈련/대회 중 고른 쪽만 펼침 ---------- */
+Object.assign(TXK,[,{}][0]);
+Object.assign(TXE,{tbRun:'Run',tbMe:'My runner',tbCoin:'Coins',sgT:'Training',sgTs:'Earn coins · grow',sgR:'Race',sgRs:'Records · prize money',cond:'Level · weather',kit:'Race kit',kitOk:'ready',kitNo:'{0} missing',kitCost:'{0} coins needed',lvR:'Runner level',lvW:'Weather',nickT:'Ranking and quiz',shShoe:'Shoes',shGel:'Energy gels',shGear:'Gear',shSub:'You have {0} · Gear will not make up for pacing or fuelling mistakes.',rChk:'Lesson check {0} / {1}',rDet:'Detailed numbers and splits',rMore:'Share · ranking · real cases'});
+let uiTab='run',shopTab='shoe';const segLast={train:'t5',race:'10k'};
+function setTab(t){uiTab=t;uiSync();$('#start').scrollTop=0}
+function uiSync(){
+  const m=SV&&srvMode()&&NET.on?metaNow():null,mp=m&&m.m||{},mc=m&&m.mc||{};
+  const dot={me:rpgNow().fat>=50,coin:!!m&&(m.att!==(SV.today|0)||['run','gym','vq'].some(k=>mp[k]&&!mc[k]))};
+  document.querySelectorAll('#tabs [data-tb]').forEach(b=>{const k=b.dataset.tb,on=k===uiTab;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);b.innerHTML={run:'🏃 ',me:'👤 ',coin:'🪙 '}[k]+tx({run:'tbRun',me:'tbMe',coin:'tbCoin'}[k])+(dot[k]?'<i class="dot"></i>':'')});
+  document.querySelectorAll('#start [data-pane]').forEach(e=>e.classList.toggle('hide',e.dataset.pane!==uiTab));
+  $('#coinPill').innerHTML='🪙 <b>'+SV.coins+'</b>';
+}
+function uiBuild(){
+  const seg=MO.train?'train':'race';segLast[seg]=cfg.m;
+  $('#seg').innerHTML=[['train','🏃','sgT','sgTs'],['race','🏁','sgR','sgRs']].map(([k,i,a,b])=>`<button class="${k===seg?'on':''}" data-seg="${k}" aria-pressed="${k===seg}"><b>${i} ${tx(a)}</b><small>${tx(b)}</small></button>`).join('');
+  $('#seg').querySelectorAll('[data-seg]').forEach(b=>b.onclick=()=>{if(b.dataset.seg===seg)return;cfg.m=segLast[b.dataset.seg];applyCfg();buildStart()});
+  $('#segTrain').classList.toggle('hide',seg!=='train');$('#segRace').classList.toggle('hide',seg!=='race');
+  ($(SV.plan?'#planTop':'#planSlot')).appendChild($('#planBar'));
+  $('#condSum').innerHTML='<b>'+tx('cond')+'</b><span>'+RUNNERS[cfg.r].name+' · '+WEATHERS[cfg.w].name+'</span>';
+  $('#lbR').textContent=tx('lvR');$('#lbW').textContent=tx('lvW');$('#lbM').textContent=tx('nickT');
+  const p=prepCalc(cfg.m),n=p.items.length,sh=Math.max(0,p.cost-SV.coins);
+  $('#prepSum').innerHTML='<b>'+tx('kit')+'</b><span class="'+(n?'no':'ok')+'">'+(n?tx('kitNo',n)+(sh?' · '+tx('kitCost',sh):''):'✓ '+tx('kitOk'))+'</span>';
+  document.querySelectorAll('#tabs [data-tb]').forEach(b=>b.onclick=()=>setTab(b.dataset.tb));$('#coinPill').onclick=openShop;
+  const sb=$('button.sndB'),sf=$('#sndF');sf.textContent=sb?sb.textContent:'🔊';sf.onclick=()=>{if(sb){sb.click();sf.textContent=sb.textContent}};
+  uiSync();
+}
+function shopTabs(card){
+  const T=[['shoe','shShoe'],['gel','shGel'],['gear','shGear']],el=card.querySelector('#shTabs');
+  const sync=()=>{el.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.sh===shopTab));card.querySelectorAll('[data-shp]').forEach(e=>e.classList.toggle('hide',e.dataset.shp!==shopTab))};
+  el.innerHTML=T.map(([k,t])=>`<button data-sh="${k}">${tx(t)}</button>`).join('');el.querySelectorAll('button').forEach(b=>b.onclick=()=>{shopTab=b.dataset.sh;sync()});sync();
+}
 function buildStart(){
   const pick=t=>Object.fromEntries(Object.entries(MODES).filter(([k,v])=>!!v.train===t));
   optBtns($('#optT'),pick(true),'m',o=>`${o.name}<small>Reward up to ${o.reward} coins</small>`);
@@ -2190,13 +2235,13 @@ function buildStart(){
   optBtns($('#optC'),COURSES,'c',(o,k)=>`${o.name}<small>${k==='std'?'Fictional · flat':['boston','nyc','london'].includes(k)?'World major':'Korean race'}</small>`);
   $('#courseDesc').textContent=COURSES[cfg.c].desc+(cfg.c==='std'?'':' (elevation simplified for the game)')+(SIM.hillsOf(cfg.m,cfg.c,4).some(h=>h[2]>0)?' · Hill sections: '+SIM.hillsOf(cfg.m,cfg.c,4).filter(h=>h[2]>0).map(h=>h[0]+'km').join(', '):'');
   hubBind();campHome();planHome();$('#prep').innerHTML=prepHtml(cfg.m);prepBind($('#prep'));$('#tourBar').innerHTML=tourBarHtml();$('#tourBtn').onclick=()=>openTour();
-  $('#promo').innerHTML=chanHtml();
+  $('#promo').innerHTML=chanHtml();uiBuild();$('#duo').classList.toggle('hide',!!MO.train);
   $('#mission').innerHTML=missionHtml();$('#quizBtn').onclick=openQuiz;if($('#rankBtn'))$('#rankBtn').onclick=openRank;
   $('#nick').addEventListener('input',e=>{SV.nick=e.target.value.trim().slice(0,12)||'Runner';save()});
   pfOut();vsBox();
   $('#modeDesc').textContent=MO.desc;
   $('#pfBox').style.display=cfg.r==='me'?'block':'none';
-  $('#goSum').innerHTML='<b>'+MO.name+'</b>'+(cfg.m==='full'&&cfg.c!=='std'?' · '+COURSES[cfg.c].name:'')+' · '+CHN[SV.ch]+' · '+RUNNERS[cfg.r].name+' · '+WEATHERS[cfg.w].name+(rpgNow().fat>=50?' · <b style="color:#fca5a5">Fatigue '+Math.round(rpgNow().fat)+' · rest advised</b>':'');
+  $('#goSum').innerHTML='<b>'+MO.name+'</b>'+(cfg.m==='full'&&cfg.c!=='std'?' · '+COURSES[cfg.c].name:'')+' · '+CHN[SV.ch]+(rpgNow().fat>=50?' · <b style="color:#fca5a5">Fatigue '+Math.round(rpgNow().fat)+' · rest advised</b>':'');
   optBtns($('#optR'),RUNNERS,'r',(o,k)=>`${o.name}<small>${k==='me'?'Predicted':'Target'} ${fmtT(goalFor(k)*DIST/1000)} · ${fmtP(goalFor(k))}/km</small>`);
   optBtns($('#optW'),WEATHERS,'w',o=>`${o.name}<small>${o.desc}</small>`);
   const el=$('#optS');el.innerHTML='';
