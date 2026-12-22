@@ -340,6 +340,8 @@ body:has(#start:not(.hide)) button.sndB{display:none}
 .rcv{display:flex;align-items:center;gap:.8rem;width:100%;margin:.35rem 0;padding:.4rem;border-radius:.8rem;border:1px solid var(--line);background:rgba(255,255,255,.04);color:#fff;font:inherit;font-size:1.12rem;font-weight:700;text-align:left;cursor:pointer}
 .rcv img{flex:none;border-radius:.5rem;width:9rem;height:auto;background:#000}
 .rcq{display:grid;gap:.4rem}.rcq a,.rcin{display:flex;align-items:center;min-height:3rem;text-decoration:none;justify-content:flex-start;text-align:left;font-size:1.12rem}.rcin{margin-top:.6rem;justify-content:center;border-color:#f43f5e!important;color:#fda4af!important}
+.stv{margin:.2rem 0 1rem;padding:1rem;border-radius:1rem;border:2px solid #fc4c02;background:rgba(252,76,2,.1)}.stv h3{margin:0 0 .4rem;font-size:1.4rem}.stv p{margin:.3rem 0;font-size:1.12rem;line-height:1.5}
+.stB{background:#fc4c02!important;border-color:#fc4c02!important;color:#fff!important;font-weight:900;min-height:3.4rem;font-size:1.25rem}.stOn{font-weight:800;color:#fdba74}
 </style>
 </head>
 <body>
@@ -1671,7 +1673,7 @@ function api(a,body){
 }
 function setPlayer(p){
   if(!p)return;NET.on=true;
-  SV.coins=p.coins;SV.shoe=SHOES[p.shoe]?p.shoe:'gomu';SV.shoes=p.shoes||['gomu'];SV.gels=Object.assign({basic:0,normal:0,prem:0,caf:0},p.gels||{});SV.belt=!!p.belt;SV.quiz=p.quiz||{};if(p.wx)SV.wx=p.wx;if(p.week){SV.week=p.week;if(typeof homeBind==='function'&&!document.querySelector('#rlMsg.ok'))try{homeBind()}catch(e){}}if(p.meta){SV.meta=p.meta;SV.today=p.today;SV.feat=p.feat}if(p.rpg){SV.rpg=Object.assign({},p.rpg,{at:Date.now()})}save();
+  SV.coins=p.coins;SV.shoe=SHOES[p.shoe]?p.shoe:'gomu';SV.shoes=p.shoes||['gomu'];SV.gels=Object.assign({basic:0,normal:0,prem:0,caf:0},p.gels||{});SV.belt=!!p.belt;SV.quiz=p.quiz||{};if(p.wx)SV.wx=p.wx;if(p.strava){SV.strava=p.strava;setTimeout(stravaAuto,0)}if(p.week){SV.week=p.week;if(typeof homeBind==='function'&&!document.querySelector('#rlMsg.ok'))try{homeBind()}catch(e){}}if(p.meta){SV.meta=p.meta;SV.today=p.today;SV.feat=p.feat}if(p.rpg){SV.rpg=Object.assign({},p.rpg,{at:Date.now()})}save();
   document.querySelectorAll('.coinNow').forEach(e=>e.textContent=SV.coins);
   const b=$('#shopBtn2');if(b)b.textContent='상점 ('+SV.coins+' 코인)';
 }
@@ -2495,10 +2497,10 @@ function weekHtml(){
 }
 function realHtml(){
   if(!srvMode()||!NET.on)return '';
-  return `<div class="hub rl">${weekHtml()}<h3>${tx('rlT')}</h3><p>${tx('rlD',(SV.week||{}).rc||25,(SV.week||{}).rmax||750,(SV.week||{}).rxp||2)}</p><label class="btn rlB" for="rlFile">${tx('rlBtn')}</label><input type="file" id="rlFile" accept=".fit,.gpx,.tcx,application/gpx+xml,application/octet-stream" class="hide"><p class="rlM" id="rlMsg" role="status"></p><p class="disc">${tx('rlHow')}<br>🔒 ${tx('rlPriv')}</p></div>`;
+  return `<div class="hub rl">${weekHtml()}${stravaHtml()}<h3>${tx('rlT')}</h3><p>${tx('rlD',(SV.week||{}).rc||25,(SV.week||{}).rmax||750,(SV.week||{}).rxp||2)}</p><label class="btn rlB" for="rlFile">${tx('rlBtn')}</label><input type="file" id="rlFile" accept=".fit,.gpx,.tcx,application/gpx+xml,application/octet-stream" class="hide"><p class="rlM" id="rlMsg" role="status"></p><p class="disc">${tx('rlHow')}<br>🔒 ${tx('rlPriv')}</p></div>`;
 }
 function realBind(){
-  const box=$('#realBox');if(!box)return;box.innerHTML=realHtml();const f=$('#rlFile');if(!f)return;
+  const box=$('#realBox');if(!box)return;box.innerHTML=realHtml();stravaBind();const f=$('#rlFile');if(!f)return;
   const say=(t,ok)=>{const m=$('#rlMsg');if(m){m.textContent=t;m.className='rlM '+(ok?'ok':ok===false?'bad':'')}};
   f.onchange=()=>{const file=f.files&&f.files[0];f.value='';if(!file)return;say(tx('rlBusy'));
     realRead(file).then(r=>{if(!r)return say(tx('rl_bad_file'),false);
@@ -2606,6 +2608,52 @@ function recHtml(){
 function recBind(){
   document.querySelectorAll('[data-rg]').forEach(b=>b.onclick=()=>{SV.recG=b.dataset.rg;try{save()}catch(e){}const y=$('#start').scrollTop;homeBind();$('#start').scrollTop=y});
   document.querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>{const v=VQ.find(x=>x.s===b.dataset.rv);if(srvMode()&&NET.on)openVq(b.dataset.rv);else if(v)window.open('https://www.youtube.com/watch?v='+v.y,'_blank','noopener')});
+}
+/* ---------- 스트라바 연동: 한 번 연결하면 달린 기록을 자동으로 가져온다 ---------- */
+Object.assign(TXK,[/*KO<*/{stT:'시계 자동 연동',stD:'스트라바를 한 번 연결하면, 시계로 달린 기록이 자동으로 들어와 파일을 올릴 필요가 없습니다. 가민·코로스·순토·애플워치·갤럭시워치 모두 스트라바를 거쳐 연결됩니다.',stBtn:'스트라바로 연결',stOn:'✅ 스트라바 연결됨 · 달린 기록을 자동으로 가져옵니다',stSync:'지금 가져오기',stOff:'연결 해제',stBusy:'스트라바에서 기록을 가져오는 중…',stOk:'스트라바 기록 {0}건 인증 · {1}km · +{2}코인',stNone:'새로 가져올 달리기 기록이 없습니다.',stSkip:' (보상 대상이 아닌 기록 {0}건 제외)',stMore:' 남은 기록은 "지금 가져오기"를 한 번 더 누르면 들어옵니다.',stLinked:'스트라바가 연결됐습니다. 최근 7일 기록을 가져옵니다.',stUnlinked:'스트라바 연결을 해제했습니다.',stAsk:'스트라바 연결을 해제할까요? 이미 받은 보상은 그대로 남습니다.',stPw:'Powered by Strava',stNote:'달리기 기록의 시간과 거리만 읽습니다. "나만 보기"로 설정한 기록과 손으로 입력한 기록은 가져오지 않습니다.',
+  st_taken:'이 스트라바 계정은 이미 다른 플레이어와 연결돼 있습니다.',st_scope:'스트라바 화면에서 "활동 보기" 권한을 허용해야 연결됩니다.',st_relink:'스트라바 연결이 끊겼습니다. 다시 연결해 주세요.',st_limit:'스트라바 요청이 많아 잠시 뒤에 다시 시도해 주세요.',st_denied:'스트라바 연결을 취소했습니다.',st_err:'스트라바 연결에 실패했습니다. 잠시 뒤 다시 시도해 주세요.'}/*>KO*/,{}][0]);
+Object.assign(TXE,{stT:'Automatic watch sync',stD:'Connect Strava once and the runs from your watch arrive automatically, with no file to upload. Garmin, COROS, Suunto, Apple Watch and Galaxy Watch all connect through Strava.',stBtn:'Connect with Strava',stOn:'✅ Strava connected · your runs are imported automatically',stSync:'Import now',stOff:'Disconnect',stBusy:'Importing runs from Strava…',stOk:'{0} Strava run(s) verified · {1} km · +{2} coins',stNone:'No new runs to import.',stSkip:' ({0} run(s) not eligible for rewards were skipped)',stMore:' Press "Import now" again for the remaining runs.',stLinked:'Strava is connected. Importing the last 7 days.',stUnlinked:'Strava has been disconnected.',stAsk:'Disconnect Strava? Rewards you already received stay.',stPw:'Powered by Strava',stNote:'Only the time and distance of your runs are read. Activities set to "Only You" and manually entered activities are not imported.',
+  st_taken:'This Strava account is already connected to another player.',st_scope:'You need to allow "View data about your activities" on the Strava screen.',st_relink:'The Strava connection was lost. Please connect again.',st_limit:'Strava is busy. Please try again in a little while.',st_denied:'Strava connection was cancelled.',st_err:'Could not connect to Strava. Please try again later.'});
+const STV={pending:null,msg:'',ok:null,busy:false,last:0};
+/* 스트라바에서 돌아온 주소(?code=…&state=…)를 읽고 주소창에서 지운다 */
+(()=>{try{const u=new URLSearchParams(location.search);if(!u.get('state')||!(u.get('code')||u.get('error')))return;
+  const mine=u.get('state')===localStorage.getItem('mr_st');localStorage.removeItem('mr_st');
+  if(mine){if(u.get('code'))STV.pending={code:u.get('code'),scope:u.get('scope')||''};else STV.pending={denied:1}}
+  history.replaceState(null,'',location.pathname+location.hash)}catch(e){}})();
+const stErr=e=>{const k='st_'+(e&&e.error);return tx(TXK[k]||TXE[k]?k:'st_err')};
+function stSay(t,ok){STV.msg=t;STV.ok=ok;const m=$('#stMsg');if(m){m.textContent=t;m.className='rlM '+(ok?'ok':ok===false?'bad':'')}}
+function stravaHtml(){
+  const s=SV.strava;if(!s||!s.on)return '';
+  return `<div class="stv"><h3>⌚ ${tx('stT')}</h3>${s.linked?`<p class="stOn">${tx('stOn')}</p><div class="rbtn"><button type="button" class="btn stB" id="stSync">${tx('stSync')}</button><button type="button" class="btn" id="stOff">${tx('stOff')}</button></div>`:`<p>${tx('stD')}</p><button type="button" class="btn stB" id="stGo">${tx('stBtn')}</button>`}<p class="rlM ${STV.ok?'ok':STV.ok===false?'bad':''}" id="stMsg" role="status">${STV.msg}</p><p class="disc">${tx('stNote')} · ${tx('stPw')}</p></div>`;
+}
+function stravaSync(quiet){
+  if(STV.busy||!SV.strava||!SV.strava.linked)return;STV.busy=true;STV.last=Date.now();if(!quiet)stSay(tx('stBusy'));
+  api('strava_sync').then(j=>{STV.busy=false;const R=j.runs||[],lv0=lvNow();
+    if(R.length)SV.realLog=R.map(r=>({t0:r.t0,km:r.km,sec:r.sec})).reverse().concat(SV.realLog||[]).slice(0,20);
+    const km=R.reduce((a,r)=>a+r.km,0),got=R.reduce((a,r)=>a+r.got,0);
+    STV.msg=R.length?tx('stOk',R.length,km.toFixed(2),got)+(j.skipped?tx('stSkip',j.skipped):'')+(j.more?tx('stMore'):''):(quiet?STV.msg:tx('stNone')+(j.skipped?tx('stSkip',j.skipped):''));STV.ok=R.length?true:STV.ok===false?null:STV.ok;
+    setPlayer(j.player);hubBind();homeBind();
+    if(!R.length)return;
+    const pops=[[tx('rlPop'),got]];R.forEach(r=>{if(r.wkBonus)pops.push([tx('wkPop'),r.wkBonus.coins]);(r.plq||[]).forEach(q=>pops.push([tx('pqPop',tx('pd_'+q.d)+' '+tx('pt_'+q.tier)),q.coins,q.d]))});
+    pops.forEach((x,i)=>setTimeout(()=>{rewardPop(x[0],x[1]);if(i)sfx('lvl')},i*1700));
+    const lastP=pops.filter(x=>x[2]).pop();if(lastP)setTimeout(()=>openPlq(lastP[2]),pops.length*1700);
+    if(lvNow()>lv0)sfx('lvl');lvBuild()},
+   e=>{STV.busy=false;if(e&&e.error==='relink'){SV.strava={on:true,linked:false}}if(!quiet||(e&&e.error==='relink'))stSay(stErr(e),false);homeBind()});
+}
+/* 상태를 받은 뒤: 돌아온 연결을 마무리하고, 연결돼 있으면 10분에 한 번 자동으로 가져온다 */
+function stravaAuto(){
+  const s=SV.strava;if(!s||!s.on)return;
+  if(STV.pending){const pd=STV.pending;STV.pending=null;
+    if(pd.denied){stSay(tx('st_denied'),false);return}
+    stSay(tx('stBusy'));api('strava_link',pd).then(j=>{STV.msg=tx('stLinked');STV.ok=true;setPlayer(j.player);homeBind();STV.last=0;stravaSync(true)},e=>{stSay(stErr(e),false);homeBind()});return}
+  if(s.linked&&Date.now()-STV.last>600000)stravaSync(true);
+}
+function stravaBind(){
+  const go=$('#stGo'),sy=$('#stSync'),off=$('#stOff');
+  if(go)go.onclick=()=>{go.disabled=true;const st=Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,'0')).join('');try{localStorage.setItem('mr_st',st)}catch(e){}
+    api('strava_url',{ret:location.origin+location.pathname.replace(/index\.html$/,''),state:st}).then(j=>{location.href=j.url},e=>{go.disabled=false;stSay(stErr(e),false)})};
+  if(sy)sy.onclick=()=>stravaSync(false);
+  if(off)off.onclick=()=>{if(!confirm(tx('stAsk')))return;api('strava_unlink').then(j=>{STV.msg=tx('stUnlinked');STV.ok=null;setPlayer(j.player);homeBind()},e=>stSay(stErr(e),false))};
 }
 function buildStart(){
   cfg.lock=0;applyCfg();
