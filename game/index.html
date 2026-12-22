@@ -209,6 +209,9 @@ a.btn{text-decoration:none}
 @keyframes shine{60%,100%{transform:translateX(120%)}}
 @media (prefers-reduced-motion:reduce){.gobar .btn.pri::after,.hdots i.nx{animation:none}.rpop i{display:none}}
 .sndB{position:fixed;right:.6rem;top:42%;z-index:60;width:3.4rem;height:3.4rem;border-radius:50%;border:1px solid var(--line);background:rgba(9,15,28,.8);color:#fff;font-size:1.5rem;cursor:pointer;pointer-events:auto;opacity:.85;padding:0}
+.xB{position:fixed;right:1rem;top:1rem;z-index:61;width:3.8rem;height:3.8rem;border-radius:50%;border:2px solid #fff;background:#e11d48;color:#fff;font-size:1.8rem;font-weight:900;cursor:pointer;pointer-events:auto;padding:0;box-shadow:0 .3rem 1rem rgba(0,0,0,.5)}
+#quitB{right:.6rem;top:calc(42% + 4.2rem);width:3.4rem;height:3.4rem;font-size:1.4rem;border-width:1px;background:rgba(9,15,28,.8);z-index:4;display:none}
+@media (orientation:landscape) and (min-width:900px){.sndB{top:auto;bottom:.8rem;right:auto;left:.8rem}#quitB{top:auto;bottom:.8rem;right:auto;left:4.8rem}}
 </style>
 </head>
 <body>
@@ -316,12 +319,13 @@ a.btn{text-decoration:none}
 
 <div class="ov hide" id="podium"><canvas id="conf" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none"></canvas><div class="card" id="podCard" style="position:relative"></div></div>
 <div class="ov hide" id="end"><div class="card" id="endCard"></div></div>
-<div class="ov hide" id="cases"><div class="card" id="casesCard"></div></div>
-<div class="ov hide" id="quiz"><div class="card" id="quizCard"></div></div>
-<div class="ov hide" id="rank"><div class="card" id="rankCard"></div></div>
-<div class="ov hide" id="shop"><div class="card" id="shopCard"></div></div>
+<div class="ov hide" id="cases"><button class="xB" type="button" data-x title="닫기">✕</button><div class="card" id="casesCard"></div></div>
+<div class="ov hide" id="quiz"><button class="xB" type="button" data-x title="닫기">✕</button><div class="card" id="quizCard"></div></div>
+<div class="ov hide" id="rank"><button class="xB" type="button" data-x title="닫기">✕</button><div class="card" id="rankCard"></div></div>
+<div class="ov hide" id="shop"><button class="xB" type="button" data-x title="닫기">✕</button><div class="card" id="shopCard"></div></div>
 
 <button class="sndB" type="button" title="소리">🔊</button>
+<button class="xB" id="quitB" type="button" title="달리기 그만두기">✕</button>
 <script>
 (()=>{
 'use strict';
@@ -702,7 +706,7 @@ const chA=k=>SV.ch==='hy'?k.replace(/^mj/,'hy'):k;
 function ani(k,cls,dur){k=chA(k);const m=ANI[k];dur=(dur||m.n*.25)*(m.n<4?m.n/4:1);return `<i class="spa ${cls||''}" style="width:${Math.min(12,7.5*m.r).toFixed(1)}rem;background-image:url(${ART[k]});aspect-ratio:${m.r};background-size:${m.n*100}% 100%;animation:sqa ${dur||m.n*.25}s steps(${m.n},jump-none) infinite"></i>`}
 function rpgDo(kind,k,again0){
   const again=m=>{if($('#shop').classList.contains('hide'))buildStart();else again0(m)};
-  if(srvMode()){api(kind,{k}).then(j=>{setPlayer(j.player);(j.ach||[]).forEach((id,i)=>setTimeout(()=>rewardPop(tx('popAch',tx('a_'+id)),ACHS[id]),i*1700));again()},e=>{syncState();again(errMsg(e))});return}
+  if(srvMode()){api(kind,{k}).then(j=>{sfx(k==='sleep'?'zz':kind==='rest'?'good':'ui');setPlayer(j.player);(j.ach||[]).forEach((id,i)=>setTimeout(()=>rewardPop(tx('popAch',tx('a_'+id)),ACHS[id]),i*1700));again()},e=>{syncState();again(errMsg(e))});return}
   const q=kind==='rest'?RPG.rest(SV.rpg,k,Date.now()):RPG.train(SV.rpg,k,Date.now());
   if(q){if(kind==='rest'&&RPG.REST[k].price){if(SV.coins<RPG.REST[k].price)return again();SV.coins-=RPG.REST[k].price}SV.rpg=q;save()}again();
 }
@@ -723,7 +727,7 @@ function openRest(msg){
 }
 function openGym(msg){
   const q=rpgNow(),f=Math.round(q.fat),blk=f>RPG.BLOCK,nx=4*(q.end+1)*(q.end+1);
-  const up=gymPrev&&(q.leg>gymPrev.leg||q.core>gymPrev.core||q.calf>gymPrev.calf);gymPrev={leg:q.leg,core:q.core,calf:q.calf};
+  const up=gymPrev&&(q.leg>gymPrev.leg||q.core>gymPrev.core||q.calf>gymPrev.calf);gymPrev={leg:q.leg,core:q.core,calf:q.calf};if(up)sfx('lvl');
   const row=(k,name,fx,d,an)=>({an,tier:'Lv '+q[k]+' / '+RPG.MAXLV,name,fx,d,k,btn:q[k]>=RPG.MAXLV?'최고 레벨':blk?'피로도가 높아 운동할 수 없어요':'운동하기 · 다음 레벨까지 '+(q[k]+1-q[k+'x'])+'회',off:blk||q[k]>=RPG.MAXLV});
   rpgCard('보강운동 공간',up?ART[chA('mjUp')]:blk?ART[chA('mjSit')]:ART[chA('mjCheer')],up?'#fde9b8':'#e6edfb',`${up?'<b style="color:#fcd34d">레벨 업!</b> ':''}피로도 <b>${f}</b>/100. 보강운동은 피로도를 올리지만 능력치를 키웁니다. 피로도가 ${RPG.BLOCK}을 넘으면 운동할 수 없으니 먼저 쉬세요.`,[
     row('leg','하체 근력 (스쿼트와 런지)','레벨당 부상 지수 누적 -4% · 1회 피로도 +10','허벅지와 엉덩이 근육이 강하면 착지 충격을 근육이 받아 줍니다.',ani('mjSquat')+ani('mjLunge','',1.8)),
@@ -1045,7 +1049,7 @@ function fxGround(d,sp,sxf){
   if(fxSeason()==='heat'){cx.fillStyle='rgba(255,255,255,.07)';for(let i=0;i<5;i++){cx.beginPath();const y0=742+i*16;cx.moveTo(0,y0);for(let x=0;x<=LW;x+=60)cx.lineTo(x,y0+Math.sin(x/90+FX.t*3+i)*5);cx.lineTo(LW,y0+10);cx.lineTo(0,y0+10);cx.fill()}}
   if(S&&running){const fx=sxf(DIST),left=DIST-S.d;
     if(left<260&&left>-40&&fx>-200&&fx<LW+200&&Math.random()<.35)fxBurst(fx+(Math.random()-.5)*340,470,['#f43f5e','#fbbf24','#34d399','#60a5fa','#f8fafc','#c084fc'],3,{v:240,a0:0,da:6.28,g:380,r:9,life:2.2,sh:1});
-    if(left<=0&&!FX.finDone){FX.finDone=1;sfx('fin');FX.flash=.35;for(let k=0;k<3;k++)fxBurst(FX.rx+k*120-120,560,['#f43f5e','#fbbf24','#34d399','#60a5fa','#f8fafc','#c084fc'],46,{v:620,a0:-2.6,da:2.1,g:520,r:10,life:2.4,sh:1})}}
+    if(left<=0&&!FX.finDone){FX.finDone=1;sfx('fin');if(SND.on&&SND.ctx)try{cheer(SND.ctx.currentTime,2.4,.2)}catch(e){};FX.flash=.35;for(let k=0;k<3;k++)fxBurst(FX.rx+k*120-120,560,['#f43f5e','#fbbf24','#34d399','#60a5fa','#f8fafc','#c084fc'],46,{v:620,a0:-2.6,da:2.1,g:520,r:10,life:2.4,sh:1})}}
 }
 function fxRunner(x,y,sp,ph,st){
   FX.rx=x;if(!running||paused||!st)return;
@@ -1421,7 +1425,7 @@ function share(btn){
   try{navigator.clipboard.writeText(t).then(()=>{btn.textContent='복사했습니다'},fb)}catch(_){fb()}
 }
 function finish(why){
-  if(S.done)return;S.done=true;running=false;
+  if(S.done)return;S.done=true;running=false;if(why!=='finish')sfx('dnf');
   const T=S.T,ok=why==='finish',tr=!!MO.train,res=SIM.result(S),earn=S.demo?0:res.earn;
   if(!S.demo&&!srvMode()){SV.rpg=RPG.afterRun(SV.rpg,S,Date.now());save()}
   let html='';
@@ -1460,7 +1464,7 @@ function figure(me,c){
   const skin='#f0c9a4';
   return `<svg width="90" height="120" viewBox="0 0 90 120" aria-hidden="true"><circle cx="45" cy="22" r="14" fill="${skin}"/><rect x="31" y="38" width="28" height="42" rx="8" fill="${c}"/><path d="M31 44 L10 14 M59 44 L80 14" stroke="${me?c:'#94a3b8'}" stroke-width="9" stroke-linecap="round"/><rect x="33" y="80" width="10" height="34" rx="5" fill="#1e293b"/><rect x="47" y="80" width="10" height="34" rx="5" fill="#1e293b"/>${me?'<circle cx="45" cy="50" r="7" fill="#f5c542" stroke="#fff" stroke-width="2"/>':''}</svg>`;
 }
-function showPodium(T,place,prize){
+function showPodium(T,place,prize){if(place<=3)sfx('pod');
   const Tg=R.goal*DIST/1000,rt=[.975,.995,1.03].map(x=>x*Tg),nm=NAMES[cfg.m];
   const rivals=rt.map((t,i)=>({n:nm[i],t}));
   let list;
@@ -1591,7 +1595,7 @@ function openQuiz(){
     card.querySelectorAll('.qa .btn').forEach(x=>x.disabled=true);
     $('#qExp').innerHTML='<p class="sub2">채점 중…</p>';
     api('quiz',{q:q.id,i}).then(j=>{
-      setPlayer(j.player);
+      sfx(j.ok?'coin':'bad');setPlayer(j.player);
       card.querySelectorAll('.qa .btn').forEach((x,k)=>{if(k===j.c)x.classList.add('right');else if(k===i)x.classList.add('wrong')});
       const c=CASE[q.k];
       $('#qExp').innerHTML=`<p style="font-size:1.5rem;font-weight:900;color:${j.ok?'var(--ok)':'var(--bad)'}">${j.ok?'정답!':'아쉬워요.'} <span class="coin">+${j.got} 코인</span></p><div class="case"><h3>${c.h}</h3><p>${c.b[0]}</p><div>${srcLinks(c.s)}</div></div><button class="btn pri" id="nextQ" style="margin-top:.6rem">다음 문제</button>`;
@@ -1622,7 +1626,7 @@ function openShop(){
     const [k,id]=b.dataset.buy.split(':');
     const price=k==='shoe'?SHOES[id].price:k==='gel'?GELS[id].price:BELT.price;
     if(SV.coins<price)return;
-    if(srvMode()){b.disabled=true;api('buy',{k,id}).then(j=>{setPlayer(j.player);openShop()},e=>{b.disabled=false;b.textContent=errMsg(e);syncState()});return}
+    if(srvMode()){b.disabled=true;api('buy',{k,id}).then(j=>{sfx('buy');setPlayer(j.player);openShop()},e=>{b.disabled=false;b.textContent=errMsg(e);syncState()});return}
     SV.coins-=price;
     if(k==='shoe'){SV.shoes.push(id);SV.shoe=id}else if(k==='gel')SV.gels[id]=(SV.gels[id]||0)+1;else SV.belt=true;
     save();openShop()});
@@ -1754,7 +1758,7 @@ function openVq(slug){
     if(sent)return;sent=true;const k=+b.dataset.i;
     card.querySelectorAll('.qa .btn').forEach(x=>x.disabled=true);$('#qExp').innerHTML='<p class="sub2">'+tx('grading')+'</p>';
     api('vquiz',{v:v.s,i,ans:k,en:EN_?1:0}).then(j=>{
-      setPlayer(j.player);if(j.ok)rewardPop(tx('popQuiz'),j.got);(j.ach||[]).forEach((id,n)=>setTimeout(()=>rewardPop(tx('popAch',tx('a_'+id)),ACHS[id]),(n+1)*1700));
+      setPlayer(j.player);if(j.ok)rewardPop(tx('popQuiz'),j.got);else sfx('bad');(j.ach||[]).forEach((id,n)=>setTimeout(()=>rewardPop(tx('popAch',tx('a_'+id)),ACHS[id]),(n+1)*1700));
       card.querySelectorAll('.qa .btn').forEach((x,n)=>{if(n===j.c)x.classList.add('right');else if(n===k)x.classList.add('wrong')});
       $('#qExp').innerHTML=`<p style="font-size:1.5rem;font-weight:900;color:${j.ok?'var(--ok)':'var(--bad)'}">${j.ok?tx('right'):tx('wrong')} <span class="coin">+${j.got}</span></p><p style="font-size:1.25rem;line-height:1.5">${esc(j.why||'')}</p><button class="btn pri" id="nextQ" style="margin-top:.6rem">${tx('next')}</button>`;
       $('#nextQ').onclick=()=>openVq(v.s);
@@ -1808,8 +1812,39 @@ const SFX={
   bad:t=>{tone(300,t,.22,'sawtooth',.10,180);tone(220,t+.2,.3,'sawtooth',.10,120)},wall:t=>{tone(120,t,.5,'sine',.3,45);noise(t,.3,.12,800)},
   coin:t=>[988,1319,1568,1976].forEach((f,i)=>tone(f,t+i*.07,.16,'square',.08)),
   fin:t=>[[523,0],[659,.14],[784,.28],[1047,.42],[784,.62],[1047,.76]].forEach(([f,d],i)=>{tone(f,t+d,i>4?.7:.2,'square',.09);tone(f/2,t+d,i>4?.7:.2,'triangle',.10)}),
-  tap:t=>tone(880,t,.05,'triangle',.07)
+  tap:t=>tone(880,t,.05,'triangle',.07),
+  cd:t=>tone(784,t,.2,'square',.13),
+  go:t=>{tone(1568,t,.7,'square',.13);tone(784,t,.7,'triangle',.12);cheer(t,1.6,.16)},
+  km:t=>{tone(1319,t,.08,'triangle',.08);tone(1760,t+.07,.14,'triangle',.07)},
+  half:t=>[784,988,1175].forEach((f,i)=>tone(f,t+i*.1,.22,'triangle',.10)),
+  pass:t=>{tone(660,t,.08,'square',.08);tone(880,t+.07,.08,'square',.08);tone(1320,t+.14,.16,'square',.08)},
+  drop:t=>{tone(520,t,.1,'square',.07);tone(390,t+.09,.18,'square',.07)},
+  hb:t=>{tone(70,t,.13,'sine',.45,45);tone(60,t+.2,.16,'sine',.35,40)},
+  aid:t=>{tone(1047,t,.1,'sine',.10);tone(1319,t+.1,.1,'sine',.10);tone(1568,t+.2,.18,'sine',.10)},
+  buy:t=>{noise(t,.05,.12,6000);tone(1568,t+.04,.1,'square',.08);tone(2093,t+.12,.3,'square',.08)},
+  lvl:t=>[523,659,784,1047,1319].forEach((f,i)=>tone(f,t+i*.08,i>3?.5:.14,'square',.09)),
+  dnf:t=>[392,370,349,294].forEach((f,i)=>{tone(f,t+i*.28,i>2?.9:.3,'sawtooth',.08);tone(f/2,t+i*.28,i>2?.9:.3,'triangle',.10)}),
+  pod:t=>{[[523,0],[523,.16],[523,.32],[698,.48],[784,.9],[698,1.06],[784,1.22],[1047,1.4]].forEach(([f,d],i)=>{tone(f,t+d,i===3||i>6?.6:.15,'square',.09);tone(f/2,t+d,i===3||i>6?.6:.15,'triangle',.10)});cheer(t+.3,2.6,.2)},
+  zz:t=>[659,587,523,392].forEach((f,i)=>tone(f,t+i*.16,.3,'sine',.10)),
+  ui:t=>tone(700,t,.07,'triangle',.12,760)
 };
+/* 관중 함성: 걸러 낸 잡음을 부풀렸다가 줄인다 */
+function cheer(t,d,vol){
+  const c=SND.ctx,n=Math.floor(c.sampleRate*d),b=c.createBuffer(1,n,c.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=Math.random()*2-1;
+  const s=c.createBufferSource(),g=c.createGain(),f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=1400;f.Q.value=.6;s.buffer=b;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+d*.25);g.gain.linearRampToValueAtTime(vol*.7,t+d*.6);g.gain.linearRampToValueAtTime(0,t+d);s.connect(f);f.connect(g);g.connect(SND.out);s.start(t);
+}
+/* 달리는 동안 상태를 보고 내는 소리: km 통과, 절반 지점, 순위 변화, 급수대 진입, 부상 직전 심장 박동 */
+const SW={km:0,rank:0,zone:false,hb:0,half:false};
+function sndWatch(){
+  if(!SND.on||!SND.ctx||!S||S.over||!running){SW.km=0;SW.rank=0;SW.zone=false;SW.half=false;return}
+  if(paused)return;
+  const km=Math.floor(S.d/1000);if(km>SW.km){if(!SW.half&&S.d>=DIST/2&&DIST>=10000){SW.half=true;sfx('half')}else sfx('km')}SW.km=km;
+  if(!MO.train){const rk=rankNow();if(SW.rank&&rk<SW.rank)sfx('pass');else if(SW.rank&&rk>SW.rank)sfx('drop');SW.rank=rk}
+  const z=!!SIM.zone(S);if(z&&!SW.zone)sfx('aid');SW.zone=z;
+  const now=performance.now();if(S.M>=75&&now-SW.hb>900){SW.hb=now;sfx('hb')}
+}
+setInterval(sndWatch,200);
 function sfx(k){if(!SND.on)return;sndInit();const c=SND.ctx;if(!c||!SFX[k])return;if(c.state==='suspended')c.resume();try{SFX[k](c.currentTime+.005)}catch(e){}}
 const SNDCOL={'#fb7185':'up','#7dd3fc':'down','#c4b5fd':'st','#a5b4fc':'st','#60a5fa':'w','#fb923c':'i','#67e8f9':'s','#fbbf24':'gel','#9ca3af':'no'};
 /* 배경음악: 달리는 동안만 나오는 8마디 반복 (148BPM) */
@@ -1840,6 +1875,19 @@ addEventListener('keydown',e=>{if(e.key==='m'||e.key==='M'){if(!/INPUT|TEXTAREA/
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.sndB');if(b){sndSet(!SND.on);return}if(e.target.closest&&e.target.closest('.btn,.vid,.ch')&&!e.target.closest('#bar'))sfx('tap')},true);
 SND.timer=setInterval(musTick,80);
 document.querySelectorAll('.sndB').forEach(b=>{b.textContent=SND.on?'🔊':'🔇'});
+function topModal(){return ['shop','quiz','rank','cases'].map(i=>$('#'+i)).find(e=>e&&!e.classList.contains('hide'))}
+function closeModal(o){const b=o&&o.querySelector('.card [id^=close]');if(b)b.click();else if(o)o.classList.add('hide')}
+document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('[data-x]');if(x)closeModal(x.parentNode)});
+addEventListener('keydown',e=>{if(e.key==='Escape'){const o=topModal();if(o){e.preventDefault();closeModal(o)}}});
+function quitRun(){
+  if(!S||S.done||!$('#start').classList.contains('hide'))return;
+  const was=paused;paused=true;
+  if(!confirm('달리기를 그만두고 처음 화면으로 돌아갈까요? 이번 달리기는 기록과 코인에 반영되지 않습니다.')){paused=was;return}
+  running=false;paused=false;S.done=true;S=null;$('#big').style.display='none';toasts.innerHTML='';$('#bPause').innerHTML='<kbd>Space</kbd>일시정지';
+  $('#end').classList.add('hide');$('#start').classList.remove('hide');buildStart();
+}
+$('#quitB').onclick=quitRun;
+setInterval(()=>{$('#quitB').style.display=S&&!S.done&&$('#start').classList.contains('hide')&&$('#end').classList.contains('hide')&&$('#podium').classList.contains('hide')?'block':'none'},250);
 /* ---------- 시작 / 루프 ---------- */
 const CHN={mj:'민재',hy:'형님'};
 const CHINFO={
@@ -1913,8 +1961,8 @@ function launch(demo,srv){
   $('#start').classList.add('hide');$('#end').classList.add('hide');
   buildHud();resize();
   if(!demo&&!srv&&SUPA.url&&!NET.dead)toast('offl','서버 연결 실패','이번 달리기는 랭킹과 코인에 반영되지 않습니다.','warn');
-  let n=3;const big=$('#big');big.style.display='flex';big.textContent=n;sfx('st');
-  const iv=setInterval(()=>{n--;sfx(n>0?'st':n===0?'good':'');if(n>0)big.textContent=n;else if(n===0)big.textContent='출발!';else{clearInterval(iv);big.style.display='none';running=true}},700);
+  let n=3;const big=$('#big');big.style.display='flex';big.textContent=n;sfx('cd');
+  const iv=setInterval(()=>{n--;sfx(n>0?'cd':n===0?'go':'');if(n>0)big.textContent=n;else if(n===0)big.textContent='출발!';else{clearInterval(iv);big.style.display='none';running=true}},700);
 }
 let acc=0;
 let last=performance.now();
@@ -1932,7 +1980,7 @@ function loop(now){
    drawScene(paused||!running?0:dtr);if(hillA)cx.restore()}
   requestAnimationFrame(loop);
 }
-function togglePause(){if(!running)return;paused=!paused;$('#bPause').innerHTML=paused?'<kbd>Space</kbd>재개':'<kbd>Space</kbd>일시정지'}
+function togglePause(){if(!running)return;paused=!paused;sfx('ui');$('#bPause').innerHTML=paused?'<kbd>Space</kbd>재개':'<kbd>Space</kbd>일시정지'}
 function fs(){try{const e=document.documentElement;if(document.fullscreenElement)document.exitFullscreen();else e.requestFullscreen&&e.requestFullscreen().catch(()=>{})}catch(_){}}
 addEventListener('keydown',e=>{
   if(/INPUT|TEXTAREA/.test(e.target.tagName))return;
@@ -1945,7 +1993,7 @@ addEventListener('keydown',e=>{
 });
 $('#bGel').onclick=actGel;$('#bW').onclick=()=>actDrink('w');$('#bE').onclick=()=>actDrink('i');$('#bS').onclick=()=>actDrink('s');
 $('#bCk').onclick=()=>doAct('k');$('#bCc').onclick=()=>doAct('c');$('#bUp').onclick=()=>actPace(-5);$('#bDn').onclick=()=>actPace(5);$('#bPause').onclick=togglePause;$('#bFs').onclick=fs;
-$('#bSpd').onclick=()=>{const i=(SPEEDS.indexOf(cfg.s)+1)%SPEEDS.length;cfg.s=SPEEDS[i];applyCfg()};
+$('#bSpd').onclick=()=>{sfx('ui');const i=(SPEEDS.indexOf(cfg.s)+1)%SPEEDS.length;cfg.s=SPEEDS[i];applyCfg()};
 $('#goBtn').onclick=()=>begin(null);$('#demoGood').onclick=()=>begin('good');$('#demoBad').onclick=()=>begin('bad');$('#casesBtn').onclick=openCases;
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&!paused)togglePause()});
 resize();applyCfg();pfInit();buildStart();buildHud();syncState();loadGhost();
