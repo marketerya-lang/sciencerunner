@@ -457,6 +457,7 @@ const RUNNERS={
   me:{name:'내 프로필'}
 };
 const WEATHERS={
+  cold:{name:'맑은 겨울 아침',T:3,desc:'3°C · 땀이 적어 과음 주의'},
   cool:{name:'선선한 가을 아침',T:10,desc:'10°C · 땀이 적어 과음 주의'},
   mild:{name:'맑은 봄 날씨',T:16,desc:'16°C · 기본 난이도'},
   hot:{name:'무더운 날',T:25,desc:'25°C · 열사병·탈수 주의'}
@@ -487,7 +488,7 @@ const FACT={full:1,half:.959,'10k':.917,t5:1.12,t10:.935,t25:1.06};
 const LEVELS=[['입문 러너',420],['서브 4:30 러너',383],['서브4 러너',341],['서브 3:30 러너',297],['싱글 러너',269],['서브3 러너',255]];
 LEVELS.forEach(([name,full],i)=>{const goals={};for(const m in FACT)goals[m]=Math.round(full*FACT[m]);RUNNERS['l'+i]={name,goals,lv:i}});
 /* 날씨는 고르지 않는다: 씨앗 문자열(플레이어·날짜·누적 거리)로 정해져 달릴 때마다 바뀐다 */
-function wxOf(seed){let h=2166136261;const t=String(seed);for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}const x=(h>>>0)%100;return x<35?'cool':x<80?'mild':'hot'}
+function wxOf(seed){let h=2166136261;const t=String(seed);for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}const x=(h>>>0)%100;return x<15?'cold':x<40?'cool':x<80?'mild':'hot'}
 const SHOES={
   gomu:{name:'고무신',tier:'시작 장비',price:0,m:1.7,e:1.06,c:'#f1f5f9',fx:'근육 부담 +70% · 에너지 소모 +6%',d:'쿠션이 거의 없는 시작 신발. 짧은 훈련부터 천천히 시작하세요.'},
   entry:{name:'입문 러닝화',tier:'1등급',price:150,m:1.3,e:1.03,c:'#93c5fd',fx:'근육 부담 +30% · 에너지 소모 +3%',d:'기본 쿠션을 갖춘 첫 러닝화.'},
@@ -1115,7 +1116,8 @@ const LM={
   hanbr(x){cx.fillStyle='#6fb1d8';cx.fillRect(x-520,B-14,1040,36);cx.strokeStyle='#e2e8f0';cx.lineWidth=8;for(let j=-2;j<=2;j++){cx.beginPath();cx.arc(x+j*190,B-24,95,Math.PI,0);cx.stroke()}cx.fillStyle='#e2e8f0';cx.fillRect(x-500,B-30,1000,10)}
 };
 function drawLandmarks(th,off){th.lm.forEach((t,k)=>{const L=3200;for(let i=Math.floor((off-800)/L)-1;i<=Math.ceil((off+LW+800)/L);i++){const x=i*L+900+k*1050-off;if(x<-800||x>LW+800)continue;LM[t](x)}})}
-const SKY={cool:[['#f2a990','#fde2c4'],['#7fb7e6','#dff0fb']],mild:[['#6ab3ee','#e3f3ff'],['#5aa7ea','#dcefff']],hot:[['#9ccdf0','#fff1c9'],['#f5d58a','#fff6dc']]};
+const SPAL={mild:{tone:'#86d0a8',tree:['#f7b6cc','#fbd0dc','#f29bb8','#a5dba0'],mt:'#a9c9b0'},hot:{tone:'#62a8f5',tree:['#2f8f3a','#3fa34a','#278a45'],mt:'#9cc48f'},cool:{tone:'#e0b24e',tree:['#d98c3f','#c9572c','#e0b04a'],mt:'#c4a57a'},cold:{tone:'#c3cede',tree:['#f4f7fb','#dfe7f0'],mt:'#e6edf5'}};const seas=()=>SPAL[cfg.w]||SPAL.mild;
+const SKY={cold:[['#c2d0e2','#eef3f8'],['#a9bdd6','#e8eef6']],cool:[['#f2a990','#fde2c4'],['#7fb7e6','#dff0fb']],mild:[['#6ab3ee','#e3f3ff'],['#5aa7ea','#dcefff']],hot:[['#9ccdf0','#fff1c9'],['#f5d58a','#fff6dc']]};
 /* ---------- 그래픽 효과 (화면 표현만 담당, 달리기 계산과 무관) ---------- */
 const FX={p:[],wx:[],shake:0,flash:0,last:0,dt:0,t:0,rx:600,foot:0,wall:0,finDone:0,kind:''};
 function fxBurst(x,y,c,n,o){o=o||{};for(let i=0;i<n;i++){const a=(o.a0==null?-Math.PI:o.a0)+Math.random()*(o.da==null?Math.PI:o.da),v=(o.v||260)*(.35+Math.random()*.9);
@@ -1131,7 +1133,7 @@ function fxAction(color){const x=FX.rx,y=930;
   else fxBurst(x,y-200,color,8,{v:160,r:4,life:.6})}
 function fxBegin(){const n=performance.now();FX.dt=Math.min(.05,FX.last?(n-FX.last)/1000:.016);FX.last=n;FX.t+=FX.dt;
   if(FX.shake>0){FX.shake=Math.max(0,FX.shake-FX.dt);const m=FX.shake*26;cx.translate((Math.random()-.5)*m,(Math.random()-.5)*m)}}
-function fxSeason(){if(cfg.w==='hot')return 'heat';if(cfg.w==='cool')return 'leaf';return cfg.m==='full'&&['nyc','chuncheon','jtbc'].includes(cfg.c)?'leaf':'petal'}
+function fxSeason(){return {hot:'heat',cool:'leaf',cold:'snow'}[cfg.w]||'petal'}
 function fxSky(d,p){
   const sx=LW*0.8,sy=cfg.w==='cool'?260-p*140:150,hot=cfg.w==='hot',R0=hot?80:56;
   const gl=cx.createRadialGradient(sx,sy,R0*.6,sx,sy,R0*5);gl.addColorStop(0,hot?'rgba(255,214,102,.55)':'rgba(255,244,200,.45)');gl.addColorStop(1,'rgba(255,255,255,0)');cx.fillStyle=gl;cx.fillRect(sx-R0*5,sy-R0*5,R0*10,R0*10);
@@ -1162,10 +1164,10 @@ function fxRunner(x,y,sp,ph,st){
 }
 function fxFront(sp){
   const dt=FX.dt,kind=fxSeason();
-  if(FX.kind!==kind){FX.kind=kind;FX.wx.length=0;if(kind!=='heat')for(let i=0;i<46;i++)FX.wx.push({x:Math.random()*LW,y:Math.random()*1080,z:.5+Math.random(),ph:Math.random()*7,c:i})}
-  const pal=kind==='petal'?['#ffd1dc','#ffe4ec','#ffb7c5']:['#e9953a','#d9622b','#f2c14e','#b5651d'];
+  if(FX.kind!==kind){FX.kind=kind;FX.wx.length=0;if(kind!=='heat')for(let i=0;i<(kind==='snow'?90:46);i++)FX.wx.push({x:Math.random()*LW,y:Math.random()*1080,z:.5+Math.random(),ph:Math.random()*7,c:i})}
+  const pal=kind==='snow'?['#ffffff','#f3f7ff']:kind==='petal'?['#ffd1dc','#ffe4ec','#ffb7c5']:['#e9953a','#d9622b','#f2c14e','#b5651d'];
   for(const w of FX.wx){w.ph+=dt*(1.5+w.z);w.x-=(70+sp*260)*w.z*dt;w.y+=(55+25*w.z)*dt+Math.sin(w.ph)*.6;if(w.x<-30){w.x=LW+30;w.y=Math.random()*900}if(w.y>1010){w.y=-20;w.x=Math.random()*(LW+300)}
-    cx.save();cx.translate(w.x,w.y);cx.rotate(w.ph);cx.globalAlpha=.55+.3*w.z/1.5;cx.fillStyle=pal[w.c%pal.length];cx.beginPath();cx.ellipse(0,0,(kind==='petal'?7:10)*w.z,(kind==='petal'?4:5)*w.z,0,0,7);cx.fill();cx.restore()}
+    cx.save();cx.translate(w.x,w.y);cx.rotate(w.ph);cx.globalAlpha=.55+.3*w.z/1.5;cx.fillStyle=pal[w.c%pal.length];cx.beginPath();cx.ellipse(0,0,(kind==='petal'?7:kind==='snow'?5:10)*w.z,(kind==='petal'?4:5)*w.z,0,0,7);cx.fill();cx.restore()}
   cx.globalAlpha=1;
   for(let i=FX.p.length-1;i>=0;i--){const q=FX.p[i];q.life+=dt;if(q.life>q.max){FX.p.splice(i,1);continue}
     q.vy+=q.g*dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.rot+=q.vr*dt;const k=1-q.life/q.max;cx.globalAlpha=Math.min(1,k*1.6);cx.fillStyle=q.c;
@@ -1178,7 +1180,7 @@ function fxFront(sp){
 }
 /* ---------- 그래픽 2단계: 원경·조명·관중·도로 질감 ---------- */
 function fx2Far(d,th,sk,p){
-  const o=d*PXM*0.025,base=th.mt||(cfg.w==='hot'?'#c9d6a6':'#9db8c9');
+  const o=d*PXM*0.025,base=cfg.w==='cold'?seas().mt:th.mt||seas().mt;
   cx.fillStyle=mixC(base,'#ffffff',.5);cx.beginPath();cx.moveTo(0,660);
   for(let x=0;x<=LW;x+=30){cx.lineTo(x,470-90*Math.sin((x+o)/410+2)-46*Math.sin((x+o)/173))}
   cx.lineTo(LW,660);cx.fill();
@@ -1227,9 +1229,9 @@ function fx2Vig(){
 /* ---------- 채널 화풍: 펜선 + 단색 톤 (안정=파랑, 무리=붉은색) ---------- */
 FX.tone=0;
 function fx3Tone(){
-  let tg=0;if(S&&running){const I=R.goal/S.target;if(I>1.03||S.store<25||S.Tc>39.4||S.M>70)tg=1}
+  let tg=0;if(S&&running){const I=S.E.goal/S.target;if(I>1.03||S.store<25||S.Tc>39.4||S.M>70)tg=1}
   FX.tone+=(tg-FX.tone)*Math.min(1,FX.dt*2.5);
-  cx.save();cx.globalCompositeOperation='color';cx.globalAlpha=.66;cx.fillStyle=mixC('#86a8f2','#f2a092',FX.tone);cx.fillRect(-300,-3000,LW+600,4780);cx.restore();
+  cx.save();cx.globalCompositeOperation='color';cx.globalAlpha=.66;cx.fillStyle=mixC(seas().tone,'#f2a092',FX.tone);cx.fillRect(-300,-3000,LW+600,4780);cx.restore();
   cx.save();cx.globalCompositeOperation='soft-light';cx.globalAlpha=.25;cx.fillStyle='#fff';cx.fillRect(0,-3000,LW,3736);cx.restore();
   cx.strokeStyle='rgba(20,20,40,.085)';cx.lineWidth=2;cx.beginPath();
   for(let x=-380;x<LW;x+=17){cx.moveTo(x,1080);cx.lineTo(x+344,736)}
@@ -1246,14 +1248,14 @@ function drawScene(dtr){
   const g=cx.createLinearGradient(0,0,0,640);g.addColorStop(0,mixC(sk[0][0],sk[1][0],p));g.addColorStop(1,mixC(sk[0][1],sk[1][1],p));
   cx.fillStyle=g;cx.fillRect(0,-3000,LW,4080);
   /* 태양 */
-  cx.fillStyle=cfg.w==='hot'?'#ffd166':'#fff3c4';cx.beginPath();cx.arc(LW*0.8,cfg.w==='cool'?260-p*140:150,cfg.w==='hot'?80:56,0,7);cx.fill();
+  cx.fillStyle=cfg.w==='hot'?'#ffd166':cfg.w==='cold'?'#ffffff':'#fff3c4';cx.beginPath();cx.arc(LW*0.8,cfg.w==='cool'?260-p*140:cfg.w==='cold'?230:150,cfg.w==='hot'?80:cfg.w==='cold'?44:56,0,7);cx.fill();
   fxSky(d,p);fx2Far(d,th,sk,p);
   const useBg=(cfg.m!=='full'||!THEMES[cfg.c])&&BGH.complete&&BGH.naturalWidth>0;
   if(useBg){const bw=3600,o=(d*PXM*0.12)%bw;cx.save();cx.globalCompositeOperation='multiply';for(let x=-o;x<LW;x+=bw)cx.drawImage(BGH,x,58,bw,700);cx.restore()}
   /* 먼 산 */
   const off1=d*PXM*0.06;
   if(!useBg){
-  cx.fillStyle=th.mt||(cfg.w==='hot'?'#c9d6a6':'#9db8c9');cx.beginPath();cx.moveTo(0,660);
+  cx.fillStyle=cfg.w==='cold'?seas().mt:th.mt||seas().mt;cx.beginPath();cx.moveTo(0,660);
   for(let x=0;x<=LW;x+=24){cx.lineTo(x,540-70*Math.sin((x+off1)/290)-38*Math.sin((x+off1)/117+1))}
   cx.lineTo(LW,660);cx.fill();cx.strokeStyle='#1a1a24';cx.lineWidth=3;cx.stroke();}
   /* 빌딩 */
@@ -1267,10 +1269,10 @@ function drawScene(dtr){
   /* 나무 */
   const off3=d*PXM*0.6;
   for(let i=Math.floor(off3/210)-1;i<Math.ceil((off3+LW)/210)+1;i++){
-    const x=i*210-off3+hash(i)*70;cx.fillStyle='#6b4a2f';cx.fillRect(x-6,600,12,80);cx.fillStyle=th.tree?th.tree[Math.floor(hash(i+3)*th.tree.length)]:(cfg.w==='cool'?'#d98c3f':'#4f9a4a');cx.beginPath();cx.arc(x,585,48,0,7);cx.arc(x-28,610,32,0,7);cx.arc(x+28,610,32,0,7);cx.strokeStyle='#1a1a24';cx.lineWidth=6;cx.stroke();cx.fill();cx.fillStyle='rgba(255,255,255,.17)';cx.beginPath();cx.arc(x-13,571,25,0,7);cx.fill();cx.fillStyle='rgba(0,0,0,.13)';cx.beginPath();cx.arc(x+20,620,25,0,7);cx.fill();cx.fillStyle='rgba(0,0,0,.14)';cx.beginPath();cx.ellipse(x,679,44,7,0,0,7);cx.fill();
+    const x=i*210-off3+hash(i)*70;cx.fillStyle='#6b4a2f';cx.fillRect(x-6,600,12,80);cx.fillStyle=seas().tree[Math.floor(hash(i+3)*seas().tree.length)];cx.beginPath();cx.arc(x,585,48,0,7);cx.arc(x-28,610,32,0,7);cx.arc(x+28,610,32,0,7);cx.strokeStyle='#1a1a24';cx.lineWidth=6;cx.stroke();cx.fill();cx.fillStyle='rgba(255,255,255,.17)';cx.beginPath();cx.arc(x-13,571,25,0,7);cx.fill();cx.fillStyle='rgba(0,0,0,.13)';cx.beginPath();cx.arc(x+20,620,25,0,7);cx.fill();cx.fillStyle='rgba(0,0,0,.14)';cx.beginPath();cx.ellipse(x,679,44,7,0,0,7);cx.fill();
   }
   /* 인도·관중 */
-  cx.fillStyle='#cfc8bb';cx.fillRect(0,672,LW,60);
+  cx.fillStyle=cfg.w==='cold'?'#f1f5f9':'#cfc8bb';cx.fillRect(0,672,LW,60);
   const off4=d*PXM;
   for(let i=Math.floor(off4/44)-1;i<Math.ceil((off4+LW)/44)+1;i++){
     if(hash(i*3)<.28)continue;const x=i*44-off4+hash(i)*20,bob=Math.sin(performance.now()/160+i)*4*(hash(i+2)>.5?1:0);
@@ -2288,8 +2290,8 @@ function shopTabs(card){
   el.innerHTML=T.map(([k,t])=>`<button data-sh="${k}">${tx(t)}</button>`).join('');el.querySelectorAll('button').forEach(b=>b.onclick=()=>{shopTab=b.dataset.sh;sync()});sync();
 }
 /* ---------- 러너 레벨(훈련으로 승급)과 자동 날씨 ---------- */
-Object.assign(TXK,[/*KO<*/{lvNext:'다음 {0}까지 경험치 {1}',lvMax:'최고 레벨입니다',lvHow:'경험치: 달린 거리 1km마다 +1 · 보강운동 레벨마다 +8. 레벨이 오르면 목표 페이스가 빨라집니다. 날씨는 달릴 때마다 바뀝니다.',lvUp:'🎉 승급! 이제 {0}입니다',wxNow:'이번 날씨',wxFix:'지정 날씨',meT:'실제 내 몸으로 예측해 보기',meOn:'켜짐 · 연습 모드',meOff:'꺼짐',meBtnOn:'프로필 러너 끄기',meBtnOff:'프로필 러너로 달리기 (연습 모드)',meNote:'키·체중·주간 거리를 넣으면 예상 기록과 부상 지수를 계산합니다. 직접 입력한 수치라 이 달리기는 코인·랭킹·레벨에 반영되지 않습니다.',mePrac:'프로필 러너 연습 모드: 이 달리기는 코인·랭킹·레벨에 반영되지 않습니다.',cLv:'상대 수준'}/*>KO*/,{}][0]);
-Object.assign(TXE,{lvNext:'{1} XP to {0}',lvMax:'Top level reached',lvHow:'XP: +1 per km run, +8 per strength level. A higher level means a faster goal pace. Weather changes every run.',lvUp:'🎉 Level up! You are now a {0}',wxNow:'Weather this run',wxFix:'Set weather',meT:'Predict with my real body',meOn:'on · practice mode',meOff:'off',meBtnOn:'Turn profile runner off',meBtnOff:'Run as my profile (practice mode)',meNote:'Enter height, weight and weekly distance to estimate your time and injury index. These are self-entered numbers, so the run does not count for coins, ranking or level.',mePrac:'Profile practice mode: this run does not count for coins, ranking or level.',cLv:'Rival level'});
+Object.assign(TXK,[/*KO<*/{lvNext:'다음 {0}까지 경험치 {1}',lvMax:'최고 레벨입니다',lvHow:'경험치: 달린 거리 1km마다 +1 · 보강운동 레벨마다 +8. 레벨이 오르면 목표 페이스가 빨라집니다. 날씨는 달릴 때마다 바뀝니다.',lvUp:'🎉 승급! 이제 {0}입니다',wxNow:'이번 날씨',wxFix:'지정 날씨',meT:'실제 내 몸으로 예측해 보기',meOn:'켜짐 · 연습 모드',meOff:'꺼짐',meBtnOn:'프로필 러너 끄기',meBtnOff:'프로필 러너로 달리기 (연습 모드)',meNote:'키·체중·주간 거리를 넣으면 예상 기록과 부상 지수를 계산합니다. 직접 입력한 수치라 이 달리기는 코인·랭킹·레벨에 반영되지 않습니다.',mePrac:'프로필 러너 연습 모드: 이 달리기는 코인·랭킹·레벨에 반영되지 않습니다.',cLv:'상대 수준',sea_mild:'봄',sea_hot:'여름',sea_cool:'가을',sea_cold:'겨울'}/*>KO*/,{}][0]);
+Object.assign(TXE,{lvNext:'{1} XP to {0}',lvMax:'Top level reached',lvHow:'XP: +1 per km run, +8 per strength level. A higher level means a faster goal pace. Weather changes every run.',lvUp:'🎉 Level up! You are now a {0}',wxNow:'Weather this run',wxFix:'Set weather',meT:'Predict with my real body',meOn:'on · practice mode',meOff:'off',meBtnOn:'Turn profile runner off',meBtnOff:'Run as my profile (practice mode)',meNote:'Enter height, weight and weekly distance to estimate your time and injury index. These are self-entered numbers, so the run does not count for coins, ranking or level.',mePrac:'Profile practice mode: this run does not count for coins, ranking or level.',cLv:'Rival level',sea_mild:'spring',sea_hot:'summer',sea_cool:'autumn',sea_cold:'winter'});
 let lvFlash=0;
 function lvNow(){return SIM.RPG.lvOf(SV.rpg)}
 function wxRoll(){SV.wx=SIM.wxOf('local:'+Math.random()+Date.now());save()}
@@ -2301,10 +2303,10 @@ function syncAuto(){
   cfg.fx=g?1:0;cfg.w=g?GHOST.weather:SV.wx;
 }
 function lvHtml(){
-  const l=lvNow(),x=SIM.RPG.xpOf(SV.rpg),X=SIM.RPG.LVXP,nx=X[l+1],pc=nx?Math.round((x-X[l])/(nx-X[l])*100):100,W=WEATHERS[cfg.w],ic={cool:'🍂',mild:'🌤️',hot:'🔥'}[cfg.w];
+  const l=lvNow(),x=SIM.RPG.xpOf(SV.rpg),X=SIM.RPG.LVXP,nx=X[l+1],pc=nx?Math.round((x-X[l])/(nx-X[l])*100):100,W=WEATHERS[cfg.w],ic={cold:'❄️',cool:'🍂',mild:'🌸',hot:'☀️'}[cfg.w];
   if(SV.lvSeen==null||l<SV.lvSeen){SV.lvSeen=l;save()}
   if(l>SV.lvSeen){SV.lvSeen=l;save();if(performance.now()>8000){lvFlash=Date.now();sfx('lvl')}}
-  return `<div class="lvr"><b class="lvb">Lv.${l+1}</b><div class="lvm"><b>${cfg.me?RUNNERS.me.name:RUNNERS['l'+l].name}</b><i class="lvbar"><i style="width:${pc}%"></i></i><small>${nx?tx('lvNext',RUNNERS['l'+(l+1)].name,nx-x):tx('lvMax')}</small></div><div class="lvw"><small>${tx(cfg.fx?'wxFix':'wxNow')}</small><b>${ic} ${W.name}</b><small>${W.desc}</small></div></div>`+(Date.now()-lvFlash<30000?`<p class="lvup">${tx('lvUp',RUNNERS['l'+l].name)}</p>`:'');
+  return `<div class="lvr"><b class="lvb">Lv.${l+1}</b><div class="lvm"><b>${cfg.me?RUNNERS.me.name:RUNNERS['l'+l].name}</b><i class="lvbar"><i style="width:${pc}%"></i></i><small>${nx?tx('lvNext',RUNNERS['l'+(l+1)].name,nx-x):tx('lvMax')}</small></div><div class="lvw"><small>${tx(cfg.fx?'wxFix':'wxNow')} · ${tx('sea_'+cfg.w)}</small><b>${ic} ${W.name}</b><small>${W.desc}</small></div></div>`+(Date.now()-lvFlash<30000?`<p class="lvup">${tx('lvUp',RUNNERS['l'+l].name)}</p>`:'');
 }
 function lvBuild(){
   $('#lvCard').innerHTML=lvHtml();$('#lvHow').textContent=tx('lvHow');
