@@ -215,6 +215,15 @@ a.btn{text-decoration:none}
 @media (orientation:landscape) and (min-width:900px){.sndB{top:auto;bottom:.8rem;right:auto;left:.8rem}#quitB{top:auto;bottom:.8rem;right:auto;left:4.8rem}}
 .toast{transition:opacity .6s ease,transform .6s ease}.toast.out{opacity:0;transform:translateY(-.8rem);pointer-events:none}
 @media (orientation:portrait),(max-width:899px){#bQuit{display:none}}@media (orientation:landscape) and (min-width:900px){#quitB{display:none!important}}
+.campB{width:100%;flex-direction:column;align-items:flex-start;gap:0;min-height:4.6rem;padding:.5rem 1.2rem;margin:0 0 .8rem;font-size:1.45rem}.campB small{font-size:1.05rem;font-weight:700;opacity:.85}
+.campg{display:grid;grid-template-columns:minmax(22rem,34rem) 1fr;gap:1.4rem;align-items:start}@media (max-width:760px){.campg{grid-template-columns:1fr}.cmap{max-height:46vh}}
+.cmap{width:100%;background:radial-gradient(circle at 40% 30%,#17335c,#0b1730);border:1px solid var(--line);border-radius:1.2rem}
+.cmap .land{fill:#274d3a;stroke:#86efac;stroke-width:2;stroke-linejoin:round}.cmap .route{fill:none;stroke:#fbbf24;stroke-width:2;stroke-dasharray:5 6;opacity:.7}
+.cn{cursor:pointer}.cn circle{fill:#334155;stroke:#94a3b8;stroke-width:2}.cn text{fill:#e2e8f0;font-size:13px;font-weight:900;text-anchor:middle;pointer-events:none}.cn .cl{font-size:11px;paint-order:stroke;stroke:#0b1730;stroke-width:3px}
+.cn.own circle{fill:#f59e0b;stroke:#fde68a}.cn.own text{fill:#1a0d05}.cn.own .cl{fill:#fde68a}.cn.now circle{fill:#ef4444;stroke:#fff;animation:cnp 1s infinite alternate}.cn.sel circle{stroke:#fff;stroke-width:4}
+@keyframes cnp{to{r:19}}
+.cinfo{display:grid;gap:.5rem;font-size:1.2rem;line-height:1.5}.cinfo p{margin:0}.chead{display:flex;gap:1rem;align-items:center}.chead div{display:grid}.chead small{color:var(--mut);font-weight:700}.chead b{font-size:2rem;line-height:1.2}.chead span{color:#fcd34d;font-weight:800;font-size:1.3rem}
+.cq{font-size:1.4rem!important;font-weight:800;color:#fff;padding:.6rem .9rem;border-left:.4rem solid #fbbf24;background:rgba(251,191,36,.1);border-radius:.5rem}
 </style>
 </head>
 <body>
@@ -269,6 +278,7 @@ a.btn{text-decoration:none}
   <h1>Marathon Finish Challenge</h1>
   <p class="sub2">A running game about finishing uninjured with pacing, gels and hydration timing</p>
   <div id="vsBox" class="case" style="display:none;border-left:.4rem solid #facc15;font-size:1.25rem;line-height:1.5"></div>
+  <div id="campBar"></div>
   <div id="hub"></div>
   <div class="cols">
     <div>
@@ -1457,7 +1467,7 @@ function finish(why){
   let coinHtml='';
   if(S.demo)coinHtml='<p class="sub2">Auto demos use standard gear (cushioned trainers, regular gels) and earn no coins.</p>';
   else if(tr)coinHtml=`<p style="font-size:1.7rem;margin:.3rem 0"><span class="coin">Training reward +${earn} coins</span> · balance <span class="coinNow">${SV.coins}</span> coins${ok?'':' (dropped out: 10% reward)'}</p>`;
-  if(ghostOn()){const v=vsVerdict(ok);S.vsHtml=v.html;S.vsTxt=v.txt;S.share=S.share.replace('] ','] '+v.txt);coinHtml+=v.html}
+  if(ghostOn()){const v=vsVerdict(ok);S.vsHtml=v.html;S.vsTxt=v.txt;S.share=S.share.replace('] ','] '+v.txt);coinHtml+=v.html}if(GHOST&&GHOST.camp!=null&&!S.demo)coinHtml+=campResult(ok);
   html=html.replace('</h1>','</h1>'+coinHtml);
   html+=`<div style="display:flex;gap:.8rem;margin-top:1.4rem;flex-wrap:wrap"><button class="btn pri" id="againBtn">${tr?'Choose training / race':'Try again'}</button><button class="btn" id="shopBtn2">Shop (${SV.coins} coins)</button><button class="btn vsBtn" style="display:none;border-color:#facc15;color:#facc15">Challenge a friend</button><button class="btn" id="shareBtn">Copy result text</button><button class="btn" id="caseBtn2">All real cases</button>${SUPA.url?'<button class="btn" id="rankBtn2">Ranking</button>':''}${chanHtml()}</div><p class="disc" id="dbStat"></p><p class="disc">This game is a simplified learning model and people differ a lot. It is not medical advice.</p>`;
   $('#endCard').innerHTML=html;
@@ -1883,6 +1893,71 @@ function exitGame(){
 }
 $('#exitBtn').onclick=exitGame;$('#byeBack').onclick=()=>$('#bye').classList.add('hide');
 setInterval(()=>{$('#quitB').style.display=S&&!S.done&&$('#start').classList.contains('hide')&&$('#end').classList.contains('hide')&&$('#podium').classList.contains('hide')?'block':'none'},250);
+/* ---------- 정복 모드: 지도에서 지역을 고르고 그 지역 러너를 이기면 다음 지역이 열린다 (진행은 이 기기에 저장) ---------- */
+Object.assign(TXK,[][0]||{});
+Object.assign(TXE,{
+ cT:'Conquest mode',cSub:'Pick a region on the map and reach the finish before the runner who holds it to win the territory. Rival times scale with the runner level you chose ({0}).',
+ cBar:'Conquest mode · territories {0} / {1}',cNext:'Next rival: {0}',cAll:'You conquered the whole country!',
+ cMis:'Mission',cBeat:'{0} · {1} · finish faster than the rival\'s {2} ({3}/km)',cTip:'Tip',cGo:'Challenge',cRe:'Challenge again',cLock:'Conquer the previous region first',cOwn:'Conquered',cNow:'Open',
+ cWin:'Territory won! {0} conquered · territories {1} / {2}',cWinAll:'The whole country is yours!',cWon:'You won! This territory was already yours',cLose:'You lost to {0}. Upgrade your gear and strength, then try again.',cMap:'Back to the map',
+ cNote:'Conquest progress is saved on this device. Run rewards are the same as usual.',
+ c0n:'Seoul Han River',c0b:'Dawn Crew Captain',c0q:'5 km before work is the bare minimum.',c0t:'An easy run is about a comfortable pace. Do not surge.',
+ c1n:'Incheon Songdo',c1b:'Tempo Manager',c1q:'If your pace wobbles, you lose.',c1t:'Hold back in the first km and the rest gets easier. Keep it even.',
+ c2n:'Chuncheon Lakeside',c2b:'Lakeside Sprinter',c2q:'10K? Flat out from start to finish!',c2t:'The rival starts fast. Do not chase; hold your own pace.',
+ c3n:'Gangneung Beach',c3b:'Sea Breeze Senior',c3q:'A half is half fuelling.',c3t:'Take gels just before an aid station and wash them down with water.',
+ c4n:'Daegu',c4b:'Heatwave King',c4q:'Can you keep up in this heat?',c4t:'On hot days slow down and use sponges to cool off.',
+ c5n:'Gyeongju',c5b:'Ancient Capital Long-Runner',c5q:'25 km is a stroll.',c5t:'Practice gels and drinks like a race. Rubber shoes will struggle here.',
+ c6n:'Busan Gwangalli',c6b:'Bridge Ironman',c6q:'The real marathon starts at 32 km.',c6t:'To get past the wall at 32 km, save energy early and fuel on time.',
+ c7n:'Jeju',c7b:'Runner of the Wind',c7q:'Do not try to beat the wind.',c7t:'Shorten your stride and take quick steps on hills.',
+ c8n:'Seoul Gwanghwamun',c8q:'So you made it. I am your last rival.',c8t:'You will need everything you have learned. Come with strength training and good shoes.'
+});
+/* m:종목, c:코스, w:날씨, f:상대 기록 = 목표 기록 × f, x·y: 지도 위 위치, a: 초상 */
+const CAMP=[
+ {m:'t5',c:'std',w:'mild',f:1.03,x:124,y:74,a:'r1'},{m:'t10',c:'std',w:'cool',f:1.02,x:74,y:122,a:'r0'},{m:'10k',c:'std',w:'cool',f:1.02,x:190,y:58,a:'r2'},
+ {m:'half',c:'std',w:'mild',f:1.01,x:232,y:98,a:'r0'},{m:'half',c:'std',w:'hot',f:1.03,x:214,y:214,a:'r1'},{m:'t25',c:'std',w:'mild',f:1.0,x:256,y:248,a:'r2'},
+ {m:'full',c:'std',w:'mild',f:1.0,x:238,y:300,a:'r0'},{m:'full',c:'jtbc',w:'mild',f:.995,x:86,y:402,a:'r1'},{m:'full',c:'seoul',w:'cool',f:.99,x:140,y:150,a:''}
+];
+let campSel=-1,campBack=false,campPrev=null;
+const campN=()=>Math.min(CAMP.length,SV.camp|0);
+const campBoss=i=>i===CAMP.length-1?CHN[SV.ch==='hy'?'mj':'hy']:tx('c'+i+'b');
+const campT=i=>{const s=CAMP[i],g=(RUNNERS[cfg.r].goals||{})[s.m]||R.goal;return Math.round(g*s.f*MODES[s.m].dist/1000)};
+function campFace(i,sz){const s=CAMP[i];return s.a?`<i style="display:inline-block;width:${sz}rem;aspect-ratio:.72;background:url(${ART[s.a]}) 0 0/800% 100% no-repeat;filter:drop-shadow(0 0 .3rem #fff)"></i>`:`<img src="${ART[SV.ch==='hy'?'mjCheer':'hyCheer']}" alt="" style="width:${sz*1.3}rem;background:#e6edfb;border-radius:.8rem">`}
+function campBarHtml(){const n=campN();return `<button class="btn gold campB" id="campBtn">🗺️ ${tx('cBar',n,CAMP.length)}<small>${n>=CAMP.length?tx('cAll'):tx('cNext',tx('c'+n+'n')+' · '+campBoss(n))}</small></button>`}
+function openCamp(sel){
+  const card=$('#quizCard'),n=campN();$('#quiz').classList.remove('hide');
+  campSel=typeof sel==='number'?sel:Math.min(n,CAMP.length-1);
+  const i=campSel,s=CAMP[i],st=i<n?'own':i===n?'now':'lock',T=campT(i);
+  const nodes=CAMP.map((q,k)=>{const z=k<n?'own':k===n?'now':'lock';return `<g class="cn ${z}${k===i?' sel':''}" data-c="${k}" transform="translate(${q.x},${q.y})"><circle r="15"/><text y="5">${z==='own'?'⚑':k+1}</text><text class="cl" y="${k===0?-20:31}">${tx('c'+k+'n')}</text></g>`}).join('');
+  const path=CAMP.map((q,k)=>(k?'L':'M')+q.x+' '+q.y).join(' ');
+  card.innerHTML=`<h1>${tx('cT')}</h1><p class="sub2">${tx('cSub',RUNNERS[cfg.r].name)}</p><div class="campg"><svg viewBox="0 0 320 440" class="cmap" role="img" aria-label="${tx('cT')}"><path class="land" d="M96 46 L150 30 L196 44 L236 70 L262 118 L276 176 L284 232 L272 286 L240 322 L196 336 L150 340 L112 330 L84 300 L70 252 L76 200 L62 160 L60 112 Z"/><ellipse class="land" cx="92" cy="404" rx="46" ry="17"/><path class="route" d="${path}"/>${nodes}</svg>
+  <div class="cinfo"><div class="chead">${campFace(i,5.2)}<div><small>${i+1} / ${CAMP.length} · ${tx(st==='own'?'cOwn':st==='now'?'cNow':'cLock')}</small><b>${tx('c'+i+'n')}</b><span>${campBoss(i)}</span></div></div>
+  <p class="cq">“${tx('c'+i+'q')}”</p><p><b>${tx('cMis')}</b> ${tx('cBeat',s.m==='full'&&s.c!=='std'?COURSES[s.c].name:MODES[s.m].name,WEATHERS[s.w].name,fmtT(T),fmtP(T/(MODES[s.m].dist/1000)))}</p><p><b>${tx('cTip')}</b> ${tx('c'+i+'t')}</p>
+  <button class="btn pri" id="campGo" ${st==='lock'?'disabled':''}>${st==='lock'?tx('cLock'):st==='own'?tx('cRe'):'▶ '+tx('cGo')}</button><p class="disc">${tx('cNote')}</p></div></div><div style="margin-top:1rem"><button class="btn" id="closeQuiz">${tx('close')}</button></div>`;
+  $('#closeQuiz').onclick=()=>{$('#quiz').classList.add('hide');if(!$('#start').classList.contains('hide'))buildStart()};
+  card.querySelectorAll('[data-c]').forEach(g=>g.onclick=()=>openCamp(+g.dataset.c));
+  $('#campGo').onclick=()=>campStart(i);
+}
+function campStart(i){
+  const s=CAMP[i],T=campT(i),D=MODES[s.m].dist,d=[];
+  /* 상대는 지역 성격에 따라 초반이 빠르거나(스프린터) 고르게 달린다 */
+  const fast=i===2?0.06:i===4?0.03:0;for(let t=0;t<T;t+=30){const u=t/T;d.push(Math.round(D*(u+fast*Math.sin(Math.PI*u))))}d.push(D);
+  cfg.m=s.m;cfg.c=s.c;cfg.w=s.w;applyCfg();
+  if(GHOST&&GHOST.camp==null)campPrev=GHOST;
+  GHOST={id:0,camp:i,nick:tx('c'+i+'n')+' '+campBoss(i),mode:s.m,course:s.c,runner:cfg.r,weather:s.w,finished:true,T,dist:D,km:D/1000,track:{dt:30,d},st:{store:100,Tc:37,M:0,stopT:0,shoe:SHOES[i>5?'carbon':i>2?'light':'cush'],bib:String(i+1)}};
+  $('#quiz').classList.add('hide');campBack=true;begin();
+}
+function campResult(ok){
+  const g=GHOST,i=g.camp,win=vsVerdict(ok).win;let h;
+  if(win&&i===campN()){SV.camp=i+1;save();sfx('pod');h=`<b style="color:#fcd34d;font-size:1.6rem">🗺️ ${SV.camp>=CAMP.length?tx('cWinAll'):tx('cWin',tx('c'+i+'n'),SV.camp,CAMP.length)}</b>`}
+  else if(win)h=`<b style="color:var(--ok)">${tx('cWon')}</b>`;
+  else h=`<b style="color:var(--bad)">${tx('cLose',campBoss(i))}</b>`;
+  return `<div class="aftr" style="text-align:center"><p style="justify-content:center">${h}</p></div>`;
+}
+function campHome(){
+  if(GHOST&&GHOST.camp!=null&&!S&&!NET.starting){GHOST=campPrev;campPrev=null}
+  const e=$('#campBar');if(e){e.innerHTML=campBarHtml();$('#campBtn').onclick=()=>openCamp()}
+  if(campBack&&!S&&!NET.starting){campBack=false;setTimeout(()=>openCamp(),0)}
+}
 /* ---------- 시작 / 루프 ---------- */
 const CHN={mj:'Minjae',hy:'Hyungnim'};
 const CHINFO={
@@ -1930,7 +2005,7 @@ function buildStart(){
   $('#courseBox').style.display=cfg.m==='full'?'block':'none';
   optBtns($('#optC'),COURSES,'c',(o,k)=>`${o.name}<small>${k==='std'?'Fictional · flat':['boston','nyc','london'].includes(k)?'World major':'Korean race'}</small>`);
   $('#courseDesc').textContent=COURSES[cfg.c].desc+(cfg.c==='std'?'':' (elevation simplified for the game)')+(SIM.hillsOf(cfg.m,cfg.c,4).some(h=>h[2]>0)?' · Hill sections: '+SIM.hillsOf(cfg.m,cfg.c,4).filter(h=>h[2]>0).map(h=>h[0]+'km').join(', '):'');
-  hubBind();
+  hubBind();campHome();
   $('#promo').innerHTML=chanHtml();
   $('#mission').innerHTML=missionHtml();$('#quizBtn').onclick=openQuiz;if($('#rankBtn'))$('#rankBtn').onclick=openRank;
   $('#nick').addEventListener('input',e=>{SV.nick=e.target.value.trim().slice(0,12)||'Runner';save()});
