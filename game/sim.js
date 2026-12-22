@@ -53,6 +53,10 @@ const COURSES={
 };
 const gMus=g=>g>0?1+0.06*g:1+0.14*-g;
 const FACT={full:1,half:.959,'10k':.917,t5:1.12,t10:.935,t25:1.06};
+const LEVELS=[['입문 러너',420],['서브 4:30 러너',383],['서브4 러너',341],['서브 3:30 러너',297],['싱글 러너',269],['서브3 러너',255]];
+LEVELS.forEach(([name,full],i)=>{const goals={};for(const m in FACT)goals[m]=Math.round(full*FACT[m]);RUNNERS['l'+i]={name,goals,lv:i}});
+/* 날씨는 고르지 않는다: 씨앗 문자열(플레이어·날짜·누적 거리)로 정해져 달릴 때마다 바뀐다 */
+function wxOf(seed){let h=2166136261;const t=String(seed);for(let i=0;i<t.length;i++){h^=t.charCodeAt(i);h=Math.imul(h,16777619)}const x=(h>>>0)%100;return x<35?'cool':x<80?'mild':'hot'}
 const SHOES={
   gomu:{name:'고무신',tier:'시작 장비',price:0,m:1.7,e:1.06,c:'#f1f5f9',fx:'근육 부담 +70% · 에너지 소모 +6%',d:'쿠션이 거의 없는 시작 신발. 짧은 훈련부터 천천히 시작하세요.'},
   entry:{name:'입문 러닝화',tier:'1등급',price:150,m:1.3,e:1.03,c:'#93c5fd',fx:'근육 부담 +30% · 에너지 소모 +3%',d:'기본 쿠션을 갖춘 첫 러닝화.'},
@@ -107,6 +111,9 @@ const RPG={
     const fat=clamp(n('fat')-RPG.REC*Math.max(0,now-at)/3.6e6,0,100);
     return {fat:Math.round(fat*10)/10,at:now,leg:clamp(n('leg')|0,0,5),core:clamp(n('core')|0,0,5),calf:clamp(n('calf')|0,0,5),calfx:Math.max(0,n('calfx')|0),legx:Math.max(0,n('legx')|0),corex:Math.max(0,n('corex')|0),km:Math.max(0,Math.round(n('km')*10)/10),day:Math.max(1,n('day')|0),roll:n('roll')|0};
   },
+  LVXP:[0,30,80,160,280,450],
+  xpOf(r){const q=RPG.norm(r,0);return Math.round(q.km+8*(q.leg+q.core+q.calf))},
+  lvOf(r){const x=RPG.xpOf(r);let l=0;for(let i=1;i<RPG.LVXP.length;i++)if(x>=RPG.LVXP[i])l=i;return l},
   endOf(km){return clamp(Math.floor(Math.sqrt(Math.max(0,km)/4)),0,10)},
   stOf(r,now){const q=RPG.norm(r,now);return {fat:Math.round(q.fat),leg:q.leg,core:q.core,calf:q.calf,end:RPG.endOf(q.km)}},
   rest(r,k,now){
@@ -292,7 +299,7 @@ function result(S){
   else if(ok){const Tg=(E.goal0||E.goal)*E.DIST/1000;place=1+[.975,.995,1.03].filter(x=>x*Tg<S.T).length;earn=Math.round((PRIZE[place]||30)*PMUL[E.m])}
   return {finished:ok,why:S.end,T:S.T,d:Math.min(S.d,E.DIST),M:S.maxM,score,n,place,earn,gels:S.gelCount,w:S.cups.w,i:S.cups.i,used:S.used};
 }
-return {HILLS,hillsOf,cadTarget,CHARS,RPG,ZONE,WASHWIN,MODES,RUNNERS,WEATHERS,COURSES,FACT,SHOES,GELS,BELT,gMus,cadOpt,cadOf,profCalc,goalOf,gradeOf,makeBag,create,derived,effParts,zone,nextSt,cnt,step,act,replay,checks,result};
+return {LEVELS,wxOf,HILLS,hillsOf,cadTarget,CHARS,RPG,ZONE,WASHWIN,MODES,RUNNERS,WEATHERS,COURSES,FACT,SHOES,GELS,BELT,gMus,cadOpt,cadOf,profCalc,goalOf,gradeOf,makeBag,create,derived,effParts,zone,nextSt,cnt,step,act,replay,checks,result};
 })();
 
 export default SIM;
