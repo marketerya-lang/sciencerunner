@@ -214,6 +214,7 @@ a.btn{text-decoration:none}
 #quitB{right:.6rem;top:calc(42% + 4.2rem);width:3.4rem;height:3.4rem;font-size:1.4rem;border-width:1px;background:rgba(9,15,28,.8);z-index:4;display:none}
 @media (orientation:landscape) and (min-width:900px){.sndB{top:auto;bottom:.8rem;right:auto;left:.8rem}#quitB{top:auto;bottom:.8rem;right:auto;left:4.8rem}}
 .toast{transition:opacity .6s ease,transform .6s ease}.toast.out{opacity:0;transform:translateY(-.8rem);pointer-events:none}
+@media (orientation:portrait),(max-width:899px){#bQuit{display:none}}@media (orientation:landscape) and (min-width:900px){#quitB{display:none!important}}
 </style>
 </head>
 <body>
@@ -258,6 +259,7 @@ a.btn{text-decoration:none}
     <button class="btn" id="bPause"><kbd>Space</kbd>Pause</button>
     <button class="btn" id="bSpd">Speed ×60</button>
     <button class="btn" id="bFs"><kbd>F</kbd>Fullscreen</button>
+    <button class="btn" id="bQuit">✕ Quit</button>
   </div>
 </div>
 <div id="big"></div>
@@ -316,11 +318,13 @@ a.btn{text-decoration:none}
     </div><span id="promo" hidden></span>
   </details>
   <div class="gobar"><span id="goSum"></span><button class="btn pri" id="goBtn">▶ Start run</button></div>
+  <div style="text-align:right;margin-top:.8rem"><button class="btn mini" id="exitBtn">✕ Exit game</button></div>
   <p class="disc">This game is a simplified model for learning and people differ a lot. It is not medical advice. In a real race, only use strategies you have tested in training.</p>
 </div></div>
 
 <div class="ov hide" id="podium"><button class="xB" type="button" data-x title="Close">✕</button><canvas id="conf" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none"></canvas><div class="card" id="podCard" style="position:relative"></div></div>
 <div class="ov hide" id="end"><button class="xB" type="button" data-x title="Close">✕</button><div class="card" id="endCard"></div></div>
+<div class="ov hide" id="bye" style="z-index:70"><div class="card" style="text-align:center;max-width:46rem"><h1>Game closed</h1><p class="sub2">You can close this tab. Your coins, gear and records are saved.</p><div id="byeBtns" style="display:flex;gap:.8rem;flex-wrap:wrap;justify-content:center;margin-top:1.2rem"><button class="btn pri" id="byeBack">Play again</button></div></div></div>
 <div class="ov hide" id="cases"><button class="xB" type="button" data-x title="Close">✕</button><div class="card" id="casesCard"></div></div>
 <div class="ov hide" id="quiz"><button class="xB" type="button" data-x title="Close">✕</button><div class="card" id="quizCard"></div></div>
 <div class="ov hide" id="rank"><button class="xB" type="button" data-x title="Close">✕</button><div class="card" id="rankCard"></div></div>
@@ -1868,7 +1872,16 @@ function quitRun(){
   running=false;paused=false;S.done=true;S=null;$('#big').style.display='none';toasts.innerHTML='';$('#bPause').innerHTML='<kbd>Space</kbd>Pause';
   $('#end').classList.add('hide');$('#start').classList.remove('hide');buildStart();
 }
-$('#quitB').onclick=quitRun;
+$('#quitB').onclick=quitRun;$('#bQuit').onclick=quitRun;
+function exitGame(){
+  if(!confirm('Exit the game?'))return;
+  running=false;paused=false;if(S)S.done=true;S=null;
+  ['shop','quiz','rank','cases','end','podium'].forEach(i=>$('#'+i).classList.add('hide'));
+  try{window.close()}catch(e){}
+  if(!$('#byeCh')&&PROMO.url)$('#byeBtns').insertAdjacentHTML('beforeend','<span id="byeCh">'+chanHtml()+'</span>');
+  $('#start').classList.remove('hide');buildStart();$('#bye').classList.remove('hide');
+}
+$('#exitBtn').onclick=exitGame;$('#byeBack').onclick=()=>$('#bye').classList.add('hide');
 setInterval(()=>{$('#quitB').style.display=S&&!S.done&&$('#start').classList.contains('hide')&&$('#end').classList.contains('hide')&&$('#podium').classList.contains('hide')?'block':'none'},250);
 /* ---------- 시작 / 루프 ---------- */
 const CHN={mj:'Minjae',hy:'Hyungnim'};

@@ -213,6 +213,7 @@ a.btn{text-decoration:none}
 #quitB{right:.6rem;top:calc(42% + 4.2rem);width:3.4rem;height:3.4rem;font-size:1.4rem;border-width:1px;background:rgba(9,15,28,.8);z-index:4;display:none}
 @media (orientation:landscape) and (min-width:900px){.sndB{top:auto;bottom:.8rem;right:auto;left:.8rem}#quitB{top:auto;bottom:.8rem;right:auto;left:4.8rem}}
 .toast{transition:opacity .6s ease,transform .6s ease}.toast.out{opacity:0;transform:translateY(-.8rem);pointer-events:none}
+@media (orientation:portrait),(max-width:899px){#bQuit{display:none}}@media (orientation:landscape) and (min-width:900px){#quitB{display:none!important}}
 </style>
 </head>
 <body>
@@ -257,6 +258,7 @@ a.btn{text-decoration:none}
     <button class="btn" id="bPause"><kbd>Space</kbd>일시정지</button>
     <button class="btn" id="bSpd">배속 ×60</button>
     <button class="btn" id="bFs"><kbd>F</kbd>전체화면</button>
+    <button class="btn" id="bQuit">✕ 끝내기</button>
   </div>
 </div>
 <div id="big"></div>
@@ -315,11 +317,13 @@ a.btn{text-decoration:none}
     </div><span id="promo" hidden></span>
   </details>
   <div class="gobar"><span id="goSum"></span><button class="btn pri" id="goBtn">▶ 달리기 시작</button></div>
+  <div style="text-align:right;margin-top:.8rem"><button class="btn mini" id="exitBtn">✕ 게임 끝내기</button></div>
   <p class="disc">게임은 학습을 위해 단순화된 모델이며 개인차가 큽니다. 의학적 조언이 아닙니다. 실제 대회에서는 훈련 중 검증한 전략만 사용하세요.</p>
 </div></div>
 
 <div class="ov hide" id="podium"><button class="xB" type="button" data-x title="닫기">✕</button><canvas id="conf" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none"></canvas><div class="card" id="podCard" style="position:relative"></div></div>
 <div class="ov hide" id="end"><button class="xB" type="button" data-x title="닫기">✕</button><div class="card" id="endCard"></div></div>
+<div class="ov hide" id="bye" style="z-index:70"><div class="card" style="text-align:center;max-width:46rem"><h1>게임을 종료했습니다</h1><p class="sub2">이 탭을 닫으셔도 됩니다. 코인과 장비, 기록은 저장되어 있습니다.</p><div id="byeBtns" style="display:flex;gap:.8rem;flex-wrap:wrap;justify-content:center;margin-top:1.2rem"><button class="btn pri" id="byeBack">다시 시작</button></div></div></div>
 <div class="ov hide" id="cases"><button class="xB" type="button" data-x title="닫기">✕</button><div class="card" id="casesCard"></div></div>
 <div class="ov hide" id="quiz"><button class="xB" type="button" data-x title="닫기">✕</button><div class="card" id="quizCard"></div></div>
 <div class="ov hide" id="rank"><button class="xB" type="button" data-x title="닫기">✕</button><div class="card" id="rankCard"></div></div>
@@ -1889,7 +1893,16 @@ function quitRun(){
   running=false;paused=false;S.done=true;S=null;$('#big').style.display='none';toasts.innerHTML='';$('#bPause').innerHTML='<kbd>Space</kbd>일시정지';
   $('#end').classList.add('hide');$('#start').classList.remove('hide');buildStart();
 }
-$('#quitB').onclick=quitRun;
+$('#quitB').onclick=quitRun;$('#bQuit').onclick=quitRun;
+function exitGame(){
+  if(!confirm('게임을 끝낼까요?'))return;
+  running=false;paused=false;if(S)S.done=true;S=null;
+  ['shop','quiz','rank','cases','end','podium'].forEach(i=>$('#'+i).classList.add('hide'));
+  try{window.close()}catch(e){}
+  if(!$('#byeCh')&&PROMO.url)$('#byeBtns').insertAdjacentHTML('beforeend','<span id="byeCh">'+chanHtml()+'</span>');
+  $('#start').classList.remove('hide');buildStart();$('#bye').classList.remove('hide');
+}
+$('#exitBtn').onclick=exitGame;$('#byeBack').onclick=()=>$('#bye').classList.add('hide');
 setInterval(()=>{$('#quitB').style.display=S&&!S.done&&$('#start').classList.contains('hide')&&$('#end').classList.contains('hide')&&$('#podium').classList.contains('hide')?'block':'none'},250);
 /* ---------- 시작 / 루프 ---------- */
 const CHN={mj:'민재',hy:'형님'};
