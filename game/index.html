@@ -261,6 +261,13 @@ a.btn{text-decoration:none}
 .prep li small{color:var(--mut);font-weight:700;text-align:right}.pk{font-style:normal;font-weight:900;width:1.8rem;height:1.8rem;border-radius:50%;display:grid;place-items:center;font-size:1.1rem}.pk.ok{background:#166534;color:#bbf7d0}.pk.no{background:#b45309;color:#fff}
 .prep .pr{margin:.3rem 0;font-size:1.1rem;color:#bfdbfe}.prep .pv{margin:.5rem 0 0;font-size:1.25rem;font-weight:700}.pv.ok{color:var(--ok)}.pv.no{color:#fde68a}.prep .pb{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.5rem}
 @media (max-width:760px){.prep li{grid-template-columns:2rem 1fr}.prep li span,.prep li small{grid-column:2;text-align:left}}
+.planB{background:linear-gradient(180deg,#14532d,#0f3d22)!important;color:#e2e8f0!important;border:1px solid #4ade80!important}
+.planC{margin:.6rem 0;padding:1rem 1.2rem;border-radius:1.2rem;background:linear-gradient(180deg,#123524,#0d2a1c);border:1px solid #4ade80}.planC.dday{border-color:#fcd34d;background:linear-gradient(180deg,#4a3a0c,#2f2508)}
+.plh{display:flex;align-items:center;gap:1rem}.pld{font-size:2.4rem;font-weight:900;color:#fcd34d;white-space:nowrap}.plh span{display:flex;flex-direction:column;font-size:1.35rem}.plh small{color:var(--mut);font-weight:700;font-size:1.05rem}
+.plbar{height:.7rem;border-radius:1rem;background:#0b1220;margin:.7rem 0 .5rem;overflow:hidden}.plbar i{display:block;height:100%;background:linear-gradient(90deg,#4ade80,#fcd34d)}
+.plt{margin:.3rem 0;font-size:1.2rem;color:#d1fae5}.plt b{color:#86efac;margin-right:.4rem}
+.plb{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:.6rem;align-items:center}.plb .plx{margin-left:auto;opacity:.7}
+.plpick{display:flex;flex-direction:column;gap:.8rem;margin-top:1rem}.plpick .btn{font-size:1.4rem;padding:1.1rem}
 </style>
 </head>
 <body>
@@ -315,7 +322,7 @@ a.btn{text-decoration:none}
   <h1>마라톤 완주 챌린지</h1>
   <p class="sub2">페이스 · 에너지젤 · 급수 타이밍으로 부상 없이 완주하는 달리기 학습 게임</p>
   <div id="vsBox" class="case" style="display:none;border-left:.4rem solid #facc15;font-size:1.25rem;line-height:1.5"></div>
-  <div id="campBar"></div><div id="tourBar"></div>
+  <div id="campBar"></div><div id="tourBar"></div><div id="planBar"></div>
   <div id="hub"></div>
   <div class="cols">
     <div>
@@ -760,9 +767,9 @@ const chA=k=>SV.ch==='hy'?k.replace(/^mj/,'hy'):k;
 function ani(k,cls,dur){k=chA(k);const m=ANI[k];dur=(dur||m.n*.25)*(m.n<4?m.n/4:1);return `<i class="spa ${cls||''}" style="width:${Math.min(12,7.5*m.r).toFixed(1)}rem;background-image:url(${ART[k]});aspect-ratio:${m.r};background-size:${m.n*100}% 100%;animation:sqa ${dur||m.n*.25}s steps(${m.n},jump-none) infinite"></i>`}
 function rpgDo(kind,k,again0){
   const again=m=>{if($('#shop').classList.contains('hide'))buildStart();else again0(m)};
-  if(srvMode()){api(kind,{k}).then(j=>{sfx(k==='sleep'?'zz':kind==='rest'?'good':'ui');setPlayer(j.player);(j.ach||[]).forEach((id,i)=>setTimeout(()=>rewardPop(tx('popAch',tx('a_'+id)),ACHS[id]),i*1700));again()},e=>{syncState();again(errMsg(e))});return}
+  if(srvMode()){api(kind,{k}).then(j=>{sfx(k==='sleep'?'zz':kind==='rest'?'good':'ui');setPlayer(j.player);planRpg(kind,k);(j.ach||[]).forEach((id,i)=>setTimeout(()=>rewardPop(tx('popAch',tx('a_'+id)),ACHS[id]),i*1700));again()},e=>{syncState();again(errMsg(e))});return}
   const q=kind==='rest'?RPG.rest(SV.rpg,k,Date.now()):RPG.train(SV.rpg,k,Date.now());
-  if(q){if(kind==='rest'&&RPG.REST[k].price){if(SV.coins<RPG.REST[k].price)return again();SV.coins-=RPG.REST[k].price}SV.rpg=q;save()}again();
+  if(q){if(kind==='rest'&&RPG.REST[k].price){if(SV.coins<RPG.REST[k].price)return again();SV.coins-=RPG.REST[k].price}SV.rpg=q;save();planRpg(kind,k)}again();
 }
 function rpgCard(title,img,bg,sub,items,again,msg){
   const card=$('#shopCard');
@@ -1506,7 +1513,7 @@ function finish(why){
   let coinHtml='';
   if(S.demo)coinHtml='<p class="sub2">자동 시연은 표준 장비(쿠션 러닝화, 일반 젤)로 진행되며 코인을 받지 않습니다.</p>';
   else if(tr)coinHtml=`<p style="font-size:1.7rem;margin:.3rem 0"><span class="coin">훈련 보상 +${earn} 코인</span> · 보유 <span class="coinNow">${SV.coins}</span> 코인${ok?'':' (중도 포기: 보상 10%)'}</p>`;
-  if(ghostOn()){const v=vsVerdict(ok);S.vsHtml=v.html;S.vsTxt=v.txt;S.share=S.share.replace('] ','] '+v.txt);coinHtml+=v.html}if(GHOST&&GHOST.camp!=null&&!S.demo)coinHtml+=campResult(ok);
+  if(ghostOn()){const v=vsVerdict(ok);S.vsHtml=v.html;S.vsTxt=v.txt;S.share=S.share.replace('] ','] '+v.txt);coinHtml+=v.html}if(GHOST&&GHOST.camp!=null&&!S.demo)coinHtml+=campResult(ok);if(!S.demo)coinHtml+=planAfterRun(ok,T,tr);
   html=html.replace('</h1>','</h1>'+coinHtml);
   html+=`<div style="display:flex;gap:.8rem;margin-top:1.4rem;flex-wrap:wrap"><button class="btn pri" id="againBtn">${tr?'훈련·대회 선택':'다시 도전'}</button><button class="btn" id="shopBtn2">상점 (${SV.coins} 코인)</button><button class="btn vsBtn" style="display:none;border-color:#facc15;color:#facc15">친구에게 도전장 보내기</button><button class="btn" id="shareBtn">결과 공유 문구 복사</button><button class="btn" id="caseBtn2">실제 사례 전체 보기</button>${SUPA.url?'<button class="btn" id="rankBtn2">랭킹 보기</button>':''}${chanHtml()}</div><p class="disc" id="dbStat"></p><p class="disc">게임은 학습용 단순화 모델이며 개인차가 큽니다. 의학적 조언이 아닙니다.</p>`;
   $('#endCard').innerHTML=html;
@@ -2049,6 +2056,50 @@ function campHome(){
   const e=$('#campBar');if(e){e.innerHTML=campBarHtml();$('#campBtn').onclick=()=>openCamp()}
   if(campBack&&!S&&!NET.starting){campBack=false;setTimeout(()=>openCamp(),0)}
 }
+/* ---------- 대회 신청: 대회 날까지 남은 일수 동안 훈련·보강운동·휴식으로 준비한다 (진행 상황은 이 기기에 저장, 계산과 무관) ---------- */
+Object.assign(TXK,[/*KO<*/{plBtn:'📅 대회 신청하기',plBtnS:'대회 날까지 훈련·보강운동·휴식으로 준비하고 기록에 도전',plT:'대회 신청',plSub:'대회를 신청하면 준비 기간이 시작됩니다. 훈련 달리기, 보강운동, 잠자기를 한 번 할 때마다 하루가 지나갑니다. 대회 날에는 쌓인 능력치와 남은 피로도로 달립니다.',plPick:'{0} · 준비 {1}일',plD:'D-{0}',plDday:'D-DAY',plHead:'{0} 준비 중',plStat:'달리기 {0} · 보강 {1} · 휴식 {2}',plTip:'오늘 추천',tipRest:'피로도가 높아요. 오늘은 잠자기로 회복하세요.',tipTaper:'대회 직전입니다. 가벼운 이지런이나 휴식으로 피로를 빼세요.',tipGym:'보강운동으로 하체·코어·종아리를 키우세요.',tipRun:'훈련 달리기로 지구력을 쌓으세요.',tipRace:'오늘이 대회 날입니다! 지금 피로도는 {0}입니다.',plRun:'훈련 달리기',plGym:'보강운동',plRest:'휴식',plGo:'🏁 대회 출발',plCancel:'신청 취소',plCancelQ:'대회 신청을 취소할까요? 쌓은 능력치는 그대로 남습니다.',plDay:'📅 하루가 지났습니다 · 대회까지 {0}',plDone:'🏁 {0} 대회 결과',plPrep:'준비 {0}일: 달리기 {1}회 · 보강 {2}회 · 휴식 {3}회',plGrow:'성장: 하체 {0}→{1} · 코어 {2}→{3} · 종아리 {4}→{5} · 지구력 {6}→{7}',plFaster:'이전 최고 기록보다 {0} 단축!',plSlower:'이전 최고 기록보다 {0} 늦었습니다. 대회 전 피로도와 보급을 점검해 보세요.',plFirst:'이 종목 첫 완주 기록입니다. 다음 대회에서 이 기록을 깨 보세요.',plDnf:'완주하지 못했습니다. 다시 신청해 준비 기간을 더 잘 써 보세요.',plClose:'닫기'}/*>KO*/,{}][0]);
+Object.assign(TXE,{plBtn:'📅 Enter a race',plBtnS:'Train, strengthen and rest until race day, then go for a record',plT:'Enter a race',plSub:'Entering a race starts a build-up period. Each training run, strength session or night of sleep uses one day. On race day you run with the stats you built and the fatigue you have left.',plPick:'{0} · {1} days to prepare',plD:'D-{0}',plDday:'RACE DAY',plHead:'Preparing for {0}',plStat:'Runs {0} · Strength {1} · Rest {2}',plTip:'Today',tipRest:'Fatigue is high. Sleep and recover today.',tipTaper:'Race is close. Keep it to an easy run or rest to shed fatigue.',tipGym:'Do a strength session for legs, core and calves.',tipRun:'Do a training run to build endurance.',tipRace:'Race day! You start with fatigue {0}.',plRun:'Training run',plGym:'Strength',plRest:'Rest',plGo:'🏁 Start the race',plCancel:'Cancel entry',plCancelQ:'Cancel this race entry? The stats you built stay.',plDay:'📅 A day has passed · {0} to race day',plDone:'🏁 {0} race result',plPrep:'{0} days of build-up: {1} runs · {2} strength · {3} rest',plGrow:'Growth: legs {0}→{1} · core {2}→{3} · calves {4}→{5} · endurance {6}→{7}',plFaster:'{0} faster than your previous best!',plSlower:'{0} slower than your previous best. Check your fatigue and fuelling before the race.',plFirst:'Your first finish at this distance. Beat it at your next race.',plDnf:'You did not finish. Enter again and use the build-up better.',plClose:'Close'});
+const PLAN_DAYS={'10k':7,half:10,full:14};let planRace=false;
+function planSt(){const s=RPG.stOf(SV.rpg,Date.now());return {fat:s.fat,leg:s.leg,core:s.core,calf:s.calf,end:s.end}}
+function planD(p){return p.left>0?tx('plD',p.left):tx('plDday')}
+function planTip(p){const f=planSt().fat;if(p.left<=0)return tx('tipRace',f);if(f>=60)return tx('tipRest');if(p.left<=2)return tx('tipTaper');return p.gyms*2<p.runs?tx('tipGym'):tx('tipRun')}
+function planBarHtml(){const p=SV.plan;
+  if(!p||!MODES[p.m])return `<button class="btn campB planB" id="planBtn">${tx('plBtn')}<small>${tx('plBtnS')}</small></button>`;
+  const done=p.total-p.left;
+  return `<div class="planC${p.left<=0?' dday':''}"><div class="plh"><b class="pld">${planD(p)}</b><span><b>${tx('plHead',MODES[p.m].name)}</b><small>${tx('plStat',p.runs,p.gyms,p.rests)}</small></span></div>
+  <div class="plbar"><i style="width:${Math.round(done/p.total*100)}%"></i></div>
+  <p class="plt"><b>${tx('plTip')}</b> ${planTip(p)}</p>
+  <div class="plb">${p.left<=0?`<button class="btn pri" id="plGo">${tx('plGo')}</button>`:`<button class="btn mini" id="plRun">🏃 ${tx('plRun')}</button><button class="btn mini" id="plGym">💪 ${tx('plGym')}</button><button class="btn mini" id="plRest">😴 ${tx('plRest')}</button>`}<button class="btn mini plx" id="plCancel">${tx('plCancel')}</button></div></div>`}
+function planSet(m){cfg.m=m;applyCfg();buildStart()}
+function planHome(){
+  if(!S&&!NET.starting)planRace=false;
+  const e=$('#planBar');if(!e)return;e.innerHTML=planBarHtml();const p=SV.plan,on=(id,f)=>{const b=$('#'+id);if(b)b.onclick=f};
+  on('planBtn',openPlan);
+  on('plRun',()=>{planSet(p.left<=3?'t5':p.m==='full'?'t25':p.m==='half'?'t10':'t5');$('#goBtn').scrollIntoView({behavior:'smooth',block:'center'})});
+  on('plGym',()=>openGym());on('plRest',()=>openRest());
+  on('plCancel',()=>{if(confirm(tx('plCancelQ'))){SV.plan=null;save();planHome()}});
+  on('plGo',()=>{cfg.m=p.m;if(p.m==='full'&&COURSES[p.c])cfg.c=p.c;applyCfg();buildStart();planRace=true;$('#goBtn').click()});
+}
+function openPlan(){
+  const card=$('#quizCard');$('#quiz').classList.remove('hide');
+  card.innerHTML=`<h1>${tx('plT')}</h1><p class="sub2">${tx('plSub')}</p><div class="plpick">${Object.keys(PLAN_DAYS).map(m=>`<button class="btn" data-pl="${m}">${tx('plPick',MODES[m].name,PLAN_DAYS[m])}</button>`).join('')}</div><div style="margin-top:1.2rem"><button class="btn" id="closePlan">${tx('plClose')}</button></div>`;
+  $('#closePlan').onclick=()=>$('#quiz').classList.add('hide');
+  card.querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>{const m=b.dataset.pl;SV.plan={m,c:cfg.c&&cfg.c!=='std'?cfg.c:'seoul',total:PLAN_DAYS[m],left:PLAN_DAYS[m],runs:0,gyms:0,rests:0,st0:planSt()};save();sfx('buy');$('#quiz').classList.add('hide');buildStart()});
+}
+function planTick(kind){const p=SV.plan;if(!p||p.left<=0)return false;p.left--;p[kind]=(p[kind]||0)+1;save();return true}
+function planRpg(kind,k){if(kind==='train')planTick('gyms');else if(kind==='rest'&&k==='sleep')planTick('rests')}
+function planAfterRun(ok,T,tr){
+  const m=cfg.m;SV.best=SV.best||{};const prev=SV.best[m];
+  if(ok&&!tr&&(!prev||T<prev)){SV.best[m]=T;save()}
+  const p=SV.plan;if(!p)return '';
+  const box=h=>`<div class="aftr" style="text-align:center">${h}</div>`;
+  if(planRace&&m===p.m){planRace=false;const a=p.st0||{},b=planSt();SV.plan=null;save();
+    let v;if(!ok)v=`<b style="color:var(--bad)">${tx('plDnf')}</b>`;else if(!prev)v=`<b style="color:#fcd34d">${tx('plFirst')}</b>`;else if(T<prev)v=`<b style="color:var(--ok);font-size:1.5rem">${tx('plFaster',fmtT(prev-T))}</b>`;else v=`<b style="color:#fde68a">${tx('plSlower',fmtT(T-prev))}</b>`;
+    return box(`<p style="justify-content:center"><b style="color:#fcd34d;font-size:1.5rem">${tx('plDone',MODES[m].name)}</b></p><p style="justify-content:center">${tx('plPrep',p.total,p.runs,p.gyms,p.rests)}</p><p style="justify-content:center">${tx('plGrow',a.leg||0,b.leg,a.core||0,b.core,a.calf||0,b.calf,a.end||0,b.end)}</p><p style="justify-content:center">${v}</p>`)}
+  if(planTick('runs'))return box(`<p style="justify-content:center"><b style="color:#93c5fd">${tx('plDay',planD(p))}</b></p>`);
+  return '';
+}
+
 /* ---------- 코스 둘러보기: 실제 대회 코스의 명소와 고저를 미리 보고, 달리는 동안 길가 표지판으로 만난다 (화면 표현만, 계산과 무관) ---------- */
 const LANDKM={seoul:[0,2,6,14,15,26,30,36,42.195],chuncheon:[0,4,10,20,26,28,42.195],jtbc:[0,5,8,11,13,16,26,32,42.195]};
 const LANDK=[/*KO<*/{seoul:['광화문광장 출발','숭례문','청계천','흥인지문(동대문)','동대문디자인플라자','어린이대공원','서울숲','잠실대교','잠실종합운동장 도착'],
@@ -2180,7 +2231,7 @@ function buildStart(){
   $('#courseBox').style.display=cfg.m==='full'?'block':'none';
   optBtns($('#optC'),COURSES,'c',(o,k)=>`${o.name}<small>${k==='std'?'가상 · 평탄':['boston','nyc','london'].includes(k)?'세계 3대':'국내 대회'}</small>`);
   $('#courseDesc').textContent=COURSES[cfg.c].desc+(cfg.c==='std'?'':' (고저는 게임용으로 단순화)')+(SIM.hillsOf(cfg.m,cfg.c,4).some(h=>h[2]>0)?' · 언덕 구간: '+SIM.hillsOf(cfg.m,cfg.c,4).filter(h=>h[2]>0).map(h=>h[0]+'km').join(', '):'');
-  hubBind();campHome();$('#prep').innerHTML=prepHtml(cfg.m);prepBind($('#prep'));$('#tourBar').innerHTML=tourBarHtml();$('#tourBtn').onclick=()=>openTour();
+  hubBind();campHome();planHome();$('#prep').innerHTML=prepHtml(cfg.m);prepBind($('#prep'));$('#tourBar').innerHTML=tourBarHtml();$('#tourBtn').onclick=()=>openTour();
   $('#promo').innerHTML=chanHtml();
   $('#mission').innerHTML=missionHtml();$('#quizBtn').onclick=openQuiz;if($('#rankBtn'))$('#rankBtn').onclick=openRank;
   $('#nick').addEventListener('input',e=>{SV.nick=e.target.value.trim().slice(0,12)||'러너';save()});
