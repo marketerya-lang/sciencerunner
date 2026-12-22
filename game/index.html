@@ -212,6 +212,7 @@ a.btn{text-decoration:none}
 .xB{position:fixed;right:1rem;top:1rem;z-index:61;width:3.8rem;height:3.8rem;border-radius:50%;border:2px solid #fff;background:#e11d48;color:#fff;font-size:1.8rem;font-weight:900;cursor:pointer;pointer-events:auto;padding:0;box-shadow:0 .3rem 1rem rgba(0,0,0,.5)}
 #quitB{right:.6rem;top:calc(42% + 4.2rem);width:3.4rem;height:3.4rem;font-size:1.4rem;border-width:1px;background:rgba(9,15,28,.8);z-index:4;display:none}
 @media (orientation:landscape) and (min-width:900px){.sndB{top:auto;bottom:.8rem;right:auto;left:.8rem}#quitB{top:auto;bottom:.8rem;right:auto;left:4.8rem}}
+.toast{transition:opacity .6s ease,transform .6s ease}.toast.out{opacity:0;transform:translateY(-.8rem);pointer-events:none}
 </style>
 </head>
 <body>
@@ -317,8 +318,8 @@ a.btn{text-decoration:none}
   <p class="disc">게임은 학습을 위해 단순화된 모델이며 개인차가 큽니다. 의학적 조언이 아닙니다. 실제 대회에서는 훈련 중 검증한 전략만 사용하세요.</p>
 </div></div>
 
-<div class="ov hide" id="podium"><canvas id="conf" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none"></canvas><div class="card" id="podCard" style="position:relative"></div></div>
-<div class="ov hide" id="end"><div class="card" id="endCard"></div></div>
+<div class="ov hide" id="podium"><button class="xB" type="button" data-x title="닫기">✕</button><canvas id="conf" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none"></canvas><div class="card" id="podCard" style="position:relative"></div></div>
+<div class="ov hide" id="end"><button class="xB" type="button" data-x title="닫기">✕</button><div class="card" id="endCard"></div></div>
 <div class="ov hide" id="cases"><button class="xB" type="button" data-x title="닫기">✕</button><div class="card" id="casesCard"></div></div>
 <div class="ov hide" id="quiz"><button class="xB" type="button" data-x title="닫기">✕</button><div class="card" id="quizCard"></div></div>
 <div class="ov hide" id="rank"><button class="xB" type="button" data-x title="닫기">✕</button><div class="card" id="rankCard"></div></div>
@@ -811,7 +812,7 @@ function drain(){const ev=S.ev.splice(0);for(const e of ev){const f=EVT[e[0]];if
 function tick(){if(S.over)return;const _t0=S.target;bot(1);if(S.demo){if(S.botT==null)S.botT=S.target;const _n=performance.now();if(Math.abs(S.target-S.botT)>=5&&_n-(S.botFl||0)>1300){const up=S.target<S.botT;float((up?'스피드 업!':'페이스 다운')+(PORT?'':' '+fmtP(S.target)+'/km'),up?'#fb7185':'#7dd3fc');S.botT=S.target;S.botFl=_n}}SIM.step(S);drain();if(S.end)finish(S.end)}
 function doAct(code){
   if(!S||!running||S.over)return;if(paused&&code!=='u'&&code!=='d')return;
-  const ok=SIM.act(S,code);drain();
+  toastHurry();const ok=SIM.act(S,code);drain();
   if(code==='u')float(ok?'스피드 업!'+(PORT?'':' '+fmtP(S.target)+'/km'):'더 빠르게는 안 돼요','#fb7185');
   else if(code==='d')float(ok?'페이스 다운'+(PORT?'':' '+fmtP(S.target)+'/km'):'더 느리게는 안 돼요','#7dd3fc');
   else if(code==='c')float(ok?'보폭 줄임 · 케이던스 '+Math.round(SIM.cadOf(S)):'더 줄일 수 없어요','#c4b5fd');
@@ -844,6 +845,8 @@ function bot(dt){
 
 /* ---------- 토스트 ---------- */
 const toasts=$('#toasts');
+function toastOut(el,ms){clearTimeout(el._t);el._due=performance.now()+ms;el._t=setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),600)},ms)}
+function toastHurry(){const n=performance.now();[...toasts.children].forEach(el=>{if(el._due&&el._due-n>1200&&!el.classList.contains('bad'))toastOut(el,1200)})}
 function toast(id,title,body,kind,caseId){
   if(!running&&!S)return;
   if(S.shown[id]&&S.shown[id]>S.t-(/^(nost|nogel)$/.test(id)?120:600))return;
@@ -854,8 +857,8 @@ function toast(id,title,body,kind,caseId){
   el.innerHTML=`<h4>${title}</h4><p>${body}</p>${src}`;
   toasts.prepend(el);
   while(toasts.children.length>3)toasts.lastChild.remove();
-  el.onclick=()=>el.remove();
-  setTimeout(()=>el.remove(),/^(nost|nogel|offl)$/.test(id)?2500:PORT?6000:11000);
+  el.onclick=()=>toastOut(el,0);
+  toastOut(el,/^(nost|nogel|offl)$/.test(id)?1800:(kind==='bad'?7000:kind==='warn'?5500:4200)*(PORT?.8:1));
 }
 const floats=[];
 function float(text,color){fxAction(color);sfx(SNDCOL[color]);if(floats.length&&floats[floats.length-1].life<.25)floats.forEach(f=>f.life+=.44);if(floats.length>5)floats.shift();floats.push({text,color,y:0,life:0})}
@@ -1875,8 +1878,8 @@ addEventListener('keydown',e=>{if(e.key==='m'||e.key==='M'){if(!/INPUT|TEXTAREA/
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.sndB');if(b){sndSet(!SND.on);return}if(e.target.closest&&e.target.closest('.btn,.vid,.ch')&&!e.target.closest('#bar'))sfx('tap')},true);
 SND.timer=setInterval(musTick,80);
 document.querySelectorAll('.sndB').forEach(b=>{b.textContent=SND.on?'🔊':'🔇'});
-function topModal(){return ['shop','quiz','rank','cases'].map(i=>$('#'+i)).find(e=>e&&!e.classList.contains('hide'))}
-function closeModal(o){const b=o&&o.querySelector('.card [id^=close]');if(b)b.click();else if(o)o.classList.add('hide')}
+function topModal(){return ['shop','quiz','rank','cases','end','podium'].map(i=>$('#'+i)).find(e=>e&&!e.classList.contains('hide'))}
+function closeModal(o){const b=o&&o.querySelector('.card [id^=close],#againBtn,#againP');if(b)b.click();else if(o)o.classList.add('hide')}
 document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('[data-x]');if(x)closeModal(x.parentNode)});
 addEventListener('keydown',e=>{if(e.key==='Escape'){const o=topModal();if(o){e.preventDefault();closeModal(o)}}});
 function quitRun(){
