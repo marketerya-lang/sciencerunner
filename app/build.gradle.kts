@@ -5,7 +5,7 @@ plugins {
 
 android {
     namespace = "com.marketerya.marathon"
-    compileSdk = 35
+    compileSdk = 36
     defaultConfig {
         applicationId = "com.marketerya.marathon"
         minSdk = 26
