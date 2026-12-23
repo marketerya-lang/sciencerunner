@@ -343,6 +343,8 @@ body:has(#start:not(.hide)) button.sndB{display:none}
 .rcq{display:grid;gap:.4rem}.rcq a,.rcin{display:flex;align-items:center;min-height:3rem;text-decoration:none;justify-content:flex-start;text-align:left;font-size:1.12rem}.rcin{margin-top:.6rem;justify-content:center;border-color:#f43f5e!important;color:#fda4af!important}
 .stv{margin:.2rem 0 1rem;padding:1rem;border-radius:1rem;border:2px solid #fc4c02;background:rgba(252,76,2,.1)}.stv h3{margin:0 0 .4rem;font-size:1.4rem}.stv p{margin:.3rem 0;font-size:1.12rem;line-height:1.5}
 .stB{background:#fc4c02!important;border-color:#fc4c02!important;color:#fff!important;font-weight:900;min-height:3.4rem;font-size:1.25rem}.stOn{font-weight:800;color:#fdba74}
+.hcv{margin:.2rem 0 1rem;padding:1rem;border-radius:1rem;border:2px solid #22c55e;background:rgba(34,197,94,.1)}.hcv h3{margin:0 0 .4rem;font-size:1.4rem}.hcv p{margin:.3rem 0;font-size:1.12rem;line-height:1.5}
+.hcB{background:#16a34a!important;border-color:#16a34a!important;color:#fff!important;font-weight:900;min-height:3.4rem;font-size:1.25rem;width:100%}.hcOn{font-weight:800;color:#86efac}
 </style>
 </head>
 <body>
@@ -1674,7 +1676,7 @@ function api(a,body){
 }
 function setPlayer(p){
   if(!p)return;NET.on=true;
-  SV.coins=p.coins;SV.shoe=SHOES[p.shoe]?p.shoe:'gomu';SV.shoes=p.shoes||['gomu'];SV.gels=Object.assign({basic:0,normal:0,prem:0,caf:0},p.gels||{});SV.belt=!!p.belt;SV.quiz=p.quiz||{};if(p.wx)SV.wx=p.wx;if(p.strava){SV.strava=p.strava;setTimeout(stravaAuto,0)}if(p.week){SV.week=p.week;if(typeof homeBind==='function'&&!document.querySelector('#rlMsg.ok'))try{homeBind()}catch(e){}}if(p.meta){SV.meta=p.meta;SV.today=p.today;SV.feat=p.feat}if(p.rpg){SV.rpg=Object.assign({},p.rpg,{at:Date.now()})}save();
+  SV.coins=p.coins;SV.shoe=SHOES[p.shoe]?p.shoe:'gomu';SV.shoes=p.shoes||['gomu'];SV.gels=Object.assign({basic:0,normal:0,prem:0,caf:0},p.gels||{});SV.belt=!!p.belt;SV.quiz=p.quiz||{};if(p.wx)SV.wx=p.wx;if(p.strava){SV.strava=p.strava;setTimeout(stravaAuto,0)}if(HC.app&&!HC.st)setTimeout(hcAuto,0);if(p.week){SV.week=p.week;if(typeof homeBind==='function'&&!document.querySelector('#rlMsg.ok'))try{homeBind()}catch(e){}}if(p.meta){SV.meta=p.meta;SV.today=p.today;SV.feat=p.feat}if(p.rpg){SV.rpg=Object.assign({},p.rpg,{at:Date.now()})}save();
   document.querySelectorAll('.coinNow').forEach(e=>e.textContent=SV.coins);
   const b=$('#shopBtn2');if(b)b.textContent='Shop ('+SV.coins+' coins)';
 }
@@ -2385,7 +2387,7 @@ function openReady(){
   const cv=$('#rsCv');let r=rsDraw(cv);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if($('#rsCv')===cv)r=rsDraw(cv)});
   $('#rsMsg').textContent=r.miss.length?tx('rsMiss',r.miss.join(', ')):tx('rsAll');
   const blob=()=>new Promise(res=>cv.toBlob(res,'image/png'));
-  const dl=b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='readyshot.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+  const dl=b=>{if(nativeSave(b,'readyshot.png'))return;const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='readyshot.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
   $('#rsSave').onclick=()=>blob().then(dl);
   $('#rsShare').onclick=()=>blob().then(b=>{const f=new File([b],'readyshot.png',{type:'image/png'}),d={files:[f],text:tx('rsTxt',r.race)+' '+PROMO.game};if(navigator.canShare&&navigator.canShare(d))navigator.share(d).catch(()=>{});else dl(b)});
   if(r.miss.length){$('#rsShop').classList.remove('hide');$('#rsShop').onclick=()=>{shopTab=!SIM.makeBag(SV.gels,SV.belt).length?'gel':'gear';$('#quiz').classList.add('hide');openShop()}}
@@ -2454,10 +2456,10 @@ function weekHtml(){
 }
 function realHtml(){
   if(!srvMode()||!NET.on)return '';
-  return `<div class="hub rl">${weekHtml()}${stravaHtml()}<h3>${tx('rlT')}</h3><p>${tx('rlD',(SV.week||{}).rc||25,(SV.week||{}).rmax||750,(SV.week||{}).rxp||2)}</p><label class="btn rlB" for="rlFile">${tx('rlBtn')}</label><input type="file" id="rlFile" accept=".fit,.gpx,.tcx,application/gpx+xml,application/octet-stream" class="hide"><p class="rlM" id="rlMsg" role="status"></p><p class="disc">${tx('rlHow')}<br>🔒 ${tx('rlPriv')}</p></div>`;
+  return `<div class="hub rl">${weekHtml()}${hcHtml()}${stravaHtml()}<h3>${tx('rlT')}</h3><p>${tx('rlD',(SV.week||{}).rc||25,(SV.week||{}).rmax||750,(SV.week||{}).rxp||2)}</p><label class="btn rlB" for="rlFile">${tx('rlBtn')}</label><input type="file" id="rlFile" accept=".fit,.gpx,.tcx,application/gpx+xml,application/octet-stream" class="hide"><p class="rlM" id="rlMsg" role="status"></p><p class="disc">${tx('rlHow')}<br>🔒 ${tx('rlPriv')}</p></div>`;
 }
 function realBind(){
-  const box=$('#realBox');if(!box)return;box.innerHTML=realHtml();stravaBind();const f=$('#rlFile');if(!f)return;
+  const box=$('#realBox');if(!box)return;box.innerHTML=realHtml();stravaBind();hcBind();const f=$('#rlFile');if(!f)return;
   const say=(t,ok)=>{const m=$('#rlMsg');if(m){m.textContent=t;m.className='rlM '+(ok?'ok':ok===false?'bad':'')}};
   f.onchange=()=>{const file=f.files&&f.files[0];f.value='';if(!file)return;say(tx('rlBusy'));
     realRead(file).then(r=>{if(!r)return say(tx('rl_bad_file'),false);
@@ -2536,7 +2538,7 @@ function openPlq(d){
   $('#crName').value=(SV.crew&&SV.crew.name)||'';$('#crName').oninput=e=>{SV.crew=Object.assign({},SV.crew,{name:e.target.value.replace(/[<>]/g,'').slice(0,20)});try{save()}catch(x){}redraw()};
   $('#crFile').onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';crewLogoSet(f,ok=>{$('#crMsg').textContent=tx(ok?'crNote':'crBad');redraw()})};
   $('#crDel').onclick=()=>{SV.crew=Object.assign({},SV.crew,{logo:''});try{save()}catch(x){}redraw()};
-  const blob=()=>new Promise(res=>cv.toBlob(res,'image/png')),dl=b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='plaque-'+d+'-'+x.tier+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+  const blob=()=>new Promise(res=>cv.toBlob(res,'image/png')),dl=b=>{if(nativeSave(b,'plaque-'+d+'-'+x.tier+'.png'))return;const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='plaque-'+d+'-'+x.tier+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
   $('#pqSave').onclick=()=>blob().then(dl);
   $('#pqShare').onclick=()=>blob().then(b=>{const f=new File([b],'plaque.png',{type:'image/png'}),o={files:[f],text:tx('pqTxt',tx('pd_'+d),tx('pt_'+x.tier),fmtT(x.T))+' '+PROMO.game};if(navigator.canShare&&navigator.canShare(o))navigator.share(o).catch(()=>{});else dl(b)});
 }
@@ -2606,6 +2608,52 @@ function stravaBind(){
   if(sy)sy.onclick=()=>stravaSync(false);
   if(off)off.onclick=()=>{if(!confirm(tx('stAsk')))return;api('strava_unlink').then(j=>{STV.msg=tx('stUnlinked');STV.ok=null;setPlayer(j.player);homeBind()},e=>stSay(stErr(e),false))};
 }
+/* ---------- 헬스 커넥트 (안드로이드 앱 안에서만): 삼성 헬스 등의 달리기 기록을 자동으로 가져온다 ---------- */
+Object.assign(TXK,[,{}][0]);
+Object.assign(TXE,{hcT:'Samsung Health · Health Connect sync',hcD:'Allow it once and runs that Samsung Health, Garmin, COROS and others share with Health Connect arrive automatically. No file to upload.',hcBtn:'Connect Health Connect',hcOn:'✅ Health Connect connected · your runs are imported automatically',hcSync:'Import now',hcBusy:'Importing runs from Health Connect…',hcOk:'{0} run(s) verified · {1} km · +{2} coins',hcNone:'No new runs to import.',hcSkip:' ({0} run(s) not eligible for rewards were skipped)',hcUp:'The Health Connect app needs to be installed or updated.',hcUpBtn:'Install · update Health Connect',hcNo:'Health Connect is not available on this device. Please upload an activity file instead.',hcDeny:'Both exercise and distance access must be allowed.',hcErr:'Could not read your runs. Please try again later.',hcNote:'Only the start time, duration and distance of running workouts are read. Routes (location) and heart rate are not read, and manually entered workouts are not imported. In Samsung Health, turn on sharing of exercise and distance under Settings → Health Connect.'});
+const HC={app:typeof window.AndroidHC==='object'&&!!window.AndroidHC,st:'',ok:false,msg:'',good:null,busy:false,last:0};
+function hcSay(t,good){HC.msg=t;HC.good=good;const m=$('#hcMsg');if(m){m.textContent=t;m.className='rlM '+(good?'ok':good===false?'bad':'')}}
+function hcHtml(){
+  if(!HC.app||!HC.st)return '';
+  const body=HC.st==='none'?`<p>${tx('hcNo')}</p>`:HC.st==='update'?`<p>${tx('hcUp')}</p><button type="button" class="btn hcB" id="hcUp">${tx('hcUpBtn')}</button>`:HC.ok?`<p class="hcOn">${tx('hcOn')}</p><button type="button" class="btn hcB" id="hcSync">${tx('hcSync')}</button>`:`<p>${tx('hcD')}</p><button type="button" class="btn hcB" id="hcGo">${tx('hcBtn')}</button>`;
+  return `<div class="hcv"><h3>⌚ ${tx('hcT')}</h3>${body}<p class="rlM ${HC.good?'ok':HC.good===false?'bad':''}" id="hcMsg" role="status">${HC.msg}</p><p class="disc">${tx('hcNote')}</p></div>`;
+}
+function hcRead(quiet){if(!HC.app||!HC.ok||HC.busy)return;HC.busy=true;HC.last=Date.now();HC.quiet=!!quiet;if(!quiet)hcSay(tx('hcBusy'));try{AndroidHC.read(7)}catch(e){HC.busy=false}}
+/* 읽어 온 기록을 한 건씩 서버에 보내 검사·보상받는다 (한 번에 최대 5건) */
+function hcSend(runs){
+  const seen=new Set(SV.hcSeen||[]),todo=(runs||[]).filter(r=>r&&!seen.has(r.t0)&&Array.isArray(r.pts)).slice(0,5),R=[];let skip=0;
+  const mark=t=>{seen.add(t);SV.hcSeen=Array.from(seen).slice(-80);try{save()}catch(e){}};
+  const fin=()=>{HC.busy=false;const lv0=HC.lv0;
+    if(R.length)SV.realLog=R.map(r=>({t0:r.t0,km:r.km,sec:r.sec})).reverse().concat(SV.realLog||[]).slice(0,20);
+    const km=R.reduce((a,r)=>a+r.km,0),got=R.reduce((a,r)=>a+r.got,0);
+    if(R.length){HC.msg=tx('hcOk',R.length,km.toFixed(2),got)+(skip?tx('hcSkip',skip):'');HC.good=true}else if(!HC.quiet){HC.msg=tx('hcNone')+(skip?tx('hcSkip',skip):'');HC.good=null}
+    try{save()}catch(e){}hubBind();homeBind();if(!R.length)return;
+    const pops=[[tx('rlPop'),got]];R.forEach(r=>{if(r.wkBonus)pops.push([tx('wkPop'),r.wkBonus.coins]);(r.plq||[]).forEach(q=>pops.push([tx('pqPop',tx('pd_'+q.d)+' '+tx('pt_'+q.tier)),q.coins,q.d]))});
+    pops.forEach((x,i)=>setTimeout(()=>{rewardPop(x[0],x[1]);if(i)sfx('lvl')},i*1700));
+    const lastP=pops.filter(x=>x[2]).pop();if(lastP)setTimeout(()=>openPlq(lastP[2]),pops.length*1700);
+    if(lvNow()>lv0)sfx('lvl');lvBuild()};
+  HC.lv0=lvNow();
+  const next=i=>{if(i>=todo.length)return fin();const r=todo[i];
+    api('real',{t0:r.t0,pts:r.pts}).then(j=>{mark(r.t0);R.push(j);setPlayer(j.player);next(i+1)},
+      e=>{if(e&&e.status&&e.status<500&&e.status!==429&&e.status!==401){mark(r.t0);skip++;next(i+1)}else fin()})};
+  next(0);
+}
+window.__hc=(kind,d)=>{d=d||{};
+  if(kind==='status'){HC.st=d.st||'none';HC.ok=!!d.ok;if(typeof homeBind==='function')try{homeBind()}catch(e){}if(HC.ok&&NET.on&&Date.now()-HC.last>600000)hcRead(true)}
+  else if(kind==='perm'){HC.ok=!!d.ok;if(HC.ok){hcSay('',null);homeBind();hcRead(false)}else hcSay(tx('hcDeny'),false)}
+  else if(kind==='runs'){if(d.error){HC.busy=false;if(d.error==='perm'){HC.ok=false;homeBind()}else if(!HC.quiet)hcSay(tx('hcErr'),false);return}hcSend(d.runs)}
+};
+function hcBind(){
+  const go=$('#hcGo'),sy=$('#hcSync'),up=$('#hcUp');
+  if(go)go.onclick=()=>{try{AndroidHC.request()}catch(e){}};
+  if(sy)sy.onclick=()=>hcRead(false);
+  if(up)up.onclick=()=>{try{AndroidHC.install()}catch(e){}};
+}
+/* 서버 상태를 받은 뒤 한 번 상태를 묻는다 (돌아올 때마다 다시 묻는다) */
+function hcAuto(){if(HC.app)try{AndroidHC.status()}catch(e){}}
+if(HC.app)document.addEventListener('visibilitychange',()=>{if(!document.hidden)hcAuto()});
+/* 앱 안에서는 이미지를 사진첩에 저장한다 */
+function nativeSave(blob,name){if(!HC.app||!AndroidHC.saveImage)return false;const fr=new FileReader();fr.onload=()=>{try{AndroidHC.saveImage(String(fr.result),name)}catch(e){}};fr.readAsDataURL(blob);return true}
 function buildStart(){
   cfg.lock=0;applyCfg();
   const pick=t=>Object.fromEntries(Object.entries(MODES).filter(([k,v])=>!!v.train===t));
