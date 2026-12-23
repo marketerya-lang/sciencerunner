@@ -3,6 +3,8 @@ on:
   push:
     branches: [android-app]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -15,8 +17,21 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.13
+      # 시험용 서명 키를 빌드 사이에 유지해, 새 시험판을 기존 설치 위에 덮어 설치할 수 있게 한다
+      - uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: debug-keystore-v1
       - run: gradle --no-daemon assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: marathon-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+      # 휴대폰에서 바로 받을 수 있게 시험판 릴리스에 올린다
+      - run: |
+          cp app/build/outputs/apk/debug/app-debug.apk marathon-challenge-test.apk
+          gh release delete android-test --yes --cleanup-tag || true
+          sleep 5
+          gh release create android-test marathon-challenge-test.apk --prerelease --target android-app --title "마라톤 완주 챌린지 안드로이드 시험판" --notes "헬스 커넥트 연동 시험용 APK입니다. Play 스토어 정식 버전이 아닙니다."
+        env:
+          GH_TOKEN: ${{ github.token }}
