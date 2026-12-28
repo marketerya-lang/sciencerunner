@@ -82,6 +82,10 @@ const HILLS={t5:[[2,2.6,3],[2.6,3.2,-3]],t10:[[6,6.8,3],[6.8,7.6,-3]],t25:[[10,1
 function hillsOf(m,course,v){if(m==='full'&&course!=='std')return COURSES[course].hills;return v>=4?HILLS[m]||[]:[]}
 /* 오르막에서는 보폭을 줄여 잔발로 가야 한다: 경사 1%마다 적정 케이던스 +2% */
 const cadTarget=S=>cadOpt(S.target)*(S.E.hc&&S.grade>0?1+0.02*S.grade:1);
+/* 비정상적인 케이던스 방지(v5부터): 러너 레벨마다 상한이 있다. 언덕 등 적정값이 높은 구간은 적정값+4까지 허용한다 */
+const CADMAX={l0:176,l1:180,l2:184,l3:188,l4:192,l5:196};
+const cadMax=S=>Math.round(Math.max(S.E.cm,cadTarget(S)+4));
+function capCad(S){if(!S.E.cm)return false;const mx=cadMax(S);if(cadOf(S)<=mx+.5)return false;S.stride=Math.min(170,Math.ceil(6e6/S.target/mx));return true}
 function profCalc(p){
   p=p||{};
   const h=clamp(+p.h||170,130,210),w=clamp(+p.w||65,35,150),K=clamp(+p.km||0,0,200);
@@ -140,7 +144,7 @@ function create(c){
   const course=c.m==='full'?c.c:'std';
   if(!COURSES[course]||c.bag.length>6||c.bag.some(t=>!GELS[t]))return null;
   const pc=c.r==='me'?profCalc(c.prof):null,goal=goalOf(c.m,c.r,c.prof);
-  const E={m:c.m,MO,DIST:MO.dist,ST:MO.st,GELST:MO.gelst,CAP:MO.cap,goal,T:WEATHERS[c.w].T,pm:pc?pc.m:1,pw:pc?pc.w:70,hills:hillsOf(c.m,course,c.v|0),hc:c.v>=4?1:0,shoe:SHOES[c.shoe],cad:c.v>=2?1:0};
+  const E={m:c.m,MO,DIST:MO.dist,ST:MO.st,GELST:MO.gelst,CAP:MO.cap,goal,T:WEATHERS[c.w].T,pm:pc?pc.m:1,pw:pc?pc.w:70,hills:hillsOf(c.m,course,c.v|0),hc:c.v>=4?1:0,cm:c.v>=5?CADMAX[c.r]||184:0,shoe:SHOES[c.shoe],cad:c.v>=2?1:0};
   const st=c.v>=3&&c.st&&typeof c.st==='object'?{fat:clamp(+c.st.fat||0,0,100),leg:clamp(c.st.leg|0,0,5),core:clamp(c.st.core|0,0,5),calf:clamp(c.st.calf|0,0,5),end:clamp(c.st.end|0,0,10)}:{fat:0,leg:0,core:0,calf:0,end:0};
   E.st=st;E.fm=(1+0.006*st.fat)*(1-0.04*st.leg);E.em=1-0.01*st.end;E.ck=1-0.12*st.core;E.kf=1-0.05*st.calf;
   const CH=c.v>=3&&CHARS[c.ch]||null;E.ch=CH?c.ch:'';E.goal0=goal;if(CH){E.goal=Math.round(goal*CH.g);E.fm*=CH.m;E.em*=CH.e}
@@ -178,7 +182,7 @@ function step(S){
   const dv=derived(S),I=E.goal/S.target,P=effParts(S,dv);
   S.parts=P;
   let cm=1,ce=1;
-  const g=gradeOf(E.hills,S.d/1000),gv=g>0?1-0.03*g:1+0.012*-g,ge=g>0?1+0.045*g:1-0.02*-g;S.grade=g;
+  const g=gradeOf(E.hills,S.d/1000),gv=g>0?1-0.03*g:1+0.012*-g,ge=g>0?1+0.045*g:1-0.02*-g;S.grade=g;capCad(S);
   if(E.cad){const up=E.hc&&g>0,o=cadOpt(S.target)*(up?1+0.02*g:1),x=(cadOf(S)-o)/o;cm=x<0?1-3*x*E.ck*(up?1+0.4*g:1):1-1.5*Math.min(x,.06);ce=1+2*Math.max(0,x-.05)+Math.max(0,-x-.05)}
   const eff=Math.max(0.4,P.glyco*P.dehy*P.heat*P.na*P.gi*P.musc)*(S.cafT>0?1.02:1);
   S.fastT-=dt;S.cafT-=dt;
@@ -230,12 +234,14 @@ function act(S,code){
   if(code==='u'||code==='d'){
     const nt=clamp(S.target+(code==='u'?-5:5),E.goal-90,E.goal+150);
     if(nt===S.target)return false;
-    S.target=nt;S.log.push([S.t,code]);return true;
+    if(code==='u'&&E.cm&&6e6/nt/170>Math.max(E.cm,cadOpt(nt)+4)+.5)return false;
+    S.target=nt;S.capped=capCad(S);S.log.push([S.t,code]);return true;
   }
   if(code==='c'||code==='k'){
     if(!E.cad)return false;
     const n=clamp(S.stride+(code==='c'?-2:2),60,170);
     if(n===S.stride)return false;
+    if(code==='c'&&E.cm&&6e6/S.target/n>cadMax(S)+.5)return false;
     S.stride=n;S.log.push([S.t,code]);return true;
   }
   if(code==='g'){
@@ -300,7 +306,7 @@ function result(S){
   else if(ok){const Tg=(E.goal0||E.goal)*E.DIST/1000;place=1+[.975,.995,1.03].filter(x=>x*Tg<S.T).length;earn=Math.round((PRIZE[place]||30)*PMUL[E.m])}
   return {finished:ok,why:S.end,T:S.T,d:Math.min(S.d,E.DIST),M:S.maxM,score,n,place,earn,gels:S.gelCount,w:S.cups.w,i:S.cups.i,used:S.used};
 }
-return {LEVELS,wxOf,HILLS,hillsOf,cadTarget,CHARS,RPG,ZONE,WASHWIN,MODES,RUNNERS,WEATHERS,COURSES,FACT,SHOES,GELS,BELT,gMus,cadOpt,cadOf,profCalc,goalOf,gradeOf,makeBag,create,derived,effParts,zone,nextSt,cnt,step,act,replay,checks,result};
+return {LEVELS,wxOf,HILLS,hillsOf,cadTarget,cadMax,CADMAX,CHARS,RPG,ZONE,WASHWIN,MODES,RUNNERS,WEATHERS,COURSES,FACT,SHOES,GELS,BELT,gMus,cadOpt,cadOf,profCalc,goalOf,gradeOf,makeBag,create,derived,effParts,zone,nextSt,cnt,step,act,replay,checks,result};
 })();
 
 export default SIM;
