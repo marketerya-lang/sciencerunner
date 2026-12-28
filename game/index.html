@@ -356,6 +356,7 @@ body:has(#start:not(.hide)) button.sndB{display:none}
 .hrSum{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;text-align:center;margin:.5rem 0}.hrSum b{display:block;font-size:3rem;border-radius:.7rem;background:var(--c);color:var(--f)}
 .hrRow{display:flex;align-items:center;gap:.6rem;margin:.25rem 0}.hrTag{flex:0 0 11rem;background:var(--c);color:var(--f);font-weight:900;border-radius:.4rem;padding:.15rem .5rem}.hrRow>i{flex:1;height:.8rem;background:#ffffff1a;border-radius:.4rem;overflow:hidden}.hrRow>i>i{display:block;height:100%}.hrRow em{flex:0 0 4rem;text-align:right;font-style:normal}
 .hrIn{display:flex;align-items:center;justify-content:space-between;gap:.8rem;margin-top:.8rem;font-weight:700}.hrIn input{width:7rem;font-size:1.3rem;padding:.3rem .5rem;text-align:center}
+#hrBox .hb i,.hrTag,.hrSum b{box-shadow:inset 0 0 0 1px #ffffff80}#hrBox .hb{background:#475569}
 </style>
 </head>
 <body>
@@ -2640,7 +2641,7 @@ Object.assign(TXK,[/*KO<*/{hrZ1:'Z1 회복',hrZ2:'Z2 편안한 달리기',hrZ3:'
 Object.assign(TXE,{hrZ1:'Z1 Recovery',hrZ2:'Z2 Easy',hrZ3:'Z3 Aerobic',hrZ4:'Z4 Threshold',hrZ5:'Z5 Max',hrPct:'{0}% of max',hrReal:'Real avg {0}',hrWarn:'Near max heart rate! Slow down',hrDrop:'Heart rate settled',hrT:'❤️ My real heart rate',hrAvg:'Average',hrPeak:'Peak',hrMax:'My max heart rate',hrMaxTip:'Used for the in-game heart rate and zones. It rises automatically if a file shows a higher value.',hrNone:'Upload a watch file with heart rate to see your zone breakdown here. Heart rate stays on this device.',hrEasy:'Z1–Z2 share {0}%. 70% or more is commonly advised on easy days.',hrStat:'Heart rate avg / peak',hrHigh:'Z4–Z5 time {0}%',hrMin:'{0} min'});
 Object.assign(TXK,[/*KO<*/{cdCap:'케이던스 상한 {0} · 레벨을 올리면 늘어납니다',cdAuto:'상한 {0} · 보폭이 자동으로 늘었어요',cdMax:'상한'},/*>KO*/{}][0]);
 Object.assign(TXE,{cdCap:'Cadence limit {0} · level up to raise it',cdAuto:'Limit {0} · stride lengthened automatically',cdMax:'max'});
-const HRC=['#fecaca','#fca5a5','#f87171','#dc2626','#7f1d1d'],HRF=['#450a0a','#450a0a','#450a0a','#fff','#fff'];
+const HRC=['#86efac','#22c55e','#f97316','#dc2626','#000000'],HRF=['#052e16','#052e16','#1c0a00','#fff','#fff'];
 const hrChip=k=>'<span class="hrTag" style="--c:'+HRC[k]+';--f:'+HRF[k]+'">'+tx('hrZ'+(k+1))+'</span>';
 const hrMaxNow=()=>{const v=+SV.hrMax;return v>=140&&v<=220?v:190};
 const hrZone=(h,m)=>{const p=h/m;return p<.6?0:p<.7?1:p<.8?2:p<.9?3:4};
