@@ -341,19 +341,21 @@ body:has(#start:not(.hide)) button.sndB{display:none}
 .rcv{display:flex;align-items:center;gap:.8rem;width:100%;margin:.35rem 0;padding:.4rem;border-radius:.8rem;border:1px solid var(--line);background:rgba(255,255,255,.04);color:#fff;font:inherit;font-size:1.12rem;font-weight:700;text-align:left;cursor:pointer}
 .rcv img{flex:none;border-radius:.5rem;width:9rem;height:auto;background:#000}
 .rcq{display:grid;gap:.4rem}.rcq a,.rcin{display:flex;align-items:center;min-height:3rem;text-decoration:none;justify-content:flex-start;text-align:left;font-size:1.12rem}.rcin{margin-top:.6rem;justify-content:center;border-color:#f43f5e!important;color:#fda4af!important}
-#hrBox{position:fixed;display:flex;align-items:center;gap:.6rem;padding:.45rem .9rem;border:2px solid var(--hc,#4ade80);box-shadow:0 0 1.2rem -.3rem var(--hc,#4ade80);pointer-events:none}
-#hrBox .hh{font-style:normal;font-size:2.4rem;color:#f43f5e;display:inline-block;animation:hrb .5s ease-in-out infinite}
-#hrBox .hv{font-size:3.1rem;font-weight:900;line-height:1;color:var(--hc);font-variant-numeric:tabular-nums;min-width:3ch;text-align:right}
-#hrBox .hu{font-size:.95rem;color:var(--mut);align-self:flex-end;margin-bottom:.25rem}
-#hrBox .hz{flex:1;min-width:0}#hrBox .hn{display:block;font-weight:900;font-size:1.15rem;color:var(--hc);white-space:nowrap}
-#hrBox .hp{display:block;font-style:normal;font-size:.9rem;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#hrBox .hb{display:flex;gap:3px;margin-top:.25rem}#hrBox .hb i{flex:1;height:.5rem;border-radius:3px;background:var(--c);opacity:.25}#hrBox .hb i.on{opacity:1;height:.7rem;margin-top:-.1rem}
-#hrBox[data-z="4"]{animation:hra .6s ease-in-out infinite alternate}
+#hrBox{position:fixed;display:flex;align-items:center;gap:.6rem;padding:.5rem .9rem;background:var(--hc,#fecaca)!important;color:var(--hf,#450a0a);border:2px solid #fff;box-shadow:0 0 1.4rem -.2rem var(--hc,#fecaca);pointer-events:none;transition:background .4s}
+#hrBox .hh{font-style:normal;font-size:2.4rem;color:var(--hf);display:inline-block;animation:hrb .5s ease-in-out infinite}
+#hrBox .hv{font-size:3.2rem;font-weight:900;line-height:1;color:var(--hf);font-variant-numeric:tabular-nums;min-width:3ch;text-align:right}
+#hrBox .hu{font-size:.95rem;color:var(--hf);opacity:.8;align-self:flex-end;margin-bottom:.25rem}
+#hrBox .hz{flex:1;min-width:0}#hrBox .hn{display:block;font-weight:900;font-size:1.25rem;color:var(--hf);white-space:nowrap}
+#hrBox .hp{display:block;font-style:normal;font-size:.9rem;color:var(--hf);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hrBox .hb{display:flex;gap:3px;margin-top:.3rem;padding:3px;border-radius:.45rem;background:#0f172a}
+#hrBox .hb i{flex:1;font-style:normal;font-weight:900;font-size:.8rem;line-height:1.25rem;text-align:center;border-radius:.3rem;background:var(--c);color:var(--f);opacity:.4}
+#hrBox .hb i.on{opacity:1;outline:2px solid #fff;font-size:.95rem}
+#hrBox[data-z="4"]{animation:hra .5s ease-in-out infinite alternate}
 @keyframes hrb{0%,100%{transform:scale(1)}20%{transform:scale(1.3)}45%{transform:scale(1)}}
-@keyframes hra{from{background:rgba(30,41,59,.9)}to{background:rgba(159,18,57,.92)}}
+@keyframes hra{from{box-shadow:0 0 .4rem 0 #ef4444}to{box-shadow:0 0 2.2rem .5rem #ef4444}}
 .hrCard{margin-top:1rem;padding:1rem;border:2px solid #f43f5e;border-radius:1rem;background:rgba(244,63,94,.08)}
-.hrSum{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;text-align:center;margin:.5rem 0}.hrSum b{display:block;font-size:3rem;color:#fb7185}
-.hrRow{display:flex;align-items:center;gap:.6rem;margin:.25rem 0}.hrRow span{flex:0 0 10.5rem}.hrRow>i{flex:1;height:.8rem;background:#ffffff1a;border-radius:.4rem;overflow:hidden}.hrRow>i>i{display:block;height:100%}.hrRow em{flex:0 0 4rem;text-align:right;font-style:normal}
+.hrSum{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;text-align:center;margin:.5rem 0}.hrSum b{display:block;font-size:3rem;border-radius:.7rem;background:var(--c);color:var(--f)}
+.hrRow{display:flex;align-items:center;gap:.6rem;margin:.25rem 0}.hrTag{flex:0 0 11rem;background:var(--c);color:var(--f);font-weight:900;border-radius:.4rem;padding:.15rem .5rem}.hrRow>i{flex:1;height:.8rem;background:#ffffff1a;border-radius:.4rem;overflow:hidden}.hrRow>i>i{display:block;height:100%}.hrRow em{flex:0 0 4rem;text-align:right;font-style:normal}
 .hrIn{display:flex;align-items:center;justify-content:space-between;gap:.8rem;margin-top:.8rem;font-weight:700}.hrIn input{width:7rem;font-size:1.3rem;padding:.3rem .5rem;text-align:center}
 </style>
 </head>
@@ -2580,7 +2582,8 @@ function recBind(){
 /* ---------- 심박수: 게임 속 심박 표시 + 시계 파일의 실제 심박 분석 (분석은 이 기기에서만) ---------- */
 Object.assign(TXK,[{}][0]);
 Object.assign(TXE,{hrZ1:'Z1 Recovery',hrZ2:'Z2 Easy',hrZ3:'Z3 Aerobic',hrZ4:'Z4 Threshold',hrZ5:'Z5 Max',hrPct:'{0}% of max',hrReal:'Real avg {0}',hrWarn:'Near max heart rate! Slow down',hrDrop:'Heart rate settled',hrT:'❤️ My real heart rate',hrAvg:'Average',hrPeak:'Peak',hrMax:'My max heart rate',hrMaxTip:'Used for the in-game heart rate and zones. It rises automatically if a file shows a higher value.',hrNone:'Upload a watch file with heart rate to see your zone breakdown here. Heart rate stays on this device.',hrEasy:'Z1–Z2 share {0}%. 70% or more is commonly advised on easy days.',hrStat:'Heart rate avg / peak',hrHigh:'Z4–Z5 time {0}%',hrMin:'{0} min'});
-const HRC=['#60a5fa','#4ade80','#facc15','#fb923c','#f43f5e'];
+const HRC=['#fecaca','#fca5a5','#f87171','#dc2626','#7f1d1d'],HRF=['#450a0a','#450a0a','#450a0a','#fff','#fff'];
+const hrChip=k=>'<span class="hrTag" style="--c:'+HRC[k]+';--f:'+HRF[k]+'">'+tx('hrZ'+(k+1))+'</span>';
 const hrMaxNow=()=>{const v=+SV.hrMax;return v>=140&&v<=220?v:190};
 const hrZone=(h,m)=>{const p=h/m;return p<.6?0:p<.7?1:p<.8?2:p<.9?3:4};
 /* 게임 속 심박: 화면 표시용 추정값 (기록·코인 계산에는 영향 없음) */
@@ -2597,7 +2600,7 @@ let hrEl=null,hrFrame=0,hrHot=false,hrShown=-1;
 function hrDom(){
   if(hrEl&&hrEl.isConnected)return hrEl;
   hrEl=document.createElement('div');hrEl.id='hrBox';hrEl.className='panel';
-  hrEl.innerHTML='<i class="hh">❤</i><b class="hv">--</b><small class="hu">bpm</small><div class="hz"><span class="hn"></span><em class="hp"></em><div class="hb">'+HRC.map(c=>'<i style="--c:'+c+'"></i>').join('')+'</div></div>';
+  hrEl.innerHTML='<i class="hh">❤</i><b class="hv">--</b><small class="hu">bpm</small><div class="hz"><span class="hn"></span><em class="hp"></em><div class="hb">'+HRC.map((c,k)=>'<i style="--c:'+c+';--f:'+HRF[k]+'">Z'+(k+1)+'</i>').join('')+'</div></div>';
   $('#hud').appendChild(hrEl);return hrEl;
 }
 function hrPlace(){
@@ -2611,7 +2614,7 @@ function hrHud(){
   if(!S.hr)hrTick();if(!S.hr)return;
   const m=hrMaxNow(),h=Math.round(S.hr),z=hrZone(S.hr,m);
   if(h===hrShown&&e.dataset.z===''+z)return;hrShown=h;
-  e.dataset.z=z;e.style.setProperty('--hc',HRC[z]);
+  e.dataset.z=z;e.style.setProperty('--hc',HRC[z]);e.style.setProperty('--hf',HRF[z]);
   e.querySelector('.hv').textContent=h;e.querySelector('.hn').textContent=tx('hrZ'+(z+1));
   const real=SV.hrReal&&SV.hrReal.avg;e.querySelector('.hp').textContent=tx('hrPct',Math.round(h/m*100))+(real?' · '+tx('hrReal',real):'');
   e.querySelectorAll('.hb i').forEach((x,k)=>x.classList.toggle('on',k===z));
@@ -2631,8 +2634,8 @@ function hrStats(raw){
 function hrHtml(){
   const r=SV.hrReal;let body='<p class="disc">'+tx('hrNone')+'</p>';
   if(r){const tot=r.zs.reduce((x,y)=>x+y,0)||1;
-    body='<div class="hrSum"><div><small>'+tx('hrAvg')+'</small><b>'+r.avg+'</b></div><div><small>'+tx('hrPeak')+'</small><b>'+r.max+'</b></div></div>'+
-      r.zs.map((s,k)=>'<div class="hrRow"><span>'+tx('hrZ'+(k+1))+'</span><i><i style="width:'+(s/tot*100).toFixed(0)+'%;background:'+HRC[k]+'"></i></i><em>'+tx('hrMin',Math.round(s/60))+'</em></div>').join('')+
+    body='<div class="hrSum"><div><small>'+tx('hrAvg')+'</small><b style="--c:'+HRC[hrZone(r.avg,hrMaxNow())]+';--f:'+HRF[hrZone(r.avg,hrMaxNow())]+'">'+r.avg+'</b></div><div><small>'+tx('hrPeak')+'</small><b style="--c:'+HRC[hrZone(r.max,hrMaxNow())]+';--f:'+HRF[hrZone(r.max,hrMaxNow())]+'">'+r.max+'</b></div></div>'+
+      r.zs.map((s,k)=>'<div class="hrRow">'+hrChip(k)+'<i><i style="width:'+(s/tot*100).toFixed(0)+'%;background:'+HRC[k]+'"></i></i><em>'+tx('hrMin',Math.round(s/60))+'</em></div>').join('')+
       '<p class="disc">'+tx('hrEasy',Math.round((r.zs[0]+r.zs[1])/tot*100))+'</p>'}
   return '<div class="hrCard"><h3>'+tx('hrT')+'</h3>'+body+'<label class="hrIn">'+tx('hrMax')+'<input type="number" id="hrMaxIn" min="140" max="220" inputmode="numeric" value="'+hrMaxNow()+'"></label><p class="disc">'+tx('hrMaxTip')+'</p></div>';
 }
