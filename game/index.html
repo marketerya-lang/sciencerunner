@@ -340,6 +340,20 @@ body:has(#start:not(.hide)) button.sndB{display:none}
 .rcv{display:flex;align-items:center;gap:.8rem;width:100%;margin:.35rem 0;padding:.4rem;border-radius:.8rem;border:1px solid var(--line);background:rgba(255,255,255,.04);color:#fff;font:inherit;font-size:1.12rem;font-weight:700;text-align:left;cursor:pointer}
 .rcv img{flex:none;border-radius:.5rem;width:9rem;height:auto;background:#000}
 .rcq{display:grid;gap:.4rem}.rcq a,.rcin{display:flex;align-items:center;min-height:3rem;text-decoration:none;justify-content:flex-start;text-align:left;font-size:1.12rem}.rcin{margin-top:.6rem;justify-content:center;border-color:#f43f5e!important;color:#fda4af!important}
+#hrBox{position:fixed;display:flex;align-items:center;gap:.6rem;padding:.45rem .9rem;border:2px solid var(--hc,#4ade80);box-shadow:0 0 1.2rem -.3rem var(--hc,#4ade80);pointer-events:none}
+#hrBox .hh{font-style:normal;font-size:2.4rem;color:#f43f5e;display:inline-block;animation:hrb .5s ease-in-out infinite}
+#hrBox .hv{font-size:3.1rem;font-weight:900;line-height:1;color:var(--hc);font-variant-numeric:tabular-nums;min-width:3ch;text-align:right}
+#hrBox .hu{font-size:.95rem;color:var(--mut);align-self:flex-end;margin-bottom:.25rem}
+#hrBox .hz{flex:1;min-width:0}#hrBox .hn{display:block;font-weight:900;font-size:1.15rem;color:var(--hc);white-space:nowrap}
+#hrBox .hp{display:block;font-style:normal;font-size:.9rem;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hrBox .hb{display:flex;gap:3px;margin-top:.25rem}#hrBox .hb i{flex:1;height:.5rem;border-radius:3px;background:var(--c);opacity:.25}#hrBox .hb i.on{opacity:1;height:.7rem;margin-top:-.1rem}
+#hrBox[data-z="4"]{animation:hra .6s ease-in-out infinite alternate}
+@keyframes hrb{0%,100%{transform:scale(1)}20%{transform:scale(1.3)}45%{transform:scale(1)}}
+@keyframes hra{from{background:rgba(30,41,59,.9)}to{background:rgba(159,18,57,.92)}}
+.hrCard{margin-top:1rem;padding:1rem;border:2px solid #f43f5e;border-radius:1rem;background:rgba(244,63,94,.08)}
+.hrSum{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;text-align:center;margin:.5rem 0}.hrSum b{display:block;font-size:3rem;color:#fb7185}
+.hrRow{display:flex;align-items:center;gap:.6rem;margin:.25rem 0}.hrRow span{flex:0 0 10.5rem}.hrRow>i{flex:1;height:.8rem;background:#ffffff1a;border-radius:.4rem;overflow:hidden}.hrRow>i>i{display:block;height:100%}.hrRow em{flex:0 0 4rem;text-align:right;font-style:normal}
+.hrIn{display:flex;align-items:center;justify-content:space-between;gap:.8rem;margin-top:.8rem;font-weight:700}.hrIn input{width:7rem;font-size:1.3rem;padding:.3rem .5rem;text-align:center}
 </style>
 </head>
 <body>
@@ -358,7 +372,7 @@ body:has(#start:not(.hide)) button.sndB{display:none}
     <div class="kv"><span>평균<span class="lg"> 페이스</span></span><b id="avgp">--:--</b></div>
     <div class="kv"><span>케이던스</span><b id="cadv">164</b></div>
     <div class="kv"><span>보폭</span><b id="strv">97cm</b></div>
-    <div class="kv"><span>심박수</span><b id="hr">120</b></div>
+    <div class="kv" style="display:none"><span></span><b></b></div>
     <div class="kv"><span>날씨</span><b id="wx">16°C</b></div>
     <div class="kv"><span>경사</span><b id="grade">평지</b></div>
     <div class="kv"><span>신발</span><b id="shoeN" style="font-size:1.15rem">고무신</b></div>
@@ -944,7 +958,7 @@ const EVT={
   w:()=>float('물 한 컵!','#60a5fa'),i:()=>float('이온음료 한 컵!','#fb923c'),s:()=>float('스펀지! 체온 -0.3°C','#67e8f9')
 };
 function drain(){const ev=S.ev.splice(0);for(const e of ev){const f=EVT[e[0]];if(f)f(e[1],e[2],e[3])}}
-function tick(){if(S.over)return;const _t0=S.target;bot(1);if(S.demo){if(S.botT==null)S.botT=S.target;const _n=performance.now();if(Math.abs(S.target-S.botT)>=5&&_n-(S.botFl||0)>1300){const up=S.target<S.botT;float((up?'스피드 업!':'페이스 다운')+(PORT?'':' '+fmtP(S.target)+'/km'),up?'#fb7185':'#7dd3fc');S.botT=S.target;S.botFl=_n}}SIM.step(S);drain();if(S.end)finish(S.end)}
+function tick(){if(S.over)return;hrTick();const _t0=S.target;bot(1);if(S.demo){if(S.botT==null)S.botT=S.target;const _n=performance.now();if(Math.abs(S.target-S.botT)>=5&&_n-(S.botFl||0)>1300){const up=S.target<S.botT;float((up?'스피드 업!':'페이스 다운')+(PORT?'':' '+fmtP(S.target)+'/km'),up?'#fb7185':'#7dd3fc');S.botT=S.target;S.botFl=_n}}SIM.step(S);drain();if(S.end)finish(S.end)}
 function doAct(code){
   if(!S||!running||S.over)return;if(paused&&code!=='u'&&code!=='d')return;
   toastHurry();const ok=SIM.act(S,code);drain();
@@ -1078,8 +1092,7 @@ function hud(){
   {const fi=S.store<25||S.M>70?3:S.Tc>39.2||S.store<45?2:R.goal/S.target>1.03?1:0,e=$('#face');if(e.dataset.i!==S.E.ch+fi){e.dataset.i=S.E.ch+fi;e.style.backgroundImage='url('+(S.E.ch==='hy'?ART.hyFaces:ART.mjFaces)+')';e.style.backgroundPosition=(fi*100/3)+'% 0';e.style.backgroundColor=fi>=2?'#fbd5cf':'#dfe8fb'}}
   $('#avgp').textContent=S.d>200?fmtP(S.t/(S.d/1000)):'--:--';
   const cNow=SIM.cadOf(S),cOpt=SIM.cadTarget(S),cDev=(cNow-cOpt)/cOpt;$('#strv').textContent=S.stride+'cm';{const e=$('#cadv');e.textContent=Math.round(cNow)+(PORT?'':' · 적정 '+Math.round(cOpt));e.style.color=cDev<-.03||cDev>.07?'#fbbf24':'#4ade80'}
-  const hr=Math.min(198,Math.round(95+68*Math.pow(I,1.3)+5*dv.def+3*Math.max(0,S.Tc-38)+(S.store<25?8:0)));
-  $('#hr').textContent=hr;
+  hrHud();
   $('#wx').textContent=WX.T+'°C';
   $('#cups').textContent=S.cups.w+' / '+S.cups.i;
   $('#gelN').textContent=S.gels;$('#shoeN').textContent=S.shoe.name;{const g=S.grade||0;$('#grade').textContent=g?(g>0?'오르막 +':'내리막 ')+g+'%':'평지';$('#grade').style.color=g>0?'#fbbf24':g<0?'#67e8f9':''}
@@ -1122,7 +1135,7 @@ function layoutPort(){
   const bt=e=>e.getBoundingClientRect(),top=$('#top'),l=$('#left'),r=$('#right'),bar=$('#bar');
   if(!bt(bar).height){SC=H*0.8/1080;return}
   l.style.top=(bt(top).bottom+5)+'px';r.style.top=(bt(l).bottom+5)+'px';
-  const hb=bt(r).bottom,barTop=bt(bar).top;
+  const hb=bt(hrPlace()).bottom,barTop=bt(bar).top;
   $('#toasts').style.top=(hb+5)+'px';$('#stbanner').style.bottom=(H-barTop+6)+'px';$('#pend').style.bottom=(H-barTop+6+bt($('#stbanner')).height+6)+'px';
   SC=Math.max(0.12,Math.min(barTop/1050,(barTop-hb)/560));TY=barTop-1050*SC;
 }
@@ -1642,7 +1655,7 @@ function startConfetti(n,colors){
 }
 function statsHtml(){
   const dv=derived();
-  return `<div class="stats"><div class="stat"><small>젤 / 씻어냄</small><b>${S.gelCount} / ${S.gelWashed}</b></div><div class="stat"><small>물 / 이온 / 스펀지</small><b>${S.cups.w} / ${S.cups.i} / ${S.cups.s}</b></div><div class="stat"><small>최저 에너지</small><b>${Math.round(S.minStore)}%</b></div><div class="stat"><small>최고 체온</small><b>${S.maxTc.toFixed(1)}°C</b></div><div class="stat"><small>최저 나트륨</small><b>${Math.round(S.minNa)}</b></div><div class="stat"><small>최대 탈수</small><b>${S.maxDef.toFixed(1)}%</b></div><div class="stat"><small>부상 지수</small><b>${Math.round(S.maxM)}/100</b></div><div class="stat"><small>구토</small><b>${S.vomits}회</b></div></div>`;
+  return `<div class="stats">${hrStat()}<div class="stat"><small>젤 / 씻어냄</small><b>${S.gelCount} / ${S.gelWashed}</b></div><div class="stat"><small>물 / 이온 / 스펀지</small><b>${S.cups.w} / ${S.cups.i} / ${S.cups.s}</b></div><div class="stat"><small>최저 에너지</small><b>${Math.round(S.minStore)}%</b></div><div class="stat"><small>최고 체온</small><b>${S.maxTc.toFixed(1)}°C</b></div><div class="stat"><small>최저 나트륨</small><b>${Math.round(S.minNa)}</b></div><div class="stat"><small>최대 탈수</small><b>${S.maxDef.toFixed(1)}%</b></div><div class="stat"><small>부상 지수</small><b>${Math.round(S.maxM)}/100</b></div><div class="stat"><small>구토</small><b>${S.vomits}회</b></div></div>`;
 }
 function chartHtml(){
   const seg=[];let prev=0;
@@ -2460,8 +2473,8 @@ Object.assign(TXE,{rlT:'⌚ Verify a real run',rlD:'Upload a real run from your 
 function fitPts(buf){
   const v=new DataView(buf),hs=v.getUint8(0);if(buf.byteLength<14||String.fromCharCode(v.getUint8(8),v.getUint8(9),v.getUint8(10),v.getUint8(11))!=='.FIT')return null;
   const end=Math.min(buf.byteLength,hs+v.getUint32(4,true)),defs={},out=[];let p=hs,last=0;
-  const rd=(D,ts)=>{let t=ts,d=null;for(const f of D.f){const o=p+f[2];if(f[0]===253&&f[1]===4){const x=v.getUint32(o,D.le);if(x!==0xFFFFFFFF)t=x}else if(f[0]===5&&f[1]===4){const x=v.getUint32(o,D.le);if(x!==0xFFFFFFFF)d=x/100}}
-    if(t!=null)last=t;if(D.g===20&&t!=null&&d!=null)out.push([t+631065600,d]);p+=D.size};
+  const rd=(D,ts)=>{let t=ts,d=null,h=null;for(const f of D.f){const o=p+f[2];if(f[0]===253&&f[1]===4){const x=v.getUint32(o,D.le);if(x!==0xFFFFFFFF)t=x}else if(D.g===20&&f[0]===3&&f[1]===1){const x=v.getUint8(o);if(x!==255)h=x}else if(f[0]===5&&f[1]===4){const x=v.getUint32(o,D.le);if(x!==0xFFFFFFFF)d=x/100}}
+    if(t!=null)last=t;if(D.g===20&&t!=null&&d!=null)out.push([t+631065600,d,h]);p+=D.size};
   while(p<end){const h=v.getUint8(p++);
     if(h&0x80){const D=defs[(h>>5)&3];if(!D)return null;const off=h&31;let ts=(last&~31)+off;if(off<(last&31))ts+=32;rd(D,ts)}
     else if(h&0x40){const lt=h&15;p++;const le=v.getUint8(p++)===0,g=v.getUint16(p,le);p+=2;const n=v.getUint8(p++),f=[];let size=0;
@@ -2475,11 +2488,11 @@ function fitPts(buf){
 function xmlPts(txt){
   const x=new DOMParser().parseFromString(txt,'application/xml'),out=[],R=6371000,rad=Math.PI/180;
   const tp=x.getElementsByTagName('Trackpoint');
-  if(tp.length){for(const e of tp){const t=e.getElementsByTagName('Time')[0],d=e.getElementsByTagName('DistanceMeters')[0];if(t&&d){const ts=Date.parse(t.textContent)/1000,dv=+d.textContent;if(isFinite(ts)&&isFinite(dv))out.push([ts,dv])}}return out}
+  if(tp.length){for(const e of tp){const t=e.getElementsByTagName('Time')[0],d=e.getElementsByTagName('DistanceMeters')[0];if(t&&d){const ts=Date.parse(t.textContent)/1000,dv=+d.textContent;const hv=e.getElementsByTagName('HeartRateBpm')[0];if(isFinite(ts)&&isFinite(dv))out.push([ts,dv,hv?+hv.textContent.trim():null])}}return out}
   let la=null,lo=null,sum=0;
   for(const e of x.getElementsByTagName('trkpt')){const t=e.getElementsByTagName('time')[0],a=+e.getAttribute('lat'),o=+e.getAttribute('lon');if(!t||!isFinite(a)||!isFinite(o))continue;const ts=Date.parse(t.textContent)/1000;if(!isFinite(ts))continue;
     if(la!=null){const dp=(a-la)*rad,dl=(o-lo)*rad,h=Math.sin(dp/2)**2+Math.cos(la*rad)*Math.cos(a*rad)*Math.sin(dl/2)**2;sum+=2*R*Math.asin(Math.min(1,Math.sqrt(h)))}
-    la=a;lo=o;out.push([ts,sum])}
+    const he=e.getElementsByTagNameNS('*','hr')[0];la=a;lo=o;out.push([ts,sum,he?+he.textContent:null])}
   return out;
 }
 function realPack(raw){
@@ -2490,7 +2503,7 @@ function realPack(raw){
   return {t0,pts};
 }
 function realRead(file){
-  return file.arrayBuffer().then(buf=>{const fit=fitPts(buf);if(fit)return realPack(fit);return realPack(xmlPts(new TextDecoder().decode(buf)))}).catch(()=>null);
+  return file.arrayBuffer().then(buf=>{const raw=fitPts(buf)||xmlPts(new TextDecoder().decode(buf)),r=realPack(raw);if(r)r.hr=hrStats(raw);return r}).catch(()=>null);
 }
 const WKT=[15,25,35,50,65,80];
 function weekHtml(){
@@ -2499,15 +2512,16 @@ function weekHtml(){
 }
 function realHtml(){
   if(!srvMode()||!NET.on)return '';
-  return `<div class="hub rl">${weekHtml()}<h3>${tx('rlT')}</h3><p>${tx('rlD',(SV.week||{}).rc||25,(SV.week||{}).rmax||750,(SV.week||{}).rxp||2)}</p><label class="btn rlB" for="rlFile">${tx('rlBtn')}</label><input type="file" id="rlFile" accept=".fit,.gpx,.tcx,application/gpx+xml,application/octet-stream" class="hide"><p class="rlM" id="rlMsg" role="status"></p><p class="disc">${tx('rlHow')}<br>🔒 ${tx('rlPriv')}</p></div>`;
+  return `<div class="hub rl">${hrHtml()}${weekHtml()}<h3>${tx('rlT')}</h3><p>${tx('rlD',(SV.week||{}).rc||25,(SV.week||{}).rmax||750,(SV.week||{}).rxp||2)}</p><label class="btn rlB" for="rlFile">${tx('rlBtn')}</label><input type="file" id="rlFile" accept=".fit,.gpx,.tcx,application/gpx+xml,application/octet-stream" class="hide"><p class="rlM" id="rlMsg" role="status"></p><p class="disc">${tx('rlHow')}<br>🔒 ${tx('rlPriv')}</p></div>`;
 }
 function realBind(){
-  const box=$('#realBox');if(!box)return;box.innerHTML=realHtml();const f=$('#rlFile');if(!f)return;
+  const box=$('#realBox');if(!box)return;box.innerHTML=realHtml();hrBind();const f=$('#rlFile');if(!f)return;
   const say=(t,ok)=>{const m=$('#rlMsg');if(m){m.textContent=t;m.className='rlM '+(ok?'ok':ok===false?'bad':'')}};
   f.onchange=()=>{const file=f.files&&f.files[0];f.value='';if(!file)return;say(tx('rlBusy'));
     realRead(file).then(r=>{if(!r)return say(tx('rl_bad_file'),false);
-      return api('real',r).then(j=>{const lv0=lvNow();SV.realLog=[{t0:r.t0,km:j.km,sec:j.sec}].concat(SV.realLog||[]).slice(0,20);setPlayer(j.player);hubBind();homeBind();$('#rlMsg').textContent=tx('rlOk',j.km.toFixed(2),fmtT(j.sec),j.got,j.xp);$('#rlMsg').className='rlM ok';rewardPop(tx('rlPop'),j.got);if(j.wkBonus)setTimeout(()=>rewardPop(tx('wkPop'),j.wkBonus.coins),1700);(j.plq||[]).forEach((q,i)=>setTimeout(()=>{rewardPop(tx('pqPop',tx('pd_'+q.d)+' '+tx('pt_'+q.tier)),q.coins);sfx('lvl')},(i+(j.wkBonus?2:1))*1700));if((j.plq||[]).length)setTimeout(()=>openPlq(j.plq[j.plq.length-1].d),((j.plq.length+(j.wkBonus?2:1))*1700));if(lvNow()>lv0)sfx('lvl');lvBuild()},
-        e=>say(tx(TXK['rl_'+(e&&e.error)]||TXE['rl_'+(e&&e.error)]?'rl_'+e.error:'rl_err'),false))})};
+      if(r.hr){SV.hrReal=r.hr;save()}
+      return api('real',{t0:r.t0,pts:r.pts}).then(j=>{const lv0=lvNow();SV.realLog=[{t0:r.t0,km:j.km,sec:j.sec}].concat(SV.realLog||[]).slice(0,20);setPlayer(j.player);hubBind();homeBind();$('#rlMsg').textContent=tx('rlOk',j.km.toFixed(2),fmtT(j.sec),j.got,j.xp);$('#rlMsg').className='rlM ok';rewardPop(tx('rlPop'),j.got);if(j.wkBonus)setTimeout(()=>rewardPop(tx('wkPop'),j.wkBonus.coins),1700);(j.plq||[]).forEach((q,i)=>setTimeout(()=>{rewardPop(tx('pqPop',tx('pd_'+q.d)+' '+tx('pt_'+q.tier)),q.coins);sfx('lvl')},(i+(j.wkBonus?2:1))*1700));if((j.plq||[]).length)setTimeout(()=>openPlq(j.plq[j.plq.length-1].d),((j.plq.length+(j.wkBonus?2:1))*1700));if(lvNow()>lv0)sfx('lvl');lvBuild()},
+        e=>(realBind(),say)(tx(TXK['rl_'+(e&&e.error)]||TXE['rl_'+(e&&e.error)]?'rl_'+e.error:'rl_err'),false))})};
 }
 /* ---------- 첫 화면 구성: 실제 러닝이 중심, 게임은 배우는 곳 ---------- */
 Object.assign(TXK,[/*KO<*/{tbReal:'실제 러닝',tbRun2:'게임 학습',hmT:'게임으로 배우고, 실제로 달려 성장합니다',hm1:'게임으로 배우기',hm1d:'보급·페이스·부상을 시뮬레이션으로 이해',hm2:'실제로 달리기',hm2d:'배운 대로 이번 주 목표 거리 채우기',hm3:'시계 기록 인증',hm3d:'코인·경험치를 받고 레벨 업',hmGoal:'내 목표 · {0} (풀마라톤 {1})',hmOff:'지금은 연습 모드라 실제 러닝 인증을 쓸 수 없습니다. 게임 학습은 그대로 할 수 있어요.',
@@ -2610,6 +2624,70 @@ function recHtml(){
 function recBind(){
   document.querySelectorAll('[data-rg]').forEach(b=>b.onclick=()=>{SV.recG=b.dataset.rg;try{save()}catch(e){}const y=$('#start').scrollTop;homeBind();$('#start').scrollTop=y});
   document.querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>{const v=VQ.find(x=>x.s===b.dataset.rv);if(srvMode()&&NET.on)openVq(b.dataset.rv);else if(v)window.open('https://www.youtube.com/watch?v='+v.y,'_blank','noopener')});
+}
+/* ---------- 심박수: 게임 속 심박 표시 + 시계 파일의 실제 심박 분석 (분석은 이 기기에서만) ---------- */
+Object.assign(TXK,[/*KO<*/{hrZ1:'Z1 회복',hrZ2:'Z2 편안한 달리기',hrZ3:'Z3 유산소',hrZ4:'Z4 역치',hrZ5:'Z5 최대',hrPct:'최대의 {0}%',hrReal:'실전 평균 {0}',hrWarn:'심박 최대치 근접! 속도를 늦추세요',hrDrop:'심박 안정',hrT:'❤️ 내 실제 심박 분석',hrAvg:'평균',hrPeak:'최고',hrMax:'내 최대 심박수',hrMaxTip:'게임 속 심박과 존 계산에 씁니다. 파일에 더 높은 심박이 있으면 자동으로 올라갑니다.',hrNone:'심박 기록이 담긴 시계 파일을 올리면 존별 분석이 여기에 나옵니다. 심박은 이 기기에만 저장됩니다.',hrEasy:'Z1~Z2 비중 {0}%. 편한 날은 70% 이상이 흔히 권장됩니다.',hrStat:'심박 평균 / 최고',hrHigh:'Z4~Z5 시간 {0}%',hrMin:'{0}분'},/*>KO*/{}][0]);
+Object.assign(TXE,{hrZ1:'Z1 Recovery',hrZ2:'Z2 Easy',hrZ3:'Z3 Aerobic',hrZ4:'Z4 Threshold',hrZ5:'Z5 Max',hrPct:'{0}% of max',hrReal:'Real avg {0}',hrWarn:'Near max heart rate! Slow down',hrDrop:'Heart rate settled',hrT:'❤️ My real heart rate',hrAvg:'Average',hrPeak:'Peak',hrMax:'My max heart rate',hrMaxTip:'Used for the in-game heart rate and zones. It rises automatically if a file shows a higher value.',hrNone:'Upload a watch file with heart rate to see your zone breakdown here. Heart rate stays on this device.',hrEasy:'Z1–Z2 share {0}%. 70% or more is commonly advised on easy days.',hrStat:'Heart rate avg / peak',hrHigh:'Z4–Z5 time {0}%',hrMin:'{0} min'});
+const HRC=['#60a5fa','#4ade80','#facc15','#fb923c','#f43f5e'];
+const hrMaxNow=()=>{const v=+SV.hrMax;return v>=140&&v<=220?v:190};
+const hrZone=(h,m)=>{const p=h/m;return p<.6?0:p<.7?1:p<.8?2:p<.9?3:4};
+/* 게임 속 심박: 화면 표시용 추정값 (기록·코인 계산에는 영향 없음) */
+function hrTick(){
+  if(!S||S.over)return;const dv=derived(),I=R.goal/S.target;
+  const m=hrMaxNow(),base={t5:.67,t10:.83,t25:.72,'10k':.85,half:.82,full:.76}[cfg.m]||.76;
+  const frac=S.stopT>0?.6:base+.9*(I-1)+.05*Math.min(1,S.d/DIST)+.012*dv.def+.025*Math.max(0,S.Tc-38.6)+(S.store<25?.04:0);
+  const want=m*Math.max(.5,Math.min(.99,frac));
+  if(!S.hr){S.hr=m*.55;S.hrN=0;S.hrSum=0;S.hrPk=0;S.hrZs=[0,0,0,0,0]}
+  S.hr+=(want-S.hr)/(S.t<600?90:40);
+  S.hrN++;S.hrSum+=S.hr;S.hrPk=Math.max(S.hrPk,S.hr);S.hrZs[hrZone(S.hr,m)]++;
+}
+let hrEl=null,hrFrame=0,hrHot=false,hrShown=-1;
+function hrDom(){
+  if(hrEl&&hrEl.isConnected)return hrEl;
+  hrEl=document.createElement('div');hrEl.id='hrBox';hrEl.className='panel';
+  hrEl.innerHTML='<i class="hh">❤</i><b class="hv">--</b><small class="hu">bpm</small><div class="hz"><span class="hn"></span><em class="hp"></em><div class="hb">'+HRC.map(c=>'<i style="--c:'+c+'"></i>').join('')+'</div></div>';
+  $('#hud').appendChild(hrEl);return hrEl;
+}
+function hrPlace(){
+  const e=hrDom(),port=innerHeight>innerWidth;
+  if(port){const r=$('#right').getBoundingClientRect();e.style.cssText+=';left:.6rem;right:.6rem;width:auto;top:'+(r.bottom+5)+'px'}
+  else{const l=$('#left').getBoundingClientRect();e.style.cssText+=';left:'+l.left+'px;right:auto;width:'+l.width+'px;top:'+(l.bottom+8)+'px'}
+  return e;
+}
+function hrHud(){
+  const e=hrDom();if(hrFrame++%30===0)hrPlace();
+  if(!S.hr)hrTick();if(!S.hr)return;
+  const m=hrMaxNow(),h=Math.round(S.hr),z=hrZone(S.hr,m);
+  if(h===hrShown&&e.dataset.z===''+z)return;hrShown=h;
+  e.dataset.z=z;e.style.setProperty('--hc',HRC[z]);
+  e.querySelector('.hv').textContent=h;e.querySelector('.hn').textContent=tx('hrZ'+(z+1));
+  const real=SV.hrReal&&SV.hrReal.avg;e.querySelector('.hp').textContent=tx('hrPct',Math.round(h/m*100))+(real?' · '+tx('hrReal',real):'');
+  e.querySelectorAll('.hb i').forEach((x,k)=>x.classList.toggle('on',k===z));
+  e.querySelector('.hh').style.animationDuration=(60/h).toFixed(2)+'s';
+  if(z===4&&!hrHot){hrHot=true;float(tx('hrWarn'),'#f43f5e')}else if(z<3&&hrHot){hrHot=false;float(tx('hrDrop'),'#4ade80')}
+}
+/* 시계 파일: [시각, 거리, 심박] 목록에서 평균·최고·존별 시간을 계산 */
+function hrStats(raw){
+  const a=raw.filter(q=>q[2]>=40&&q[2]<=230).sort((x,y)=>x[0]-y[0]);if(a.length<20)return null;
+  let max=0;for(const q of a)max=Math.max(max,q[2]);
+  if(max>hrMaxNow()&&max<=220){SV.hrMax=max}
+  const m=hrMaxNow(),zs=[0,0,0,0,0];let sum=0,sec=0;
+  for(let i=1;i<a.length;i++){const d=Math.min(30,Math.max(0,a[i][0]-a[i-1][0]));sum+=a[i][2]*d;sec+=d;zs[hrZone(a[i][2],m)]+=d}
+  if(sec<60)return null;
+  return {avg:Math.round(sum/sec),max,zs,sec:Math.round(sec),t0:Math.round(a[0][0])};
+}
+function hrHtml(){
+  const r=SV.hrReal;let body='<p class="disc">'+tx('hrNone')+'</p>';
+  if(r){const tot=r.zs.reduce((x,y)=>x+y,0)||1;
+    body='<div class="hrSum"><div><small>'+tx('hrAvg')+'</small><b>'+r.avg+'</b></div><div><small>'+tx('hrPeak')+'</small><b>'+r.max+'</b></div></div>'+
+      r.zs.map((s,k)=>'<div class="hrRow"><span>'+tx('hrZ'+(k+1))+'</span><i><i style="width:'+(s/tot*100).toFixed(0)+'%;background:'+HRC[k]+'"></i></i><em>'+tx('hrMin',Math.round(s/60))+'</em></div>').join('')+
+      '<p class="disc">'+tx('hrEasy',Math.round((r.zs[0]+r.zs[1])/tot*100))+'</p>'}
+  return '<div class="hrCard"><h3>'+tx('hrT')+'</h3>'+body+'<label class="hrIn">'+tx('hrMax')+'<input type="number" id="hrMaxIn" min="140" max="220" inputmode="numeric" value="'+hrMaxNow()+'"></label><p class="disc">'+tx('hrMaxTip')+'</p></div>';
+}
+function hrBind(){const i=$('#hrMaxIn');if(i)i.onchange=()=>{const v=Math.round(+i.value);if(v>=140&&v<=220){SV.hrMax=v;save()}i.value=hrMaxNow()}}
+function hrStat(){
+  if(!S.hrN)return '';const hi=Math.round((S.hrZs[3]+S.hrZs[4])/S.hrN*100);
+  return '<div class="stat hrS"><small>❤️ '+tx('hrStat')+'</small><b>'+Math.round(S.hrSum/S.hrN)+' / '+Math.round(S.hrPk)+'</b><small>'+tx('hrHigh',hi)+'</small></div>';
 }
 function buildStart(){
   cfg.lock=0;applyCfg();
