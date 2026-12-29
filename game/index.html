@@ -491,6 +491,7 @@ body:has(#start:not(.hide)) button.sndB{display:none}
 <div class="ov hide" id="rank"><button class="xB" type="button" data-x title="닫기">✕</button><div class="card" id="rankCard"></div></div>
 <div class="ov hide" id="shop"><button class="xB" type="button" data-x title="닫기">✕</button><div class="card" id="shopCard"></div></div>
 <script src="shoes/shop3d.js"></script>
+<script src="items/wear.js"></script>
 
 <div id="metChip" class="hide" aria-hidden="true"></div><button class="sndB" type="button" title="소리">🔊</button>
 <button class="xB" id="quitB" type="button" title="달리기 그만두기">✕</button>
@@ -590,7 +591,50 @@ const GELS={
   basic:{name:'꿀 스틱',tier:'시작 보급품',price:15,g:15,fx:'탄수화물 15g',d:'양이 적은 간단한 보급품.'},
   normal:{name:'일반 에너지젤',tier:'1등급',price:40,g:25,fx:'탄수화물 25g',d:'표준 에너지젤. 물과 함께 먹어야 합니다.'},
   prem:{name:'복합당 에너지젤',tier:'2등급',price:80,g:30,fast:1,fx:'탄수화물 30g · 흡수 빠름',d:'포도당과 과당을 섞은 젤. 여러 종류의 당을 섞으면 시간당 더 많이 흡수할 수 있다는 것이 ACSM 지침의 근거입니다.',src:'fuel'},
-  caf:{name:'카페인 젤',tier:'3등급',price:100,g:25,caf:1,fx:'탄수화물 25g · 60분간 속도 +2%',d:'카페인은 체중 1kg당 3~6mg에서 지구력 운동 성과를 높인다고 보고됩니다. 개인차가 크고, 겹쳐 먹으면 속이 불편해집니다. 후반에 자동으로 사용됩니다.',src:'caf'}
+  caf:{name:'카페인 젤',tier:'3등급',price:100,g:25,caf:1,fx:'탄수화물 25g · 60분간 속도 +2%',d:'카페인은 체중 1kg당 3~6mg에서 지구력 운동 성과를 높인다고 보고됩니다. 개인차가 크고, 겹쳐 먹으면 속이 불편해집니다. 후반에 자동으로 사용됩니다.',src:'caf'},
+  g_honeybee:{name:"꿀벌",tier:"전설 등급",price:45,g:24,leg:1,c:"#f5a300",fx:"탄수화물 24g",d:"꿀처럼 달콤하고 순한 젤. 매일 훈련에 부담 없이 쓰기 좋습니다."},
+  g_lava:{name:"용암",tier:"전설 등급",price:130,g:40,fast:1,leg:1,c:"#ff6b1a",fx:"탄수화물 40g · 흡수 빠름",d:"두 가지 당을 섞은 고탄수 젤. 풀코스 중반에 힘을 채웁니다. 물과 함께 드세요."},
+  g_dew:{name:"이슬",tier:"전설 등급",price:130,g:40,fast:1,leg:1,c:"#58b4e5",fx:"탄수화물 40g · 흡수 빠름",d:"맑고 담백한 고탄수 젤. 흡수가 빨라 긴 거리에 어울립니다. 물과 함께 드세요."},
+  g_spark:{name:"번쩍",tier:"전설 등급",price:105,g:23,caf:1,leg:1,c:"#7a5cff",fx:"탄수화물 23g · 60분간 속도 +2%",d:"카페인이 든 가벼운 젤. 후반에 자동으로 먼저 사용됩니다."},
+  g_surf:{name:"파도",tier:"전설 등급",price:115,g:30,fast:1,iso:1,leg:1,c:"#35c7b5",fx:"탄수화물 30g · 흡수 빠름 · 물 없이 섭취",d:"묽어서 물 없이도 잘 넘어가는 젤. 급수대가 멀 때 든든합니다."},
+  g_marble:{name:"구슬",tier:"전설 등급",price:115,g:30,fast:1,iso:1,leg:1,c:"#ff8fb5",fx:"탄수화물 30g · 흡수 빠름 · 물 없이 섭취",d:"말랑하고 깔끔한 젤. 물 없이 먹어도 속이 편합니다."},
+  g_seed:{name:"씨앗",tier:"전설 등급",price:70,g:24,fast:1,leg:1,c:"#8fb83f",fx:"탄수화물 24g · 흡수 빠름",d:"씨앗을 갈아 넣은 과일 젤. 흡수가 빠르고 양이 적당합니다."},
+  g_citrus:{name:"감귤",tier:"전설 등급",price:40,g:23,leg:1,c:"#ff9f1c",fx:"탄수화물 23g",d:"상큼한 감귤 맛 기본 젤. 저렴하게 여러 개 챙기기 좋습니다."},
+  g_firework:{name:"폭죽",tier:"전설 등급",price:100,g:22,caf:1,leg:1,c:"#ff4d6d",fx:"탄수화물 22g · 60분간 속도 +2%",d:"카페인이 많은 후반 승부용 젤. 겹쳐 먹으면 속이 불편해집니다."},
+  g_giant:{name:"거인",tier:"전설 등급",price:150,g:50,fast:1,leg:1,c:"#b83b5e",fx:"탄수화물 50g · 흡수 빠름",d:"한 번에 가장 많이 채우는 대용량 젤. 다른 젤과 가까이 먹으면 속이 불편합니다."}
+};
+/* 착용 장비: k 자리(belt 벨트, sun 선글라스, cap 모자), e 에너지 소모 배수, m 근육 부담 배수, h 체온을 낮추는 정도(°C). 자리마다 하나씩 착용한다 */
+const KITS={
+  b_loop:{k:"belt",name:"고리",tier:"전설 등급",price:1100,e:0.9873,m:0.985,h:0,w:80,cap:"주머니 4칸",c:"#39d0c3",fx:"젤 6개 휴대 · 에너지 소모 -1.3% · 근육 부담 -1.5%",d:"허리를 빙 두른 주머니에 젤을 나눠 담는 기본형."},
+  b_zephyr:{k:"belt",name:"산들",tier:"전설 등급",price:1300,e:0.986,m:0.97,h:0,w:67,cap:"2L 이상",c:"#2fa58a",fx:"젤 6개 휴대 · 에너지 소모 -1.4% · 근육 부담 -3%",d:"넓은 그물 밴드가 몸을 감싸 흔들림이 거의 없습니다."},
+  b_beanbag:{k:"belt",name:"콩주머니",tier:"전설 등급",price:1200,e:0.985,m:0.99,h:0,w:57,cap:"주머니 2칸",c:"#ffe0c7",fx:"젤 6개 휴대 · 에너지 소모 -1.5% · 근육 부담 -1%",d:"작은 주머니가 늘어나 젤을 품는 초경량 벨트."},
+  b_mole:{k:"belt",name:"두더지",tier:"전설 등급",price:1200,e:0.9858,m:0.985,h:0,w:65,cap:"지퍼 1칸",c:"#c5a3ff",fx:"젤 6개 휴대 · 에너지 소모 -1.4% · 근육 부담 -1.5%",d:"긴 지퍼로 꼭 잠가 물건이 빠지지 않습니다."},
+  b_raccoon:{k:"belt",name:"너구리",tier:"전설 등급",price:1050,e:0.9913,m:0.985,h:0.03,w:120,cap:"물병 1개",c:"#3b4150",fx:"젤 6개 휴대 · 에너지 소모 -0.9% · 근육 부담 -1.5% · 체온 -0.03°C",d:"작은 물병 하나를 달아 더운 날에 유리합니다."},
+  b_kangaroo:{k:"belt",name:"캥거루",tier:"전설 등급",price:1350,e:0.986,m:0.965,h:0,w:67,cap:"3.5L",c:"#e8a35c",fx:"젤 6개 휴대 · 에너지 소모 -1.4% · 근육 부담 -3.5%",d:"가장 많이 담기는 대용량 밴드. 넓게 잡아 줘 다리가 편합니다."},
+  b_oasis:{k:"belt",name:"오아시스",tier:"전설 등급",price:1050,e:0.9928,m:0.985,h:0.05,w:135,cap:"물병 2개",c:"#8fd7c7",fx:"젤 6개 휴대 · 에너지 소모 -0.7% · 근육 부담 -1.5% · 체온 -0.05°C",d:"물병 두 개로 몸을 식힙니다. 대신 가장 무겁습니다."},
+  b_ibex:{k:"belt",name:"산양",tier:"전설 등급",price:1250,e:0.9874,m:0.97,h:0,w:81,cap:"2L 이상",c:"#8ba6bf",fx:"젤 6개 휴대 · 에너지 소모 -1.3% · 근육 부담 -3%",d:"산길에서도 버티는 튼튼한 벨트. 주머니가 넉넉합니다."},
+  b_squirrel:{k:"belt",name:"다람쥐",tier:"전설 등급",price:1150,e:0.9861,m:0.985,h:0,w:68,cap:"0.7L",c:"#c56b2a",fx:"젤 6개 휴대 · 에너지 소모 -1.4% · 근육 부담 -1.5%",d:"젤을 고리에 꽂아 두고 하나씩 뽑아 먹는 레이스용."},
+  b_firefly:{k:"belt",name:"반딧불",tier:"전설 등급",price:1300,e:0.985,m:0.98,h:0,w:57,cap:"1L",c:"#d8ff3e",fx:"젤 6개 휴대 · 에너지 소모 -1.5% · 근육 부담 -2%",d:"어두운 새벽길에 어울리는 가벼운 벨트."},
+  s_sunset:{k:"sun",name:"노을",tier:"전설 등급",price:750,e:0.993,m:1,h:0.03,w:27,c:"#ff9a3c",fx:"에너지 소모 -0.7% · 체온 -0.03°C",d:"시야가 넓은 노을빛 렌즈. 햇볕을 넓게 가려 줍니다."},
+  s_candy:{k:"sun",name:"사탕",tier:"전설 등급",price:800,e:0.9905,m:1,h:0.01,w:22,c:"#ffa6cf",fx:"에너지 소모 -0.9% · 체온 -0.01°C",d:"알록달록 가볍고 즐거운 안경. 기분 전환에 좋습니다."},
+  s_needle:{k:"sun",name:"바늘",tier:"전설 등급",price:800,e:0.9905,m:1,h:0.01,w:22,c:"#3f5f8a",fx:"에너지 소모 -0.9% · 체온 -0.01°C",d:"테가 거의 없는 날렵한 안경. 얼굴에 닿는 느낌이 적습니다."},
+  s_glacier:{k:"sun",name:"빙하",tier:"전설 등급",price:750,e:0.993,m:1,h:0.03,w:27,c:"#39c5e8",fx:"에너지 소모 -0.7% · 체온 -0.03°C",d:"얼음처럼 시원한 큰 렌즈. 더운 날에 잘 맞습니다."},
+  s_falcon:{k:"sun",name:"매",tier:"전설 등급",price:650,e:0.9935,m:1,h:0.02,w:28,c:"#d9742b",fx:"에너지 소모 -0.6% · 체온 -0.02°C",d:"얼굴을 감싸는 곡선형 렌즈. 옆바람까지 막아 줍니다."},
+  s_pebble:{k:"sun",name:"조약돌",tier:"전설 등급",price:750,e:0.991,m:1,h:0.01,w:23,c:"#6f8a80",fx:"에너지 소모 -0.9% · 체온 -0.01°C",d:"동글동글한 복고풍 안경. 편하게 쓰기 좋습니다."},
+  s_aurora:{k:"sun",name:"오로라",tier:"전설 등급",price:650,e:0.993,m:1,h:0.02,w:27,c:"#1fbf9c",fx:"에너지 소모 -0.7% · 체온 -0.02°C",d:"빛에 따라 색이 달라 보이는 통렌즈."},
+  s_dawn:{k:"sun",name:"새벽",tier:"전설 등급",price:900,e:0.99,m:1,h:0.02,w:21,c:"#c97bb5",fx:"에너지 소모 -1% · 체온 -0.02°C",d:"가장 가벼운 안경. 에너지를 가장 많이 아껴 줍니다."},
+  s_desert:{k:"sun",name:"사막",tier:"전설 등급",price:650,e:0.9925,m:1,h:0.01,w:26,c:"#c98544",fx:"에너지 소모 -0.7% · 체온 -0.01°C",d:"육각 렌즈의 모래빛 안경. 개성이 뚜렷합니다."},
+  s_trail:{k:"sun",name:"숲길",tier:"전설 등급",price:750,e:0.991,m:1,h:0.01,w:23,c:"#5fa052",fx:"에너지 소모 -0.9% · 체온 -0.01°C",d:"숲빛 렌즈로 그늘과 햇볕을 오가는 길에 좋습니다."},
+  c_rainbow:{k:"cap",name:"무지개",tier:"전설 등급",price:750,e:1,m:1,h:0.12,w:56,c:"#ff5d5d",fx:"체온 -0.12°C",d:"세 줄 무지개를 두른 5패널 모자. 두루 무난합니다."},
+  c_pinwheel:{k:"cap",name:"바람개비",tier:"전설 등급",price:750,e:1,m:1,h:0.11,w:62,c:"#ff7043",fx:"체온 -0.11°C",d:"빙글빙글 도는 무늬의 활기찬 모자."},
+  c_lotus:{k:"cap",name:"연잎",tier:"전설 등급",price:850,e:1,m:1,h:0.14,w:68,c:"#5fb36a",fx:"체온 -0.14°C",d:"챙이 사방으로 넓은 벙거지. 사방의 햇볕을 가려 줍니다."},
+  c_minnow:{k:"cap",name:"송사리",tier:"전설 등급",price:850,e:1,m:1,h:0.14,w:43,c:"#9ad4d6",fx:"체온 -0.14°C",d:"뒤쪽이 그물이라 열이 잘 빠집니다."},
+  c_paperboat:{k:"cap",name:"종이배",tier:"전설 등급",price:900,e:1,m:1,h:0.15,w:34,c:"#dfe9f7",fx:"체온 -0.15°C",d:"접어서 주머니에 넣을 만큼 가벼운 모자."},
+  c_willow:{k:"cap",name:"버들",tier:"전설 등급",price:850,e:1,m:1,h:0.14,w:39,c:"#7fae3c",fx:"체온 -0.14°C",d:"머리 위가 뚫린 바이저. 열이 바로 빠져나갑니다."},
+  c_ridge:{k:"cap",name:"능선",tier:"전설 등급",price:850,e:1,m:1,h:0.13,w:72,c:"#c08a5a",fx:"체온 -0.13°C",d:"목덜미까지 가려 주는 모자. 뙤약볕 코스에 강합니다."},
+  c_nightsky:{k:"cap",name:"밤하늘",tier:"전설 등급",price:700,e:1,m:1,h:0.1,w:68,c:"#fff3b0",fx:"체온 -0.1°C",d:"별이 박힌 짙은 남색 모자. 새벽 달리기와 잘 어울립니다."},
+  c_hourglass:{k:"cap",name:"모래시계",tier:"전설 등급",price:750,e:1,m:1,h:0.12,w:58,c:"#6b5b52",fx:"체온 -0.12°C",d:"차분한 체크무늬 모자. 기록에 집중하고 싶을 때."},
+  c_dragonfly:{k:"cap",name:"잠자리",tier:"전설 등급",price:950,e:1,m:1,h:0.16,w:28,c:"#ff6f91",fx:"체온 -0.16°C",d:"가장 가벼운 초경량 바이저. 더운 대회에 좋습니다."}
 };
 const BELT={name:'러닝 벨트',tier:'보조 장비',price:150,fx:'젤 휴대 2개 → 6개',d:'주머니에는 젤이 2개만 들어갑니다. 장거리에는 벨트가 필요해요.'};
 const KTC=1-Math.exp(-1/1200);
@@ -623,7 +667,8 @@ function goalOf(m,r,prof){return r==='me'?Math.round(profCalc(prof).pm*FACT[m]):
 function gradeOf(hills,km){for(const h of hills){if(km>=h[0]&&km<h[1])return h[2]}return 0}
 function makeBag(inv,belt){
   const bag=[],cap=belt?6:2;inv=inv||{};
-  for(const t of ['prem','caf','normal','basic']){let n=Math.min(inv[t]|0,t==='caf'?2:9);while(n-->0&&bag.length<cap)bag.push(t)}
+  let cf=2;                                                    /* 카페인 젤은 종류를 합쳐 2개까지만 챙긴다 */
+  for(const t of ['g_lava','g_dew','g_surf','g_marble','g_giant','prem','caf','g_firework','g_spark','g_seed','normal','g_honeybee','g_citrus','basic']){let n=Math.min(inv[t]|0,GELS[t].caf?cf:9);while(n-->0&&bag.length<cap){bag.push(t);if(GELS[t].caf)cf--}}
   return bag;
 }
 /* ---------- 캐릭터 성장(RPG): 피로도·휴식·보강운동. 서버와 화면이 같은 규칙을 쓴다 ----------
@@ -672,6 +717,9 @@ function create(c){
   const st=c.v>=3&&c.st&&typeof c.st==='object'?{fat:clamp(+c.st.fat||0,0,100),leg:clamp(c.st.leg|0,0,5),core:clamp(c.st.core|0,0,5),calf:clamp(c.st.calf|0,0,5),end:clamp(c.st.end|0,0,10)}:{fat:0,leg:0,core:0,calf:0,end:0};
   E.st=st;E.fm=(1+0.006*st.fat)*(1-0.04*st.leg);E.em=1-0.01*st.end;E.ck=1-0.12*st.core;E.kf=1-0.05*st.calf;
   const CH=c.v>=3&&CHARS[c.ch]||null;E.ch=CH?c.ch:'';E.goal0=goal;if(CH){E.goal=Math.round(goal*CH.g);E.fm*=CH.m;E.em*=CH.e}
+  E.kit={};E.ht=0;
+  const kt=c.kit&&typeof c.kit==='object'?c.kit:{};
+  for(const k of ['belt','sun','cap']){const id=kt[k];if(typeof id==='string'&&Object.hasOwn(KITS,id)&&KITS[id].k===k){E.kit[k]=id;E.em*=KITS[id].e;E.fm*=KITS[id].m;E.ht+=KITS[id].h}}
   const bag=c.bag.map(t=>({t,own:c.demo?0:1}));
   return {E,log:[],ev:[],end:null,T:0,v:0,used:{},
     t:0,d:0,target:E.goal,stride:Math.round(6e6/E.goal/(cadOpt(E.goal)*0.965)),store:100,gut:0,gels:bag.length,bag,shoe:E.shoe,carbG:0,fastT:0,cafT:0,gelCount:0,gelWashed:0,gelEarlyWaste:0,lastGelT:-9999,pending:[],
@@ -726,7 +774,7 @@ function step(S){
   if(S.gut>0){const a=Math.min(S.gut,(S.fastT>0?1.9:1.3)/60*dt);S.gut-=a;const q=a*0.27,room=100-S.store,u=Math.min(q,room);S.store+=u;S.wasted+=q-u}
   const lph=(0.55+0.035*(E.T-10))*(0.55+0.45*I*I);
   S.sweat+=lph/3600*dt;
-  const tT=37+1.55*I*I+0.07*(E.T-10)*I+0.4*Math.max(0,dv.def-1.5);
+  const tT=37+1.55*I*I+0.07*(E.T-10)*I+0.4*Math.max(0,dv.def-1.5)-E.ht;
   S.Tc+=(tT-S.Tc)*KTC;
   let rate=0.9*(1+0.5*smooth(25,35,km))*(S.store<20?1.4:1)*(dv.def>3?1.3:1);
   rate+=55*Math.pow(Math.max(0,I-1),1.5)*(km<DIST/4000?1.5:1);
@@ -771,8 +819,8 @@ function act(S,code){
   if(code==='g'){
     if(S.gels<=0){S.ev.push(['nogel']);return false}
     let i=-1;
-    if(S.d>E.DIST*0.5&&S.cafT<=0)i=S.bag.findIndex(x=>x.t==='caf');
-    if(i<0)i=S.bag.findIndex(x=>x.t!=='caf');
+    if(S.d>E.DIST*0.5&&S.cafT<=0)i=S.bag.findIndex(x=>GELS[x.t].caf);
+    if(i<0)i=S.bag.findIndex(x=>!GELS[x.t].caf);
     if(i<0)i=0;
     const it=S.bag.splice(i,1)[0],G=GELS[it.t];
     if(it.own)S.used[it.t]=(S.used[it.t]||0)+1;
@@ -781,6 +829,7 @@ function act(S,code){
     if(G.caf){if(S.cafT>0){S.GI+=12;S.ev.push(['caf2'])}else S.ev.push(['caf1']);S.cafT=3600}
     const washed=(S.t-S.lastDrinkT)<=120;
     if(washed){S.gelWashed++;if(S.lastDrinkType==='i')S.GI+=5}
+    else if(G.iso)S.gelWashed++;                                 /* 묽은 젤은 물 없이도 된다 */
     else S.pending.push({t0:S.t,washed:false});
     const full=S.store>93;if(full)S.gelEarlyWaste++;
     S.ev.push(['gel',it.t,it.own,full?1:0]);
@@ -830,10 +879,10 @@ function result(S){
   else if(ok){const Tg=(E.goal0||E.goal)*E.DIST/1000;place=1+[.975,.995,1.03].filter(x=>x*Tg<S.T).length;earn=Math.round((PRIZE[place]||30)*PMUL[E.m])}
   return {finished:ok,why:S.end,T:S.T,d:Math.min(S.d,E.DIST),M:S.maxM,score,n,place,earn,gels:S.gelCount,w:S.cups.w,i:S.cups.i,used:S.used};
 }
-return {LEVELS,wxOf,HILLS,hillsOf,cadTarget,cadMax,CADMAX,CHARS,RPG,ZONE,WASHWIN,MODES,RUNNERS,WEATHERS,COURSES,FACT,SHOES,GELS,BELT,gMus,cadOpt,cadOf,profCalc,goalOf,gradeOf,makeBag,create,derived,effParts,zone,nextSt,cnt,step,act,replay,checks,result};
+return {LEVELS,wxOf,HILLS,hillsOf,cadTarget,cadMax,CADMAX,CHARS,RPG,ZONE,WASHWIN,MODES,RUNNERS,WEATHERS,COURSES,FACT,SHOES,GELS,KITS,BELT,gMus,cadOpt,cadOf,profCalc,goalOf,gradeOf,makeBag,create,derived,effParts,zone,nextSt,cnt,step,act,replay,checks,result};
 })();
 /*SIM-END*/
-const {ZONE,WASHWIN,MODES,RUNNERS,WEATHERS,COURSES,FACT,SHOES,GELS,BELT,gMus}=SIM;
+const {ZONE,WASHWIN,MODES,RUNNERS,WEATHERS,COURSES,FACT,SHOES,GELS,KITS,BELT,gMus}=SIM;
 let DIST=42195, ST=MODES.full.st, GELST=MODES.full.gelst, CAP_H=25200, MO=MODES.full;
 
 const SPEEDS=[30,60,120];
@@ -844,14 +893,15 @@ function expInjury(pm){let M=0;const n=Math.floor(DIST/1000);for(let k=0;k<n;k++
 const injLvl=v=>v>=100?'부상':v>=75?'높음':v>=50?'주의':'낮음';
 /* ---------- 장비 · 저장 ---------- */
 const SAVE_KEY='marathon_challenge_save_v1';
-let SV={ch:'mj',rpg:{},coins:0,shoe:'gomu',shoes:['gomu'],gels:{basic:2,normal:0,prem:0,caf:0},belt:false,prof:{h:170,w:65,km:30,pace:0},pid:'',tok:'',nick:'',quiz:{}};
+let SV={ch:'mj',rpg:{},coins:0,shoe:'gomu',shoes:['gomu'],gels:{basic:2,normal:0,prem:0,caf:0},belt:false,kit:{},prof:{h:170,w:65,km:30,pace:0},pid:'',tok:'',nick:'',quiz:{}};
 try{const raw=localStorage.getItem(SAVE_KEY);if(raw){const o=JSON.parse(raw);if(o&&typeof o.coins==='number'){SV=Object.assign(SV,o);SV.gels=Object.assign({basic:0,normal:0,prem:0,caf:0},o.gels||{});if(!SHOES[SV.shoe])SV.shoe='gomu'}}}catch(_){}
 if(!SV.pid){SV.pid=(self.crypto&&crypto.randomUUID)?crypto.randomUUID():'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g,()=>Math.floor(Math.random()*16).toString(16))}
 if(!SV.tok){const a=new Uint8Array(24);(self.crypto||{getRandomValues:x=>{for(let i=0;i<x.length;i++)x[i]=Math.random()*256}}).getRandomValues(a);SV.tok=Array.from(a,x=>x.toString(16).padStart(2,'0')).join('')}
 if(!SV.nick)SV.nick='러너'+Math.floor(1000+Math.random()*9000);
 if(!SV.quiz)SV.quiz={};
 function save(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(SV))}catch(_){}}
-function carryCap(){return SV.belt?6:2}
+const hasBelt=()=>SV.belt||!!(SV.kit&&SV.kit.belt);
+function carryCap(){return hasBelt()?6:2}
 let cfg={m:'t5',c:'std',r:'mid',w:'mild',s:60};let PROF={m:1,w:70};
 let R={name:'중급 러너',goal:341}, WX=WEATHERS.mild, S=null, running=false, paused=false, scale=60;
 
@@ -937,7 +987,7 @@ function fatLine(){
   return `<p class="fatline">이번 달리기로 피로도 <b>+${RPG.gain(S)}</b>. 피로가 쌓인 채 달리면 부상 지수가 더 빨리 오릅니다. 휴식 공간에서 회복하세요.</p>`;
 }
 function newState(demo,srv){
-  const s=SIM.create({v:6,ch:demo?'':SV.ch,st:demo?null:srv?srv.st:rpgNow().st,m:cfg.m,c:cfg.c,r:cfg.r,w:cfg.w,shoe:demo?'cush':srv?srv.shoe:SV.shoe,bag:demo?Array(MO.gels).fill('normal'):srv?srv.bag:SIM.makeBag(SV.gels,SV.belt),prof:SV.prof,demo:!!demo});
+  const s=SIM.create({v:6,ch:demo?'':SV.ch,st:demo?null:srv?srv.st:rpgNow().st,m:cfg.m,c:cfg.c,r:cfg.r,w:cfg.w,shoe:demo?'cush':srv?srv.shoe:SV.shoe,bag:demo?Array(MO.gels).fill('normal'):srv?srv.bag:SIM.makeBag(SV.gels,hasBelt()),kit:demo?null:srv?srv.kit:SV.kit,prof:SV.prof,demo:!!demo});
   s.others=mkOthers();
   return Object.assign(s,{demo:demo||null,run:srv?srv.run:null,botCd:0,botGel:{},shown:{},overFlags:{},vis:0});
 }
@@ -1476,6 +1526,7 @@ function drawRunner(x,y,ph,sp,st,col){
     cx.fillStyle='rgba(0,0,0,.28)';cx.beginPath();cx.ellipse(2,0,air?38:46,air?6.5:8,0,0,7);cx.fill();
     if(mj&&tier>0){cx.save();cx.globalAlpha=.55;cx.fillStyle=st.shoe.c;if(tier===4){cx.shadowColor='#f472b6';cx.shadowBlur=18}cx.beginPath();cx.ellipse(2,-1,34,5,0,0,7);cx.fill();cx.restore()}
     cx.drawImage(q.img,f*q.cw,0,q.cw,520,-q.ax*q.s+12,-512*q.s,q.cw*q.s,520*q.s);
+    if(!col&&st.E&&window.WEAR)WEAR.draw(cx,q,f,st.E.kit,Object.keys(SHOES).find(k=>SHOES[k]===st.shoe));   /* 산 장비를 캐릭터에 입힌다 */
     if(hot||st.Tc>39){cx.fillStyle='#7dd3fc';cx.strokeStyle=OL;cx.lineWidth=1.5;for(let i=0;i<4;i++){const u=(performance.now()/500+i*.25)%1;cx.beginPath();cx.arc(-8-i*9,-215+u*30,3.6,0,7);cx.fill();cx.stroke()}}
     if(inj){cx.strokeStyle='#f87171';cx.lineWidth=3;cx.beginPath();cx.arc(6,-52,26,0,7);cx.stroke();cx.fillStyle='#f87171';cx.font='900 22px "Noto Sans KR"';cx.fillText('!!',34,-62)}
     cx.restore();
@@ -1732,7 +1783,7 @@ function api(a,body){
 }
 function setPlayer(p){
   if(!p)return;NET.on=true;
-  SV.coins=p.coins;SV.shoe=SHOES[p.shoe]?p.shoe:'gomu';SV.shoes=p.shoes||['gomu'];SV.gels=Object.assign({basic:0,normal:0,prem:0,caf:0},p.gels||{});SV.belt=!!p.belt;SV.quiz=p.quiz||{};if(p.wx)SV.wx=p.wx;if(p.week){SV.week=p.week;if(typeof homeBind==='function'&&!document.querySelector('#rlMsg.ok'))try{homeBind()}catch(e){}}if(p.meta){SV.meta=p.meta;SV.today=p.today;SV.feat=p.feat}if(p.rpg){SV.rpg=Object.assign({},p.rpg,{at:Date.now()})}save();
+  SV.coins=p.coins;SV.shoe=SHOES[p.shoe]?p.shoe:'gomu';SV.shoes=p.shoes||['gomu'];SV.gels=Object.assign({basic:0,normal:0,prem:0,caf:0},p.gels||{});SV.belt=!!p.belt;SV.quiz=p.quiz||{};if(p.wx)SV.wx=p.wx;if(p.week){SV.week=p.week;if(typeof homeBind==='function'&&!document.querySelector('#rlMsg.ok'))try{homeBind()}catch(e){}}if(p.meta){SV.meta=p.meta;SV.kit=p.meta.kit||{};SV.today=p.today;SV.feat=p.feat}if(p.rpg){SV.rpg=Object.assign({},p.rpg,{at:Date.now()})}save();
   document.querySelectorAll('.coinNow').forEach(e=>e.textContent=SV.coins);
   const b=$('#shopBtn2');if(b)b.textContent='상점 ('+SV.coins+' 코인)';
 }
@@ -1813,6 +1864,7 @@ function missionHtml(){
   return `<p class="disc" style="flex:1 1 100%;margin:0 0 .3rem"><b>코인 얻는 법</b> 훈련 완주 · 대회 입상 · 러닝 퀴즈</p>${srvMode()&&left&&PROMO.url?`<div class="earn"><b>🪙 퀴즈로 최대 +${left*QREW} 코인</b><span>① 아래 영상에서 힌트 보기</span><i>→</i><span>② 러닝 퀴즈 풀기</span><i>→</i><span>③ 정답 1문제당 +${QREW} 코인</span><small>코인은 퀴즈 정답으로 받습니다 (영상 버튼만 눌러서는 들어오지 않아요).</small></div>`:''}<label for="nick">닉네임 (랭킹 표시용)<input id="nick" type="text" maxlength="12" value="${esc(SV.nick)}"></label><button class="btn" id="quizBtn" ${srvMode()?'':'disabled'}>${!srvMode()?'러닝 퀴즈 · 온라인 전용':left?'② 퀴즈 풀고 코인 받기 · 남은 '+left+'문제':'러닝 퀴즈 · 완료'}</button>${SUPA.url?'<button class="btn" id="rankBtn">랭킹 보기</button>':''}${PROMO.url?`<div class="vids">${vidCard('wall')}${vidCard('shoe')}<p class="disc">도움이 됐다면 구독과 좋아요로 응원해 주세요. (코인과는 무관해요) ${subHtml()}</p></div>`:''}`;
 }
 /* ---------- 상점 ---------- */
+let shopMount=null;
 function openShop(){
   const card=$('#shopCard');
   const item=(cls,tier,name,fx,d,src,btn)=>`<div class="item ${cls}"><span class="tier">${tier}</span><b>${name}</b><span class="fx">${fx}</span><p>${d}${src?` <a href="#" data-case="${src}">근거 보기</a>`:''}</p>${btn}</div>`;
@@ -1820,27 +1872,38 @@ function openShop(){
   let h=`<h1>상점</h1><p class="sub2">${tx('shSub','<span class="coin">'+SV.coins+' '+tx('coinU')+'</span>')}</p><div class="tabs" id="shTabs"></div>`;
   const shoeBtn=id=>{const o=SHOES[id],own=SV.shoes.includes(id),eq=SV.shoe===id;
     return eq?'<button class="btn" disabled>착용 중</button>':own?`<button class="btn" data-eq="${id}">착용하기</button>`:buyBtn('shoe',id,o.price);};
-  h+='<div id="lgd" data-shp="shoe"></div><div class="shopg" data-shp="shoe">'+Object.entries(SHOES).filter(([,o])=>!o.leg||!window.SHOP3D).map(([id,o])=>item(SV.shoe===id?'eq':'',o.tier,o.name,o.fx,o.d,o.src,shoeBtn(id))).join('')+'</div>';
-  h+='<div class="shopg" data-shp="gel">'+Object.entries(GELS).map(([id,o])=>item('',o.tier,o.name+' · 보유 '+(SV.gels[id]||0)+'개',o.fx,o.d,o.src,buyBtn('gel',id,o.price,'1개 구매'))).join('')+'</div>';
+  h+='<div id="m_shoe" data-shp="shoe"></div><div id="m_gel" data-shp="gel"></div><div id="m_gear" data-shp="gear"></div><div id="m_sun" data-shp="sun"></div><div id="m_cap" data-shp="cap"></div><div class="shopg" data-shp="shoe">'+Object.entries(SHOES).filter(([,o])=>!o.leg||!window.SHOP3D).map(([id,o])=>item(SV.shoe===id?'eq':'',o.tier,o.name,o.fx,o.d,o.src,shoeBtn(id))).join('')+'</div>';
+  h+='<div class="shopg" data-shp="gel">'+Object.entries(GELS).filter(([,o])=>!o.leg||!window.SHOP3D).map(([id,o])=>item('',o.tier,o.name+' · 보유 '+(SV.gels[id]||0)+'개',o.fx,o.d,o.src,buyBtn('gel',id,o.price,'1개 구매'))).join('')+'</div>';
   h+='<div class="shopg" data-shp="gear">'+item(SV.belt?'eq':'',BELT.tier,BELT.name,BELT.fx,BELT.d,'',SV.belt?'<button class="btn" disabled>보유 중</button>':buyBtn('belt','belt',BELT.price))+'</div>';
   h+='<div style="margin-top:1.2rem"><button class="btn pri" id="closeShop">닫기</button></div>';
-  card.innerHTML=h;shopTabs(card);$('#shop').classList.remove('hide');
+  card.innerHTML=h;$('#shop').classList.remove('hide');
   $('#closeShop').onclick=()=>{$('#shop').classList.add('hide');buildStart();const b=$('#shopBtn2');if(b)b.textContent='상점 ('+SV.coins+' 코인)'};
   const bind=root=>{
   root.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{
     const [k,id]=b.dataset.buy.split(':');
-    const price=k==='shoe'?SHOES[id].price:k==='gel'?GELS[id].price:BELT.price;
+    const price=k==='shoe'?SHOES[id].price:k==='gel'?GELS[id].price:k==='kit'?KITS[id].price:BELT.price;
     if(SV.coins<price)return;
     if(srvMode()){b.disabled=true;api('buy',{k,id}).then(j=>{sfx('buy');setPlayer(j.player);openShop()},e=>{b.disabled=false;b.textContent=errMsg(e);syncState()});return}
     SV.coins-=price;
-    if(k==='shoe'){SV.shoes.push(id);SV.shoe=id}else if(k==='gel')SV.gels[id]=(SV.gels[id]||0)+1;else SV.belt=true;
+    if(k==='shoe'){SV.shoes.push(id);SV.shoe=id}else if(k==='gel')SV.gels[id]=(SV.gels[id]||0)+1;else if(k==='kit'){SV.kit=SV.kit||{};(SV.kit.own=SV.kit.own||{})[id]=1;SV.kit[KITS[id].k]=id}else SV.belt=true;
     save();openShop()});
   root.querySelectorAll('[data-eq]').forEach(b=>b.onclick=()=>{
     if(srvMode()){b.disabled=true;api('equip',{id:b.dataset.eq}).then(j=>{setPlayer(j.player);openShop()},e=>{b.disabled=false;b.textContent=errMsg(e)});return}
     SV.shoe=b.dataset.eq;save();openShop()});
+  root.querySelectorAll('[data-wear]').forEach(b=>b.onclick=()=>{
+    const [k,id]=b.dataset.wear.split(':');
+    if(srvMode()){b.disabled=true;api('wear',{k,id}).then(j=>{setPlayer(j.player);openShop()},e=>{b.disabled=false;b.textContent=errMsg(e)});return}
+    if(id)SV.kit[k]=id;else delete SV.kit[k];save();openShop()});
   };
   bind(card);
-  if(window.SHOP3D)SHOP3D.mount($('#lgd'),{shoes:SHOES,sv:SV,bind,btn:id=>{const need=SHOES[id].price-SV.coins;return !SV.shoes.includes(id)&&need>0?`<button class="btn" disabled>${(need=>'코인 '+need+'개 더 필요해요')(need.toLocaleString())}</button>`:shoeBtn(id)}});
+  const needBtn=c=>{const n=(c-SV.coins).toLocaleString();return `<button class="btn" disabled>${'코인 '+n+'개 더 필요해요'}</button>`},own=(SV.kit&&SV.kit.own)||{};
+  const kitBtn=id=>{const o=KITS[id];return SV.kit&&SV.kit[o.k]===id?`<button class="btn" data-wear="${o.k}:">벗기</button>`:own[id]?`<button class="btn" data-wear="${o.k}:${id}">착용하기</button>`:SV.coins<o.price?needBtn(o.price):buyBtn('kit',id,o.price)};
+  /* 탭을 열 때 그 종류의 3D 진열대를 채운다 */
+  shopMount=t=>{if(!window.SHOP3D)return;const el=$('#m_'+t),k=t==='gear'?'belt':t;if(!el)return;
+    if(t==='shoe')SHOP3D.mount(el,{kind:t,items:SHOES,cur:SV.shoe,bind,state:id=>SV.shoe===id?2:SV.shoes.includes(id)?1:0,btn:id=>!SV.shoes.includes(id)&&SHOES[id].price>SV.coins?needBtn(SHOES[id].price):shoeBtn(id)});
+    else if(t==='gel')SHOP3D.mount(el,{kind:t,items:GELS,bind,count:id=>{const n=SV.gels[id]|0;return n?'보유 '+n+'개':''},btn:id=>GELS[id].price>SV.coins?needBtn(GELS[id].price):buyBtn('gel',id,GELS[id].price,'1개 구매')});
+    else SHOP3D.mount(el,{kind:k,items:Object.fromEntries(Object.entries(KITS).filter(([,o])=>o.k===k)),cur:SV.kit&&SV.kit[k],bind,state:id=>SV.kit&&SV.kit[k]===id?2:own[id]?1:0,btn:kitBtn})};
+  shopTabs(card);
   card.querySelectorAll('[data-case]').forEach(a=>a.onclick=e=>{e.preventDefault();openCases()});
 }
 function gearHtml(){
@@ -2305,8 +2368,8 @@ Object.assign(TXE,{pT:'Race kit check',pFor:'{0} · projected {1}',pGel:'Energy 
 function prepCalc(m){
   const MO_=MODES[m],need=MO_.gels,T=(cfg.r==='me'?Math.round(profCalc().pm*FACT[m]):RUNNERS[cfg.r].goals[m])*MO_.dist/1000,h=T/3600;
   const order=Object.keys(SHOES),min=m==='full'||m==='t25'||m==='half'?'cush':m==='t5'?'gomu':'entry';
-  const bag=SIM.makeBag(SV.gels,SV.belt).length,total=Object.values(SV.gels).reduce((a,b)=>a+(b|0),0);
-  const beltNeed=need>2,beltMiss=beltNeed&&!SV.belt,gelMiss=Math.max(0,need-Math.min(total,6)),shoeMiss=order.indexOf(SV.shoe)<order.indexOf(min);
+  const bag=SIM.makeBag(SV.gels,hasBelt()).length,total=Object.values(SV.gels).reduce((a,b)=>a+(b|0),0);
+  const beltNeed=need>2,beltMiss=beltNeed&&!hasBelt(),gelMiss=Math.max(0,need-Math.min(total,6)),shoeMiss=order.indexOf(SV.shoe)<order.indexOf(min);
   const shoeOwned=shoeMiss&&order.slice(order.indexOf(min)).some(s=>(SV.shoes||[]).includes(s));
   const items=[];let cost=0;
   if(gelMiss){items.push(tx('pEa',GELS.normal.name,gelMiss));cost+=gelMiss*GELS.normal.price}
@@ -2320,7 +2383,7 @@ function prepHtml(m){
   const lo=Math.max(0,Math.round((p.h-.5)*30/25)),hi=Math.round(p.h*60/25);
   let h=`<div class="prep"><div class="ph"><b>🎒 ${tx('pT')}</b><small>${tx('pFor',MO_.name,fmtT(p.T))}</small></div><ul>`
    +row(!p.gelMiss&&(p.bag>=p.need||p.need===0),tx('pGel'),p.need?tx('pGelN',p.need):tx('pGel0'),tx('pHave',p.bag)+(m==='full'?tx('pGelSt'):''))
-   +row(!p.beltMiss,tx('pBelt'),p.beltNeed?tx('pBeltWhy'):tx('pBeltNo'),SV.belt?tx('pOwn'):p.beltNeed?BELT.price+' '+tx('coinU'):tx('pNone'))
+   +row(!p.beltMiss,tx('pBelt'),p.beltNeed?tx('pBeltWhy'):tx('pBeltNo'),hasBelt()?tx('pOwn'):p.beltNeed?BELT.price+' '+tx('coinU'):tx('pNone'))
    +row(!p.shoeMiss,tx('pShoe'),tx('pShoeMin',SHOES[p.min].name),tx('pShoeNow',SHOES[SV.shoe].name))
    +(m==='half'||m==='full'?row(true,tx('pCaf'),tx('pCafWhy'),tx('pHave',SV.gels.caf|0)):'')
    +row(true,tx('pWater'),MO_.st.length?tx('pWaterN',MO_.st.length)+(cfg.w==='hot'?tx('pHot'):''):tx('pWater0'),'')+'</ul>';
@@ -2371,8 +2434,8 @@ function pfInit(){
   for(const id of['pfH','pfW','pfK','pfP'])$('#'+id).addEventListener('input',on);
 }
 /* ---------- 시작 화면 구조: 탭 3개(달리기·내 러너·코인), 훈련/대회 중 고른 쪽만 펼침 ---------- */
-Object.assign(TXK,[/*KO<*/{tbRun:'달리기',tbMe:'내 러너',tbCoin:'코인',sgT:'훈련',sgTs:'코인 모으기 · 성장',sgR:'대회',sgRs:'기록 · 상금 도전',cond:'러너 수준 · 날씨',kit:'준비물',kitOk:'준비 완료',kitNo:'{0}가지 부족',kitCost:'{0}코인 필요',lvR:'러너 수준',lvW:'날씨',nickT:'랭킹과 퀴즈',shShoe:'신발',shGel:'에너지젤',shGear:'보조 장비',shSub:'보유 {0} · 장비가 페이스와 보급 실수까지 막아 주지는 않습니다.',rChk:'학습 점검 {0} / {1}',rDet:'상세 수치와 구간 페이스',rMore:'공유 · 랭킹 · 실제 사례'}/*>KO*/,{}][0]);
-Object.assign(TXE,{tbRun:'Run',tbMe:'My runner',tbCoin:'Coins',sgT:'Training',sgTs:'Earn coins · grow',sgR:'Race',sgRs:'Records · prize money',cond:'Level · weather',kit:'Race kit',kitOk:'ready',kitNo:'{0} missing',kitCost:'{0} coins needed',lvR:'Runner level',lvW:'Weather',nickT:'Ranking and quiz',shShoe:'Shoes',shGel:'Energy gels',shGear:'Gear',shSub:'You have {0} · Gear will not make up for pacing or fuelling mistakes.',rChk:'Lesson check {0} / {1}',rDet:'Detailed numbers and splits',rMore:'Share · ranking · real cases'});
+Object.assign(TXK,[/*KO<*/{tbRun:'달리기',tbMe:'내 러너',tbCoin:'코인',sgT:'훈련',sgTs:'코인 모으기 · 성장',sgR:'대회',sgRs:'기록 · 상금 도전',cond:'러너 수준 · 날씨',kit:'준비물',kitOk:'준비 완료',kitNo:'{0}가지 부족',kitCost:'{0}코인 필요',lvR:'러너 수준',lvW:'날씨',nickT:'랭킹과 퀴즈',shShoe:'신발',shGel:'에너지젤',shGear:'벨트',shSun:'선글라스',shCap:'모자',shSub:'보유 {0} · 장비가 페이스와 보급 실수까지 막아 주지는 않습니다.',rChk:'학습 점검 {0} / {1}',rDet:'상세 수치와 구간 페이스',rMore:'공유 · 랭킹 · 실제 사례'}/*>KO*/,{}][0]);
+Object.assign(TXE,{tbRun:'Run',tbMe:'My runner',tbCoin:'Coins',sgT:'Training',sgTs:'Earn coins · grow',sgR:'Race',sgRs:'Records · prize money',cond:'Level · weather',kit:'Race kit',kitOk:'ready',kitNo:'{0} missing',kitCost:'{0} coins needed',lvR:'Runner level',lvW:'Weather',nickT:'Ranking and quiz',shShoe:'Shoes',shGel:'Gels',shGear:'Belts',shSun:'Shades',shCap:'Caps',shSub:'You have {0} · Gear will not make up for pacing or fuelling mistakes.',rChk:'Lesson check {0} / {1}',rDet:'Detailed numbers and splits',rMore:'Share · ranking · real cases'});
 let uiTab=/[?&]vs=/.test(location.search)?'run':'real',shopTab='shoe';const segLast={train:'t5',race:'10k'};
 function setTab(t){uiTab=t;uiSync();$('#start').scrollTop=0}
 function uiSync(){
@@ -2397,8 +2460,8 @@ function uiBuild(){
   uiSync();
 }
 function shopTabs(card){
-  const T=[['shoe','shShoe'],['gel','shGel'],['gear','shGear']],el=card.querySelector('#shTabs');
-  const sync=()=>{el.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.sh===shopTab));card.querySelectorAll('[data-shp]').forEach(e=>e.classList.toggle('hide',e.dataset.shp!==shopTab))};
+  const T=[['shoe','shShoe'],['gel','shGel'],['gear','shGear'],['sun','shSun'],['cap','shCap']],el=card.querySelector('#shTabs');
+  const sync=()=>{el.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.sh===shopTab));card.querySelectorAll('[data-shp]').forEach(e=>e.classList.toggle('hide',e.dataset.shp!==shopTab));if(shopMount)shopMount(shopTab)};
   el.innerHTML=T.map(([k,t])=>`<button data-sh="${k}">${tx(t)}</button>`).join('');el.querySelectorAll('button').forEach(b=>b.onclick=()=>{shopTab=b.dataset.sh;sync()});sync();
 }
 /* ---------- 러너 레벨(훈련으로 승급)과 자동 날씨 ---------- */
@@ -2459,9 +2522,11 @@ function rsDraw(cv){
   sh(()=>{g.beginPath();g.moveTo(px-150,py);g.lineTo(px+150,py);g.lineTo(px+175,py+250);g.lineTo(px+25,py+250);g.lineTo(px,py+120);g.lineTo(px-25,py+250);g.lineTo(px-175,py+250);g.closePath();g.fillStyle='#1e293b';g.fill()});
   g.lineWidth=5;g.strokeStyle=ink;g.stroke();g.fillStyle='#475569';g.fillRect(px-150,py,300,26);g.strokeRect(px-150,py,300,26);tag(tx('rsShort'),px,py+268);
   /* 선글라스 · 모자 · 시계 · 양말 */
-  const gx=700,gy=585;sh(()=>{g.fillStyle='#0f172a';rr(gx-110,gy,96,62,[14,14,30,30]);g.fill();rr(gx+14,gy,96,62,[14,14,30,30]);g.fill()});
+  const KT=SV.kit||{},again=()=>{if(cv.isConnected)rsDraw(cv)},pic=(id,x,y,w)=>{const i=id&&window.SHOP3D&&SHOP3D.icon(id,again);if(i)sh(()=>g.drawImage(i,x-w/2,y-w*.375,w,w*.75));return !!i};
+  if(pic(KT.cap,640,752,165))tag(tx('rsCap'),775,752);
+  const gx=700,gy=585;if(pic(KT.sun,gx,gy+14,290))tag(tx('rsSun'),gx,gy+80);else{sh(()=>{g.fillStyle='#0f172a';rr(gx-110,gy,96,62,[14,14,30,30]);g.fill();rr(gx+14,gy,96,62,[14,14,30,30]);g.fill()});
   g.strokeStyle=ink;g.lineWidth=6;g.beginPath();g.moveTo(gx-14,gy+16);g.quadraticCurveTo(gx,gy+2,gx+14,gy+16);g.moveTo(gx-110,gy+12);g.lineTo(gx-140,gy+2);g.moveTo(gx+110,gy+12);g.lineTo(gx+140,gy+2);g.stroke();
-  g.fillStyle='rgba(125,211,252,.45)';rr(gx-100,gy+8,40,18,8);g.fill();rr(gx+24,gy+8,40,18,8);g.fill();tag(tx('rsSun'),gx,gy+80);
+  g.fillStyle='rgba(125,211,252,.45)';rr(gx-100,gy+8,40,18,8);g.fill();rr(gx+24,gy+8,40,18,8);g.fill();tag(tx('rsSun'),gx,gy+80)}
   const wx=930,wy=600;sh(()=>{g.fillStyle='#334155';rr(wx-22,wy-50,44,160,12);g.fill();g.beginPath();g.arc(wx,wy+30,44,0,7);g.fillStyle='#0f172a';g.fill()});g.lineWidth=5;g.strokeStyle=ink;g.stroke();
   g.fillStyle='#4ade80';g.font=F(24,900);g.textAlign='center';g.fillText(fmtP(goalFor(cfg.r)),wx,wy+32);tag(tx('rsWatch'),wx,wy+128);
   /* 신발 */
@@ -2475,21 +2540,22 @@ function rsDraw(cv){
   const LI=S0.leg&&window.SHOP3D?SHOP3D.side(SV.shoe,()=>{if(cv.isConnected)rsDraw(cv)}):null;
   if(LI){sh(()=>g.drawImage(LI,70,805,380,190));sh(()=>g.drawImage(LI,120,915,380,190))}else{shoe(250,930,1);shoe(300,1050,1)}tag(S0.name,280,1090);
   /* 에너지젤 */
-  const bag=SIM.makeBag(SV.gels,SV.belt),GC={basic:'#fbbf24',normal:'#fb923c',prem:'#34d399',caf:'#a78bfa'},x0=640;
-  if(bag.length)bag.forEach((t,i)=>{const x=x0+(i%3)*128,y=800+Math.floor(i/3)*150;g.save();g.translate(x+48,y+62);g.rotate((i%2?-1:1)*.07);
-    sh(()=>{rr(-44,-58,88,116,[6,6,18,18]);g.fillStyle=GC[t];g.fill()});g.lineWidth=4;g.strokeStyle=ink;g.stroke();g.fillStyle='rgba(255,255,255,.85)';g.fillRect(-44,-44,88,8);g.fillStyle=ink;g.font=F(22,900);g.textAlign='center';g.fillText('GEL',0,-6);g.font=F(18,800);g.fillText(GELS[t].g+'g',0,24);g.restore()});
+  const bag=SIM.makeBag(SV.gels,hasBelt()),GC={basic:'#fbbf24',normal:'#fb923c',prem:'#34d399',caf:'#a78bfa'},x0=640;
+  if(bag.length)bag.forEach((t,i)=>{const x=x0+(i%3)*128,y=800+Math.floor(i/3)*150;if(GELS[t].leg&&pic(t,x+48,y+62,215))return;g.save();g.translate(x+48,y+62);g.rotate((i%2?-1:1)*.07);
+    sh(()=>{rr(-44,-58,88,116,[6,6,18,18]);g.fillStyle=GC[t]||GELS[t].c;g.fill()});g.lineWidth=4;g.strokeStyle=ink;g.stroke();g.fillStyle='rgba(255,255,255,.85)';g.fillRect(-44,-44,88,8);g.fillStyle=ink;g.font=F(22,900);g.textAlign='center';g.fillText('GEL',0,-6);g.font=F(18,800);g.fillText(GELS[t].g+'g',0,24);g.restore()});
   else{g.setLineDash([14,10]);g.lineWidth=4;g.strokeStyle='rgba(60,40,20,.55)';rr(x0,800,340,130,16);g.stroke();g.setLineDash([])}
   tag(bag.length?tx('rsGel',bag.length):tx('rsGel0'),x0+170,bag.length>3?1100:955,!bag.length);
   /* 러닝 벨트 */
   const by=1164;
-  if(SV.belt){sh(()=>{rr(560,by+18,470,22,11);g.fillStyle='#1e293b';g.fill();rr(690,by-10,210,78,22);g.fillStyle='#334155';g.fill()});g.lineWidth=4;g.strokeStyle=ink;g.stroke();g.fillStyle='#94a3b8';g.fillRect(712,by+26,166,6)}
+  if(pic(KT.belt,795,by+8,330));
+  else if(hasBelt()){sh(()=>{rr(560,by+18,470,22,11);g.fillStyle='#1e293b';g.fill();rr(690,by-10,210,78,22);g.fillStyle='#334155';g.fill()});g.lineWidth=4;g.strokeStyle=ink;g.stroke();g.fillStyle='#94a3b8';g.fillRect(712,by+26,166,6)}
   else{g.setLineDash([14,10]);g.lineWidth=4;g.strokeStyle='rgba(60,40,20,.55)';rr(600,by-10,390,78,22);g.stroke();g.setLineDash([])}
-  tag(tx('rsBelt')+(SV.belt?'':' · '+tx('rsNo')),795,by+80,!SV.belt);
+  tag(tx('rsBelt')+(hasBelt()?'':' · '+tx('rsNo')),795,by+80,!hasBelt());
   /* 양말 */
   const qx=110,qy=1175;sh(()=>{g.fillStyle='#f8fafc';rr(qx-40,qy-40,60,110,14);g.fill();rr(qx-40,qy+30,120,48,22);g.fill()});g.fillStyle='#ff8a4c';g.fillRect(qx-40,qy-28,60,10);tag(tx('rsSock'),qx+190,qy+34);
   /* 바닥 글 */
   g.fillStyle='rgba(26,26,36,.9)';g.fillRect(0,H-62,W,62);g.fillStyle='#fff';g.font=F(25,700);g.textAlign='left';g.fillText(tx('rsFoot'),36,H-30,470);g.textAlign='right';g.fillStyle='#fcd34d';g.font=F(23,700);g.fillText('marketerya-lang.github.io/sciencerunner/play',W-36,H-30,520);
-  return {race,miss:[!bag.length&&tx('rsGel0'),!SV.belt&&tx('rsBelt')].filter(Boolean)};
+  return {race,miss:[!bag.length&&tx('rsGel0'),!hasBelt()&&tx('rsBelt')].filter(Boolean)};
 }
 function openReady(){
   const card=$('#quizCard');$('#quiz').classList.remove('hide');
@@ -2500,7 +2566,7 @@ function openReady(){
   const dl=b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='readyshot.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
   $('#rsSave').onclick=()=>blob().then(dl);
   $('#rsShare').onclick=()=>blob().then(b=>{const f=new File([b],'readyshot.png',{type:'image/png'}),d={files:[f],text:tx('rsTxt',r.race)+' '+PROMO.game};if(navigator.canShare&&navigator.canShare(d))navigator.share(d).catch(()=>{});else dl(b)});
-  if(r.miss.length){$('#rsShop').classList.remove('hide');$('#rsShop').onclick=()=>{shopTab=!SIM.makeBag(SV.gels,SV.belt).length?'gel':'gear';$('#quiz').classList.add('hide');openShop()}}
+  if(r.miss.length){$('#rsShop').classList.remove('hide');$('#rsShop').onclick=()=>{shopTab=!SIM.makeBag(SV.gels,hasBelt()).length?'gel':'gear';$('#quiz').classList.add('hide');openShop()}}
 }
 /* ---------- 메트로놈 모드 (10km): 지금 케이던스를 박자 소리로 들려준다 ---------- */
 Object.assign(TXK,[/*KO<*/{metOnT:'🎵 메트로놈 모드 켜짐',metOffT:'🎵 메트로놈 모드',metSub:'발걸음 박자를 소리로 듣습니다 · 적정 케이던스에 맞으면 맑은 소리',metChip:'🎵 {0} · 적정 {1}'}/*>KO*/,{}][0]);
@@ -2816,7 +2882,7 @@ function begin(demo){
   if(demo||NET.dead||cfg.r==='me')return launch(demo,null);
   if(NET.starting)return;NET.starting=true;
   const btn=$('#goBtn'),lab=btn.innerHTML;btn.disabled=true;btn.textContent='서버 연결 중…';
-  api('start',{cfg:{v:6,ch:SV.ch,m:cfg.m,c:cfg.c,r:cfg.r,w:cfg.w,fx:cfg.fx?1:0}}).then(j=>{setPlayer(j.player);if(RUNNERS[j.r]&&WEATHERS[j.w]){cfg.r=j.r;cfg.w=j.w;cfg.lock=1}return {run:j.run,bag:j.bag,shoe:j.shoe,st:j.st||{}}},()=>null)
+  api('start',{cfg:{v:6,ch:SV.ch,m:cfg.m,c:cfg.c,r:cfg.r,w:cfg.w,fx:cfg.fx?1:0}}).then(j=>{setPlayer(j.player);if(RUNNERS[j.r]&&WEATHERS[j.w]){cfg.r=j.r;cfg.w=j.w;cfg.lock=1}return {run:j.run,bag:j.bag,shoe:j.shoe,kit:j.kit||{},st:j.st||{}}},()=>null)
     .then(srv=>{NET.starting=false;btn.disabled=false;btn.innerHTML=lab;launch(null,srv)});
 }
 function launch(demo,srv){
