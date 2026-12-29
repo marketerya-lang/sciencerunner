@@ -357,6 +357,27 @@ body:has(#start:not(.hide)) button.sndB{display:none}
 .hrRow{display:flex;align-items:center;gap:.6rem;margin:.25rem 0}.hrTag{flex:0 0 11rem;background:var(--c);color:var(--f);font-weight:900;border-radius:.4rem;padding:.15rem .5rem}.hrRow>i{flex:1;height:.8rem;background:#ffffff1a;border-radius:.4rem;overflow:hidden}.hrRow>i>i{display:block;height:100%}.hrRow em{flex:0 0 4rem;text-align:right;font-style:normal}
 .hrIn{display:flex;align-items:center;justify-content:space-between;gap:.8rem;margin-top:.8rem;font-weight:700}.hrIn input{width:7rem;font-size:1.3rem;padding:.3rem .5rem;text-align:center}
 #hrBox .hb i,.hrTag,.hrSum b{box-shadow:inset 0 0 0 1px #ffffff80}#hrBox .hb{background:#475569}
+/* ---- 미니멀 플레이 화면 ---- */
+#tprofS{position:absolute;left:0;right:0;top:0;width:100%;height:2.2rem;overflow:visible}
+#tprofS .tpa{fill:rgba(255,255,255,.2)}#tprofS .tpf{fill:#4ade80}
+#track.prof #trackline{display:none}#track.prof #wallzone{top:2.05rem;height:.3rem}#track.prof #walllbl{display:none}
+#track.prof #runnerdot{width:1.3rem;height:1.3rem;margin-left:-.65rem;transition:top .3s}
+#right>.kv:nth-child(4),#right>.kv:nth-child(8),#right>.kv:nth-child(10),#right>.kv:nth-child(11){display:none!important}
+@media (orientation:landscape) and (min-width:900px){
+  #left{width:19rem;padding:.9rem 1.1rem;gap:.65rem}#left .sub{display:none}#left .lg{display:none}#left .sm{display:inline}#left{width:17rem}
+  #right{width:19rem;padding:.9rem 1.1rem;gap:.55rem}
+  #toasts{width:32rem}.toast:nth-child(n+2),.toast .src{display:none}.toast{padding:.7rem 1rem}.toast h4{font-size:1.3rem}.toast p{font-size:1.1rem}
+  #hrBox{padding:.35rem .8rem}#hrBox .hv{font-size:2.6rem}#hrBox .hh{font-size:1.9rem}
+}
+@media (orientation:portrait),(max-width:899px){
+  #hrBox{padding:.2rem .8rem;gap:.5rem}#hrBox .hv{font-size:2.1rem;min-width:0}#hrBox .hh{font-size:1.6rem}#hrBox .hu,#hrBox .hp{display:none}
+  #hrBox .hz{display:flex;align-items:center;gap:.6rem}#hrBox .hb{flex:1;margin:0}#hrBox .hn{font-size:1.1rem}
+}
+/* ---- 미니멀 시작 화면: 설명 글은 ⓘ 를 눌렀을 때만 ---- */
+#infoBtn{cursor:pointer;font:inherit;min-width:2.6rem;text-align:center}#infoBtn.on{background:var(--acc);color:#111}
+#start:not(.info) .hub:not(.hs) .disc,#start:not(.info) #lvHow,#start:not(.info) .chd small,#start:not(.info) .earn small,#start:not(.info) .hmg,#start:not(.info) .hub.pq>p,#start:not(.info) .hub.rc>p:not(.lbl),#start:not(.info) .hub.ls>p,#start:not(.info) .campB small{display:none}
+.mf>h3{cursor:pointer;margin:0}.mf>h3::after{content:"▾";float:right;opacity:.6}.mf:not(.shut)>h3{margin-bottom:.6rem}.mf:not(.shut)>h3::after{content:"▴"}
+.mf.shut>*:not(h3){display:none!important}.hrCard.mf.shut{padding:.7rem 1rem;border-width:1px}
 </style>
 </head>
 <body>
@@ -407,7 +428,7 @@ body:has(#start:not(.hide)) button.sndB{display:none}
 <div id="big"></div>
 
 <div class="ov" id="start"><div class="card">
-  <div class="shd"><h1>마라톤 완주 챌린지</h1><button type="button" id="coinPill"></button><a class="lang" href="en/">English</a></div>
+  <div class="shd"><h1>마라톤 완주 챌린지</h1><button type="button" id="coinPill"></button><button type="button" id="infoBtn" class="lang">?</button><a class="lang" href="en/">English</a></div>
   <div class="tabs" id="tabs" role="tablist"><button type="button" role="tab" data-tb="real"></button><button type="button" role="tab" data-tb="run"></button><button type="button" role="tab" data-tb="me"></button><button type="button" role="tab" data-tb="coin"></button></div>
   <div data-pane="real"><div id="homeBox"></div></div>
   <div data-pane="run" class="hide">
@@ -520,22 +541,22 @@ const WEATHERS={
 };
 const COURSES={
   std:{name:'기본 코스',full:'풀마라톤',desc:'평탄한 가상 코스. 처음이라면 여기서 시작하세요.',hills:[],ev:[]},
-  boston:{name:'보스턴',full:'보스턴 마라톤',desc:'세계 3대 · 4월. 전체적으로 내리막이지만 30km 부근 뉴턴 언덕과 하트브레이크 힐이 기다립니다. 초반 내리막 과속은 허벅지를 먼저 망가뜨립니다.',
+  boston:{prof:[[0.0,149],[1.6,110],[3.2,98],[4.8,81],[6.4,55],[8.0,62],[9.7,55],[11.3,50],[12.9,55],[14.5,46],[16.1,52],[17.7,55],[19.3,50],[20.9,44],[22.5,40],[24.1,49],[25.7,18],[27.4,35],[29.0,44],[30.6,40],[32.2,46],[33.8,70],[35.4,46],[37.0,29],[38.6,18],[40.2,5],[41.8,3],[42.2,3]],name:'보스턴',full:'보스턴 마라톤',desc:'세계 3대 · 4월. 전체적으로 내리막이지만 30km 부근 뉴턴 언덕과 하트브레이크 힐이 기다립니다. 초반 내리막 과속은 허벅지를 먼저 망가뜨립니다.',
     hills:[[0,6,-1.2],[6,25,-0.2],[26,33.5,1.2],[33.5,38,-1.0]],
     ev:[[0.3,'보스턴: 초반 내리막','내리막은 편하지만 근육에는 더 큰 충격입니다. 목표 페이스보다 빨라지지 않게 하세요.','warn'],[26,'뉴턴 언덕 시작','약 7km 동안 오르막이 이어집니다. 속도가 아니라 힘든 정도를 일정하게 유지하세요.','warn'],[32,'하트브레이크 힐','보스턴에서 가장 유명한 언덕. 여기서 무리하면 남은 10km가 무너집니다.','bad'],[33.6,'언덕 끝! 내리막','지친 다리로 달리는 내리막은 부상 위험이 큽니다.','good']]},
-  nyc:{name:'뉴욕',full:'뉴욕 마라톤',desc:'세계 3대 · 11월. 5개 자치구를 다리 5개로 잇는 코스. 출발부터 다리 오르막이고 마지막은 센트럴파크의 굴곡입니다.',
+  nyc:{prof:[[0.0,15],[1.6,72],[3.2,14],[4.8,15],[6.4,12],[8.0,12],[9.7,14],[11.3,15],[12.9,16],[13.8,26],[15.0,15],[16.1,14],[17.7,12],[19.3,11],[20.9,10],[21.2,15],[21.9,9],[23.5,9],[24.8,40],[26.1,11],[27.4,12],[29.0,15],[30.6,14],[31.5,17],[32.2,7],[33.8,11],[35.4,11],[36.7,11],[38.1,35],[39.4,21],[40.7,26],[41.7,20],[42.2,26]],name:'뉴욕',full:'뉴욕 마라톤',desc:'세계 3대 · 11월. 5개 자치구를 다리 5개로 잇는 코스. 출발부터 다리 오르막이고 마지막은 센트럴파크의 굴곡입니다.',
     hills:[[0,1.5,2.5],[1.5,3,-2.5],[24,25,2],[25,26,-2],[31.5,32.5,1],[37,39,1.2],[40,42.2,0.5]],
     ev:[[0.2,'뉴욕: 다리 위에서 출발','첫 1.5km가 오르막입니다. 흥분해서 뛰어오르면 초반부터 에너지를 낭비합니다.','warn'],[24,'퀸즈보로 다리','응원이 없는 조용한 오르막. 페이스를 지키세요.','warn'],[37,'5번가 오르막','완만하지만 긴 오르막이 지친 다리를 시험합니다.','warn'],[40,'센트럴파크','굴곡이 이어지는 마지막 구간입니다.','good']]},
-  london:{name:'런던',full:'런던 마라톤',desc:'세계 3대 · 4월. 그리니치에서 출발해 타워 브리지를 건너 더 몰에서 끝나는 평탄한 코스. 평탄할수록 일정한 페이스가 중요합니다.',
+  london:{prof:[[0,46],[2,48],[4.5,44],[5,40],[8,4],[19.6,5],[20,10],[20.5,5],[30,6],[35,5],[38.5,3],[39,8],[42.195,6]],name:'런던',full:'런던 마라톤',desc:'세계 3대 · 4월. 그리니치에서 출발해 타워 브리지를 건너 더 몰에서 끝나는 평탄한 코스. 평탄할수록 일정한 페이스가 중요합니다.',
     hills:[[0,5,-0.5]],
     ev:[[0.3,'런던: 그리니치 출발','평탄한 코스는 오버페이스 유혹이 큽니다.','good'],[10.3,'커티삭','범선 커티삭을 돌아 나가는 명소 구간입니다.',''],[20,'타워 브리지','절반 직전의 하이라이트. 응원에 들떠 속도를 올리지 마세요.','warn'],[41,'더 몰','버킹엄 궁전 앞 결승선이 가까워졌습니다.','good']]},
-  seoul:{name:'서울(동아)',full:'서울마라톤',desc:'국내 · 3월. 광화문광장을 출발해 숭례문, 청계천, 동대문, 서울숲을 지나 잠실종합운동장에 도착합니다. 평탄해서 기록 내기 좋은 코스입니다.',
+  seoul:{prof:[[0,30],[2,35],[3.5,26],[5,20],[10,16],[15,20],[20,14],[24,16],[25.5,24],[28,14],[30,12],[34.6,13],[35.6,22],[37,14],[42.195,14]],name:'서울(동아)',full:'서울마라톤',desc:'국내 · 3월. 광화문광장을 출발해 숭례문, 청계천, 동대문, 서울숲을 지나 잠실종합운동장에 도착합니다. 평탄해서 기록 내기 좋은 코스입니다.',
     hills:[[36,37,0.8],[37,38,-0.8]],
     ev:[[0.3,'서울마라톤: 광화문 출발','3월의 쌀쌀한 아침. 평탄한 코스에서는 일정한 페이스가 전부입니다.','good'],[2,'숭례문','도심 한복판을 달립니다.',''],[30,'서울숲 부근','30km 벽 구간입니다. 보급을 놓치지 마세요.','warn'],[36,'한강을 건너 잠실로','다리 위 오르막과 바람에 대비하세요.','warn']]},
-  chuncheon:{name:'춘천',full:'춘천마라톤',desc:'국내 · 10월. 단풍이 든 의암호를 한 바퀴 도는 코스로 "가을의 전설"로 불립니다. 후반 오르막이 승부처입니다.',
+  chuncheon:{prof:[[0,75],[1.5,80],[2.2,95],[3,80],[4,90],[5,78],[6,92],[7,78],[10,75],[12,85],[13,76],[15,80],[17,76],[24,77],[25.5,82],[26.8,98],[28.5,125],[30,100],[32,82],[34,88],[35,78],[40,80],[42.195,75]],name:'춘천',full:'춘천마라톤',desc:'국내 · 10월. 단풍이 든 의암호를 한 바퀴 도는 코스로 "가을의 전설"로 불립니다. 후반 오르막이 승부처입니다.',
     hills:[[4,6,0.8],[6,8,-0.8],[25,29,1.0],[29,32,-0.9]],
     ev:[[0.3,'춘천마라톤 출발','호수와 단풍을 따라 달립니다. 경치에 취해 초반에 빨라지지 마세요.','good'],[5,'의암호 호반','완만한 오르내림이 시작됩니다.',''],[25,'후반 오르막','25km 이후 오르막이 승부처로 꼽힙니다. 힘든 정도를 일정하게 유지하세요.','warn'],[29.2,'오르막 끝','내리막에서는 보폭을 줄여 충격을 줄이세요.','good']]},
-  jtbc:{name:'JTBC 서울',full:'JTBC 서울마라톤',desc:'국내 · 11월. 상암에서 출발해 서울 도심을 가로질러 잠실에 도착합니다. 늦가을의 선선한 날씨에 열립니다.',
+  jtbc:{prof:[[0,20],[6,12],[6.8,22],[7.8,12],[10.8,12],[11.5,22],[12.3,14],[13.5,25],[14.5,45],[16,30],[17,32],[19,25],[21,22],[25,20],[26,35],[27.3,20],[31.2,22],[32,28],[33,15],[34.3,18],[35.5,32],[36.8,20],[38.3,32],[39.8,22],[42.195,20]],name:'JTBC 서울',full:'JTBC 서울마라톤',desc:'국내 · 11월. 상암에서 출발해 서울 도심을 가로질러 잠실에 도착합니다. 늦가을의 선선한 날씨에 열립니다.',
     hills:[[7,8,0.8],[8,9,-0.8],[33,34,0.8],[34,35,-0.8]],
     ev:[[0.3,'JTBC 서울마라톤: 상암 출발','늦가을 아침은 쌀쌀합니다. 땀이 적은 날은 물을 과하게 마시지 않도록 주의하세요.','good'],[7,'다리 오르막','짧은 오르막에서는 속도보다 호흡을 지키세요.',''],[33,'후반 다리 구간','지친 다리에 오르막이 한 번 더 옵니다.','warn']]}
 };
@@ -566,7 +587,11 @@ const cadOpt=t=>clamp(150+1.7*3600/t,156,190);
 const cadOf=S=>6e6/S.target/S.stride;
 /* 언덕 구간(v4부터): 종목마다 중간에 오르막과 내리막이 한두 번 나온다. [시작km, 끝km, 경사%] */
 const HILLS={t5:[[2,2.6,3],[2.6,3.2,-3]],t10:[[6,6.8,3],[6.8,7.6,-3]],t25:[[10,11,3],[11,12,-3],[18,19,2.5],[19,20,-2.5]],'10k':[[5.6,6.4,3],[6.4,7.2,-3]],half:[[8,9,3],[9,10,-3],[15.5,16.5,2.5],[16.5,17.5,-2.5]],full:[[18,19.5,3],[19.5,21,-3],[30.5,31.5,2.5],[31.5,32.5,-2.5]]};
-function hillsOf(m,course,v){if(m==='full'&&course!=='std')return COURSES[course].hills;return v>=4?HILLS[m]||[]:[]}
+/* v6부터: 실제 대회 코스는 고도표(prof: [km, 해발 m])에서 경사를 계산한다. 가상 코스는 오르막 → 평지 → 오르막 → 평지 → 내리막 순서로 자연스럽게 이어진다 */
+const HILLS6={t5:[[1.6,2,2.5],[2.4,2.8,2.5],[3.4,4.2,-2.5]],t10:[[4,4.6,3],[5.2,5.8,2.5],[6.8,8,-2.7]],t25:[[9,10,3],[11,12,2.5],[13.5,15.5,-2.7],[19,19.8,2],[20.6,21.4,2],[22.5,24,-2.1]],'10k':[[4.6,5.2,3],[5.8,6.4,2.5],[7.2,8.4,-2.7]],half:[[7,7.8,3],[8.8,9.6,2.5],[10.8,12.4,-2.7],[15,15.7,2.5],[16.5,17.2,2],[18.2,19.6,-2.2]],full:[[16,17,3],[18,19,2.5],[20.5,22.5,-2.7],[29.5,30.3,2.5],[31.1,31.9,2],[33,34.5,-2.4]]};
+const PH={};
+function profHills(c){if(PH[c])return PH[c];const p=COURSES[c].prof,o=[];for(let i=1;i<p.length;i++){const g=Math.round((p[i][1]-p[i-1][1])/(p[i][0]-p[i-1][0]))/10;if(Math.abs(g)>=.3)o.push([p[i-1][0],p[i][0],g])}return PH[c]=o}
+function hillsOf(m,course,v){if(m==='full'&&course!=='std')return v>=6&&COURSES[course].prof?profHills(course):COURSES[course].hills;return v>=6?HILLS6[m]||[]:v>=4?HILLS[m]||[]:[]}
 /* 오르막에서는 보폭을 줄여 잔발로 가야 한다: 경사 1%마다 적정 케이던스 +2% */
 const cadTarget=S=>cadOpt(S.target)*(S.E.hc&&S.grade>0?1+0.02*S.grade:1);
 /* 비정상적인 케이던스 방지(v5부터): 러너 레벨마다 상한이 있다. 언덕 등 적정값이 높은 구간은 적정값+4까지 허용한다 */
@@ -800,7 +825,7 @@ const {ZONE,WASHWIN,MODES,RUNNERS,WEATHERS,COURSES,FACT,SHOES,GELS,BELT,gMus}=SI
 let DIST=42195, ST=MODES.full.st, GELST=MODES.full.gelst, CAP_H=25200, MO=MODES.full;
 
 const SPEEDS=[30,60,120];
-function gradeAt(km){return SIM.gradeOf(SIM.hillsOf(cfg.m,cfg.c,4),km)}
+function gradeAt(km){return SIM.gradeOf(SIM.hillsOf(cfg.m,cfg.c,6),km)}
 function profCalc(){return SIM.profCalc(SV.prof)}
 function goalFor(r){return r==='me'?Math.round(profCalc().pm*FACT[cfg.m]):RUNNERS[r].goals[cfg.m]}
 function expInjury(pm){let M=0;const n=Math.floor(DIST/1000);for(let k=0;k<n;k++)M+=0.9*(1+0.5*smooth(25,35,k))*MO.mm*SHOES[SV.shoe].m*pm*gMus(gradeAt(k+.5));return M}
@@ -900,7 +925,7 @@ function fatLine(){
   return `<p class="fatline">이번 달리기로 피로도 <b>+${RPG.gain(S)}</b>. 피로가 쌓인 채 달리면 부상 지수가 더 빨리 오릅니다. 휴식 공간에서 회복하세요.</p>`;
 }
 function newState(demo,srv){
-  const s=SIM.create({v:5,ch:demo?'':SV.ch,st:demo?null:srv?srv.st:rpgNow().st,m:cfg.m,c:cfg.c,r:cfg.r,w:cfg.w,shoe:demo?'cush':srv?srv.shoe:SV.shoe,bag:demo?Array(MO.gels).fill('normal'):srv?srv.bag:SIM.makeBag(SV.gels,SV.belt),prof:SV.prof,demo:!!demo});
+  const s=SIM.create({v:6,ch:demo?'':SV.ch,st:demo?null:srv?srv.st:rpgNow().st,m:cfg.m,c:cfg.c,r:cfg.r,w:cfg.w,shoe:demo?'cush':srv?srv.shoe:SV.shoe,bag:demo?Array(MO.gels).fill('normal'):srv?srv.bag:SIM.makeBag(SV.gels,SV.belt),prof:SV.prof,demo:!!demo});
   s.others=mkOthers();
   return Object.assign(s,{demo:demo||null,run:srv?srv.run:null,botCd:0,botGel:{},shown:{},overFlags:{},vis:0});
 }
@@ -1032,8 +1057,8 @@ function coach(){
   if(cfg.m==='full')COURSES[cfg.c].ev.forEach((e,i)=>{if(km>=e[0])f('ev'+i,e[1],e[2],e[3])});
   if(km>0.4&&(cfg.m==='half'||cfg.m==='full')){const pl=pmList();if(pl.length)f('pm0','페이스메이커를 활용하세요','깃발에 목표 완주 시간과 페이스가 적혀 있습니다 ('+pl.map(o=>o.pm.lab).join(' · ')+'). 목표에 맞는 깃발 옆에서 달리면 페이스를 지키기 쉽습니다. 페이스메이커는 순위에 들어가지 않습니다.','good')}
   S.E.hills.forEach((h,i)=>{if(km<h[0]||km>=h[1])return;
-    if(h[2]>0&&!S.overFlags['hu'+i]){f('hu'+i,'언덕 구간 진입','오르막 +'+h[2]+'% · '+Math.round((h[1]-h[0])*1000)+'m. 보폭을 줄이고(←) 잔발로 올라가세요. 큰 보폭으로 밀어 올리면 부상 지수가 빠르게 쌓입니다.','warn');float('언덕 구간 진입!','#fbbf24')}
-    if(h[2]<0&&!S.overFlags['hd'+i]){f('hd'+i,'내리막 구간','보폭을 원래대로 되돌려도(→) 됩니다. 내리막은 착지 충격이 커지니 과속하지 마세요.','good');float('내리막!','#67e8f9')}});
+    if(h[2]>=1.2&&!S.overFlags['hu'+i]&&km-(S.huK==null?-9:S.huK)>1.5){S.huK=km;f('hu'+i,'언덕 구간 진입','오르막 +'+h[2]+'% · '+Math.round((h[1]-h[0])*1000)+'m. 보폭을 줄이고(←) 잔발로 올라가세요. 큰 보폭으로 밀어 올리면 부상 지수가 빠르게 쌓입니다.','warn');float('언덕 구간 진입!','#fbbf24')}
+    if(h[2]<=-1.2&&!S.overFlags['hd'+i]&&km-(S.hdK==null?-9:S.hdK)>1.5){S.hdK=km;f('hd'+i,'내리막 구간','보폭을 원래대로 되돌려도(→) 됩니다. 내리막은 착지 충격이 커지니 과속하지 마세요.','good');float('내리막!','#67e8f9')}});
   if(S.t>3){
     if(MO.train)f('start',MO.name+' 훈련 시작',MO.tip,'good',cfg.m==='t25'?'fuel':'pace');
     if(m==='10k')f('start','10km: 첫 1km가 승부','가장 흔한 실수는 첫 1km 과속입니다. 목표 페이스를 지키고, 마지막 2km에서 힘이 남았을 때 스퍼트하세요.','good','pace');
@@ -1087,7 +1112,7 @@ function buildHud(){
   for(let k=0;k<=DIST/1000-0.5;k+=stepK){const e=document.createElement('div');e.className='tick'+(full&&k>=30&&k<=35?' g':'');e.style.left=(k*1000/DIST*100)+'%';e.textContent=k;t.appendChild(e)}
   const fe=document.createElement('div');fe.className='tick';fe.style.left='100%';fe.textContent=(DIST/1000).toFixed(DIST%1000?1:0);t.appendChild(fe);
   $('#wallzone').style.display=full?'block':'none';$('#walllbl').style.display=full?'block':'none';
-  $('#distT').textContent=' / '+MO.fin;
+  $('#distT').textContent=' / '+MO.fin;trackProf();
 }
 const col=(v,a,b,inv)=>{const x=inv?-v:v,A=inv?-a:a,B=inv?-b:b;return x<A?'#4ade80':x<B?'#fbbf24':'#f87171'};
 function hud(){
@@ -1097,12 +1122,12 @@ function hud(){
   const remain=(DIST-S.d)/1000,eta=S.t+remain*(isFinite(S.pace)&&S.pace<5000?S.pace:S.target);
   $('#eta').textContent=fmtT(eta)+(MO.train?'':' · 현재 '+rankNow()+'위')+(ghostOn()?(()=>{const gd=ghostD(S.t);if(gd>=DIST)return ' · 상대 완주';const gap=Math.round(gd-S.d);return ' · 상대보다 '+Math.abs(gap)+'m '+(gap>0?'뒤':'앞')})():'');
   $('#trackfill').style.width=(S.d/DIST*100)+'%';
-  $('#runnerdot').style.left=(S.d/DIST*100)+'%';
+  $('#runnerdot').style.left=(S.d/DIST*100)+'%';trackDot();
   $('#tgtv').textContent=fmtP(S.target);
   $('#actp').textContent=S.stopT>0?'정지':fmtP(S.pace);
   {const fi=S.store<25||S.M>70?3:S.Tc>39.2||S.store<45?2:R.goal/S.target>1.03?1:0,e=$('#face');if(e.dataset.i!==S.E.ch+fi){e.dataset.i=S.E.ch+fi;e.style.backgroundImage='url('+(S.E.ch==='hy'?ART.hyFaces:ART.mjFaces)+')';e.style.backgroundPosition=(fi*100/3)+'% 0';e.style.backgroundColor=fi>=2?'#fbd5cf':'#dfe8fb'}}
   $('#avgp').textContent=S.d>200?fmtP(S.t/(S.d/1000)):'--:--';
-  const cNow=SIM.cadOf(S),cOpt=SIM.cadTarget(S),cDev=(cNow-cOpt)/cOpt;$('#strv').textContent=S.stride+'cm';{const e=$('#cadv');e.textContent=Math.round(cNow)+(PORT?(S.E.cm?' / '+SIM.cadMax(S):''):' · 적정 '+Math.round(cOpt)+(S.E.cm?' · '+tx('cdMax')+' '+SIM.cadMax(S):''));e.style.color=cDev<-.03||cDev>.07?'#fbbf24':'#4ade80'}
+  const cNow=SIM.cadOf(S),cOpt=SIM.cadTarget(S),cDev=(cNow-cOpt)/cOpt;$('#strv').textContent=S.stride+'cm';{const e=$('#cadv');e.textContent=Math.round(cNow)+(PORT?(S.E.cm?' / '+SIM.cadMax(S):''):' · 적정 '+Math.round(cOpt));e.style.color=cDev<-.03||cDev>.07?'#fbbf24':'#4ade80'}
   hrHud();
   $('#wx').textContent=WX.T+'°C';
   $('#cups').textContent=S.cups.w+' / '+S.cups.i;
@@ -2213,9 +2238,9 @@ const LANDE={seoul:['Gwanghwamun Square start','Sungnyemun Gate','Cheonggyecheon
  chuncheon:['Gongjicheon start','Songam Sports Town','Uiam Dam','Sinmae Bridge','Seosang Bridge','Chuncheon Dam','Gongjicheon finish'],
  jtbc:['Sangam World Cup Park start','Yanghwa Bridge','Yeouido','Mapo Bridge','Aeogae hill','Gwanghwamun · Sejong-daero','Near Konkuk Univ.','Cheonho Bridge','Finish (Olympic Park in recent editions)']};
 Object.assign(TXK,[/*KO<*/{tBtn:'🧭 대회 코스 둘러보기',tBtnS:'서울·춘천·JTBC와 세계 3대 마라톤의 명소와 언덕 미리 보기',tT:'대회 코스 둘러보기',tSub:'실제 대회 코스의 명소와 언덕을 미리 봅니다. 달리는 동안에는 명소가 길가 표지판으로 나옵니다.',
- tProf:'고저 (게임용으로 단순화)',tLand:'코스 순서',tKm:'약 {0}km',tGo:'▶ 이 코스로 풀마라톤 달리기',tNote:'거리는 대략적인 값이고, 실제 코스는 해마다 조금씩 바뀝니다. 참가 전에는 대회 공식 안내를 확인하세요.',tPass:'📍 {0}',tUp:'오르막',tDn:'내리막'}/*>KO*/][0]||{});
+ tProf:'고저 (실제 코스를 따른 근사값)',tLand:'코스 순서',tKm:'약 {0}km',tGo:'▶ 이 코스로 풀마라톤 달리기',tNote:'거리는 대략적인 값이고, 실제 코스는 해마다 조금씩 바뀝니다. 참가 전에는 대회 공식 안내를 확인하세요.',tPass:'📍 {0}',tUp:'오르막',tDn:'내리막'}/*>KO*/][0]||{});
 Object.assign(TXE,{tBtn:'🧭 Tour the race courses',tBtnS:'Preview landmarks and hills of Seoul, Chuncheon, JTBC and the three big world marathons',tT:'Race course tour',tSub:'Preview the landmarks and hills of real race courses. While you run, landmarks appear as roadside signs.',
- tProf:'Elevation (simplified for the game)',tLand:'Along the course',tKm:'about {0} km',tGo:'▶ Run the full marathon on this course',tNote:'Distances are approximate and real courses change a little every year. Check the official race guide before you enter.',tPass:'📍 {0}',tUp:'climb',tDn:'descent'});
+ tProf:'Elevation (approximates the real course)',tLand:'Along the course',tKm:'about {0} km',tGo:'▶ Run the full marathon on this course',tNote:'Distances are approximate and real courses change a little every year. Check the official race guide before you enter.',tPass:'📍 {0}',tUp:'climb',tDn:'descent'});
 function landOf(c){
   if(LANDKM[c])return LANDKM[c].map((k,i)=>[k,(EN_?LANDE:LANDK)[c][i]]);
   const C=COURSES[c];return C&&C.ev?C.ev.filter(e=>e[0]>=1).map(e=>[e[0],e[1]]):[];
@@ -2234,12 +2259,12 @@ setInterval(()=>{if(!S||S.over||!running){landI=0;return}const L=landRun();while
 function tourBarHtml(){return `<button class="btn campB tourB" id="tourBtn">${tx('tBtn')}<small>${tx('tBtnS')}</small></button>`}
 function openTour(c){
   const ks=Object.keys(COURSES).filter(k=>k!=='std');c=COURSES[c]&&c!=='std'?c:(ks.includes(cfg.c)?cfg.c:'seoul');
-  const C=COURSES[c],L=landOf(c),H=SIM.hillsOf('full',c,4),W=600,X=k=>10+k/42.195*(W-20);
-  let pts=[[0,0]],e=0;[...H].sort((a,b)=>a[0]-b[0]).forEach(h=>{pts.push([h[0],e]);e+=(h[1]-h[0])*10*h[2];pts.push([h[1],e])});pts.push([42.195,e]);
+  const C=COURSES[c],L=landOf(c),H=climbs('full',c).slice(0,2),W=600,X=k=>10+k/42.195*(W-20);
+  const pts=elevPts('full',c);
   const lo=Math.min(...pts.map(p=>p[1])),hi=Math.max(...pts.map(p=>p[1])),rg=Math.max(40,hi-lo),Y=v=>118-(v-lo)/rg*86;
   const line=pts.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ');
   const marks=L.map((l,i)=>`<line x1="${X(l[0])}" x2="${X(l[0])}" y1="22" y2="130" class="tm"/><circle cx="${X(l[0])}" cy="14" r="10" class="tc"/><text x="${X(l[0])}" y="18.5" class="tn">${i+1}</text>`).join('');
-  const hl=H.filter(h=>h[2]>=.8).map(h=>`<text x="${Math.min(W-50,Math.max(50,X((h[0]+h[1])/2)))}" y="146" class="th" fill="#fca5a5">▲ ${tx('tUp')} ${h[0]}–${h[1]}km</text>`).join('');
+  const hl=H.map((h,i)=>`<text x="${Math.min(W-60,Math.max(60,X((h.a+h.b)/2)))}" y="${146}" class="th" fill="#fca5a5">▲ ${tx('tUp')} ${h.a}–${h.b}km</text>`).join('')+`<text x="14" y="40" text-anchor="start" class="th" fill="#cbd5e1">${tx('elHi',Math.round(hi),Math.round(lo))}</text>`;
   const card=$('#quizCard');$('#quiz').classList.remove('hide');
   card.innerHTML=`<h1>${tx('tT')}</h1><p class="sub2">${tx('tSub')}</p><div class="opts" style="margin:.6rem 0">${ks.map(k=>`<button class="opt${k===c?' on':''}" data-t="${k}">${COURSES[k].name}</button>`).join('')}</div>
   <h2 style="margin:.4rem 0">${C.full}</h2><p class="sub2" style="font-size:1.2rem">${C.desc}</p>
@@ -2313,7 +2338,7 @@ function applyCfg(){
   R={name:RUNNERS[cfg.r].name,goal:goalFor(cfg.r)};
   PROF=cfg.r==='me'?{m:profCalc().m,w:profCalc().w}:{m:1,w:70};
   WX=WEATHERS[cfg.w];scale=cfg.s*MO.tm;$('#bSpd').textContent='배속 ×'+cfg.s;
-  $('#distT').textContent=' / '+MO.fin;
+  $('#distT').textContent=' / '+MO.fin;trackProf();
 }
 function pfOut(){
   const c=profCalc(),full=c.pm*42.195,here=c.pm*FACT[cfg.m]*DIST/1000,inj=expInjury(c.m);
@@ -2647,7 +2672,7 @@ const hrMaxNow=()=>{const v=+SV.hrMax;return v>=140&&v<=220?v:190};
 const hrZone=(h,m)=>{const p=h/m;return p<.6?0:p<.7?1:p<.8?2:p<.9?3:4};
 /* 게임 속 심박: 화면 표시용 추정값 (기록·코인 계산에는 영향 없음) */
 function hrTick(){
-  if(!S||S.over)return;const dv=derived(),I=R.goal/S.target;
+  if(!S||S.over)return;const dv=derived(),I=S.E.goal/S.target;
   const m=hrMaxNow(),base={t5:.67,t10:.83,t25:.72,'10k':.85,half:.82,full:.76}[cfg.m]||.76;
   const frac=S.stopT>0?.6:base+.9*(I-1)+.05*Math.min(1,S.d/DIST)+.012*dv.def+.025*Math.max(0,S.Tc-38.6)+(S.store<25?.04:0);
   const want=m*Math.max(.5,Math.min(.99,frac));
@@ -2703,6 +2728,47 @@ function hrStat(){
   if(!S.hrN)return '';const hi=Math.round((S.hrZs[3]+S.hrZs[4])/S.hrN*100);
   return '<div class="stat hrS"><small>❤️ '+tx('hrStat')+'</small><b>'+Math.round(S.hrSum/S.hrN)+' / '+Math.round(S.hrPk)+'</b><small>'+tx('hrHigh',hi)+'</small></div>';
 }
+/* ---------- 고저 맵(실제 코스 고도) + 미니멀 화면 ---------- */
+Object.assign(TXK,[/*KO<*/{elApprox:' (고저는 실제 코스를 따른 근사값)',elHi:'최고 {0}m · 최저 {1}m',minInfo:'설명 보기'},/*>KO*/{}][0]);
+Object.assign(TXE,{elApprox:' (elevation approximates the real course)',elHi:'High {0} m · Low {1} m',minInfo:'Show help text'});
+const HV=6;
+function elevPts(m,c){
+  if(m==='full'&&COURSES[c]&&COURSES[c].prof)return COURSES[c].prof;
+  const H=[...SIM.hillsOf(m,c,HV)].sort((a,b)=>a[0]-b[0]),p=[[0,0]];let e=0;
+  H.forEach(h=>{p.push([h[0],e]);e+=(h[1]-h[0])*10*h[2];p.push([h[1],e])});p.push([SIM.MODES[m].dist/1000,e]);return p;
+}
+function elevAt(p,km){for(let i=1;i<p.length;i++)if(km<=p[i][0]){const a=p[i-1],b=p[i];return b[0]>a[0]?a[1]+(b[1]-a[1])*(km-a[0])/(b[0]-a[0]):b[1]}return p[p.length-1][1]}
+/* 이어진 오르막을 하나로 묶어 큰 것부터 */
+function climbs(m,c){
+  const H=[...SIM.hillsOf(m,c,HV)].sort((a,b)=>a[0]-b[0]),o=[];let cur=null;
+  for(const h of H){if(h[2]>0){const g=(h[1]-h[0])*10*h[2];if(cur&&Math.abs(cur.b-h[0])<.05){cur.b=h[1];cur.gain+=g}else o.push(cur={a:h[0],b:h[1],gain:g})}else cur=null}
+  return o.filter(x=>x.gain>=8).sort((x,y)=>y.gain-x.gain);
+}
+let TP=null;
+function trackProf(){
+  const tr=$('#track'),p=elevPts(cfg.m,cfg.c),D=DIST/1000,lo=Math.min(...p.map(q=>q[1])),hi=Math.max(...p.map(q=>q[1]));
+  let sv=$('#tprofS');if(sv)sv.remove();TP=null;tr.classList.remove('prof');
+  if(hi-lo<3)return;
+  const rg=Math.max(30,hi-lo),Y=e=>27-(e-lo)/rg*23,pts=p.map(q=>(q[0]/D*100).toFixed(2)+','+Y(q[1]).toFixed(1)).join(' ');
+  tr.insertAdjacentHTML('afterbegin','<svg id="tprofS" viewBox="0 0 100 30" preserveAspectRatio="none"><defs><clipPath id="tpc"><rect id="tpr" x="0" y="0" width="0" height="30"/></clipPath></defs><polygon class="tpa" points="0,30 '+pts+' 100,30"/><polygon class="tpf" clip-path="url(#tpc)" points="0,30 '+pts+' 100,30"/></svg>');
+  tr.classList.add('prof');TP={p,D,Y};
+}
+function trackDot(){
+  if(!TP){$('#runnerdot').style.top='';return}
+  const km=Math.min(TP.D,S.d/1000);$('#tpr').setAttribute('width',(km/TP.D*100).toFixed(2));
+  $('#runnerdot').style.top='calc('+(TP.Y(elevAt(TP.p,km))/30*2.2).toFixed(2)+'rem - .85rem)';
+}
+/* 긴 섹션은 접어 두고 제목을 누르면 펼친다 */
+const MINOPEN=new Set();
+function minFold(){
+  document.querySelectorAll('#homeBox .hub.rc,#homeBox .hrCard').forEach(e=>{
+    const k=e.classList.contains('rc')?'rc':'hr';if(e.dataset.mf)return;e.dataset.mf=1;
+    if(k==='hr'&&SV.hrReal)return;
+    e.classList.add('mf');e.classList.toggle('shut',!MINOPEN.has(k));
+    const h=e.querySelector('h3');if(h)h.onclick=()=>{MINOPEN.has(k)?MINOPEN.delete(k):MINOPEN.add(k);e.classList.toggle('shut')}});
+}
+new MutationObserver(minFold).observe($('#homeBox'),{childList:true,subtree:true});
+{const b=$('#infoBtn');b.setAttribute('aria-label',tx('minInfo'));b.title=tx('minInfo');b.onclick=()=>{b.classList.toggle('on',$('#start').classList.toggle('info'))}}
 function buildStart(){
   cfg.lock=0;applyCfg();
   const pick=t=>Object.fromEntries(Object.entries(MODES).filter(([k,v])=>!!v.train===t));
@@ -2712,7 +2778,7 @@ function buildStart(){
   $('#gear').innerHTML=rpgHtml()+gearHtml();$('#shopBtn').onclick=openShop;$('#restBtn').onclick=()=>openRest();$('#gymBtn').onclick=()=>{gymPrev=null;openGym()};
   $('#courseBox').style.display=cfg.m==='full'?'block':'none';
   optBtns($('#optC'),COURSES,'c',(o,k)=>`${o.name}<small>${k==='std'?'가상 · 평탄':['boston','nyc','london'].includes(k)?'세계 3대':'국내 대회'}</small>`);
-  $('#courseDesc').textContent=COURSES[cfg.c].desc+(cfg.c==='std'?'':' (고저는 게임용으로 단순화)')+(SIM.hillsOf(cfg.m,cfg.c,4).some(h=>h[2]>0)?' · 언덕 구간: '+SIM.hillsOf(cfg.m,cfg.c,4).filter(h=>h[2]>0).map(h=>h[0]+'km').join(', '):'');
+  {const cl=climbs(cfg.m,cfg.c).slice(0,3).sort((x,y)=>x.a-y.a);$('#courseDesc').textContent=COURSES[cfg.c].desc+(cfg.c==='std'||cfg.m!=='full'?'':tx('elApprox'))+(cl.length?' · 언덕 구간: '+cl.map(x=>x.a+'km').join(', '):'')}
   hubBind();homeBind();campHome();planHome();$('#prep').innerHTML=prepHtml(cfg.m);prepBind($('#prep'));$('#tourBar').innerHTML=tourBarHtml();$('#tourBtn').onclick=()=>openTour();
   $('#promo').innerHTML=chanHtml();lvBuild();uiBuild();$('#metBar').innerHTML=metBarHtml();if(metMode())$('#metBtn').onclick=()=>{SV.met=SV.met?0:1;save();sndInit();buildStart()};$('#rsBar').innerHTML=MO.train?'':rsBarHtml();if(!MO.train)$('#rsBtn').onclick=openReady;$('#duo').classList.toggle('hide',!!MO.train);
   $('#mission').innerHTML=missionHtml();$('#quizBtn').onclick=openQuiz;if($('#rankBtn'))$('#rankBtn').onclick=openRank;
@@ -2731,7 +2797,7 @@ function begin(demo){
   if(demo||NET.dead||cfg.r==='me')return launch(demo,null);
   if(NET.starting)return;NET.starting=true;
   const btn=$('#goBtn'),lab=btn.innerHTML;btn.disabled=true;btn.textContent='서버 연결 중…';
-  api('start',{cfg:{v:5,ch:SV.ch,m:cfg.m,c:cfg.c,r:cfg.r,w:cfg.w,fx:cfg.fx?1:0}}).then(j=>{setPlayer(j.player);if(RUNNERS[j.r]&&WEATHERS[j.w]){cfg.r=j.r;cfg.w=j.w;cfg.lock=1}return {run:j.run,bag:j.bag,shoe:j.shoe,st:j.st||{}}},()=>null)
+  api('start',{cfg:{v:6,ch:SV.ch,m:cfg.m,c:cfg.c,r:cfg.r,w:cfg.w,fx:cfg.fx?1:0}}).then(j=>{setPlayer(j.player);if(RUNNERS[j.r]&&WEATHERS[j.w]){cfg.r=j.r;cfg.w=j.w;cfg.lock=1}return {run:j.run,bag:j.bag,shoe:j.shoe,st:j.st||{}}},()=>null)
     .then(srv=>{NET.starting=false;btn.disabled=false;btn.innerHTML=lab;launch(null,srv)});
 }
 function launch(demo,srv){
