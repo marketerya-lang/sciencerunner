@@ -12,7 +12,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .lg3 .stg canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y}
 .lg3 .stg img{position:absolute;inset:3rem 0 0;margin:auto;max-width:90%;max-height:85%;object-fit:contain}
 .lg3 .st{position:absolute;left:0;right:0;bottom:.5rem;text-align:center;font-size:1.05rem;font-weight:700;color:#fff;pointer-events:none}
-.lg3 .row{display:flex;gap:.6rem;overflow-x:auto;padding:.9rem;justify-content:safe center}
+.lg3 .row{display:flex;gap:.6rem;overflow-x:auto;padding:.9rem;justify-content:safe center;scrollbar-width:thin;scrollbar-color:#5d86a8 transparent}
 .lg3 .row button{flex:0 0 7.6rem;font:inherit;font-size:1.1rem;font-weight:700;color:var(--tx);background:#234867;border:3px solid transparent;border-radius:.9rem;padding:.3rem .2rem .5rem;cursor:pointer;line-height:1.25}
 .lg3 .row button[aria-pressed=true]{background:#fff;color:#0e2233;border-color:var(--sc)}
 .lg3 .row button:focus-visible{outline:3px solid #fbbf24}
@@ -23,7 +23,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 </style>`);
 let G3=null,want='',libs=null,sel='';
 const js=u=>new Promise((a,b)=>{const s=document.createElement('script');s.src=u;s.onload=a;s.onerror=()=>{s.remove();b(Error(u))};document.head.appendChild(s)});
-const loadLibs=()=>libs||(libs=js(BASE+'lib/three.min.js').then(()=>Promise.all([js(BASE+'lib/GLTFLoader.js'),js(BASE+'lib/OrbitControls.js')])).catch(e=>{libs=null;throw e}));
+const loadLibs=()=>libs||(libs=js(BASE+'lib/three.min.js').then(()=>js(BASE+'lib/GLTFLoader.js')).catch(e=>{libs=null;throw e}));
 function make(){
   const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.outputEncoding=THREE.sRGBEncoding;
   const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(28,1,.1,50),cv=R.domElement;
@@ -31,14 +31,18 @@ function make(){
   for(const [x,y,z,i] of [[3,6,-4,.7],[-4,3,-3,.22],[-2,4,5,.42]]){const l=new THREE.DirectionalLight(0xffffff,i);l.position.set(x,y,z);sc.add(l)}
   const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),q=g.createRadialGradient(64,64,4,64,64,64);q.addColorStop(0,'rgba(40,5,0,.6)');q.addColorStop(1,'rgba(40,5,0,0)');g.fillStyle=q;g.fillRect(0,0,128,128);
   const fl=new THREE.Mesh(new THREE.PlaneGeometry(4,1.9),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));fl.rotation.x=-Math.PI/2;fl.position.y=-.01;sc.add(fl);
-  const C=new THREE.OrbitControls(cam,cv);C.enablePan=C.enableZoom=false;C.target.set(0,.62,0);C.maxPolarAngle=2.6;C.enableDamping=true;C.autoRotateSpeed=1.6;
-  C.autoRotate=!matchMedia('(prefers-reduced-motion:reduce)').matches;C.addEventListener('start',()=>{C.autoRotate=false});cv.style.touchAction='pan-y';cam.position.set(2.6,2.6,-5);
+  /* 돌려 보기: 좌우로 밀면 회전, 휴대폰에서 위아래로 밀면 상점 화면이 그대로 스크롤된다 */
+  const tgt=new THREE.Vector3(0,.62,0);let th=2.66,ph=1.2,vt=0,vp=0,R0=5,auto=!matchMedia('(prefers-reduced-motion:reduce)').matches,drag=null;
+  cv.addEventListener('pointerdown',e=>{if(e.button)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY};auto=false;vt=vp=0;try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+  cv.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;vt=-(e.clientX-drag.x)*.011;vp=e.pointerType==='touch'?0:-(e.clientY-drag.y)*.008;drag.x=e.clientX;drag.y=e.clientY;th+=vt;ph+=vp});
+  for(const k of ['pointerup','pointercancel'])cv.addEventListener(k,()=>{drag=null});
   let W=0,H=0,raf=0;const cache={},loader=new THREE.GLTFLoader();let cur=null;
   const loop=()=>{
     const w=cv.clientWidth,h=cv.clientHeight;
     if(!cv.isConnected||!w){raf=0;return}                       /* 상점을 닫으면 그리기를 멈춘다 */
-    if(w!==W||h!==H){W=w;H=h;R.setSize(w,h,false);cam.aspect=w/h;cam.position.sub(C.target).setLength(Math.max(4.5,7.4/cam.aspect)).add(C.target);cam.updateProjectionMatrix()}
-    C.update();fl.visible=cam.position.y>0;R.render(sc,cam);raf=requestAnimationFrame(loop)};
+    if(w!==W||h!==H){W=w;H=h;R.setSize(w,h,false);cam.aspect=w/h;R0=Math.max(4.5,7.4/cam.aspect);cam.updateProjectionMatrix()}
+    if(!drag){if(auto)th-=.0032;th+=vt;ph+=vp;vt*=.92;vp*=.92}ph=Math.min(2.5,Math.max(.25,ph));
+    cam.position.setFromSphericalCoords(R0,ph,th).add(tgt);cam.lookAt(tgt);fl.visible=cam.position.y>0;R.render(sc,cam);raf=requestAnimationFrame(loop)};
   const wake=()=>{if(!raf)raf=requestAnimationFrame(loop)};new ResizeObserver(wake).observe(cv);   /* 다른 탭에 갔다 오면 다시 그린다 */
   return {cv,wake,
     get:id=>cache[id]||(cache[id]=new Promise((a,b)=>loader.load(file(id,'.glb'),x=>a(x.scene),undefined,b)).catch(e=>{delete cache[id];throw e})),
