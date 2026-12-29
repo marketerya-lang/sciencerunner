@@ -493,8 +493,8 @@ body:has(#start:not(.hide)) button.sndB{display:none}
 <div class="ov hide" id="quiz"><button class="xB" type="button" data-x title="닫기">✕</button><div class="card" id="quizCard"></div></div>
 <div class="ov hide" id="rank"><button class="xB" type="button" data-x title="닫기">✕</button><div class="card" id="rankCard"></div></div>
 <div class="ov hide" id="shop"><button class="xB" type="button" data-x title="닫기">✕</button><div class="card" id="shopCard"></div></div>
-<script src="shoes/shop3d.js"></script>
-<script src="items/wear.js"></script>
+<script src="shoes/shop3d.js?v=3"></script>
+<script src="items/wear.js?v=3"></script>
 
 <div id="metChip" class="hide" aria-hidden="true"></div><button class="sndB" type="button" title="소리">🔊</button>
 <button class="xB" id="quitB" type="button" title="달리기 그만두기">✕</button>
@@ -578,66 +578,66 @@ const SHOES={
   cush:{name:'쿠션 러닝화',tier:'2등급',price:400,m:1.0,e:1.0,c:'#4ade80',fx:'기준 성능',d:'매일 훈련용으로 쓰는 표준 러닝화. 장거리 훈련에 적합합니다.'},
   light:{name:'경량 레이싱화',tier:'3등급',price:900,m:1.05,e:0.98,c:'#fbbf24',fx:'에너지 소모 -2% · 근육 부담 +5%',d:'가벼운 대회용 신발. 가벼운 만큼 쿠션은 조금 줄어듭니다.'},
   carbon:{name:'카본 플레이트 레이싱화',tier:'4등급',price:2000,m:0.95,e:0.96,c:'#f472b6',fx:'에너지 소모 -4% · 근육 부담 -5%',d:'연구에서 기존 레이싱화보다 달리기 에너지 소모가 평균 약 4% 적었습니다. 효과는 탄성 좋은 폼과 플레이트가 함께 만든다고 봅니다. 훈련을 대신하지는 못합니다.',src:'shoe'},
-  elite:{name:'엘리트 슈퍼 레이싱화',tier:'최고 등급',price:5000,m:0.92,e:0.95,c:'#c084fc',fx:'에너지 소모 -5% · 근육 부담 -8%',d:'게임 속 최상위 대회용 신발. 수치는 게임 규칙입니다. 비싼 신발도 과속과 보급 실수는 막아 주지 못합니다.'},
-  x_meteor:{name:'유성',tier:'전설 등급',price:6300,m:0.9,e:0.95,c:'#ff7a3d',leg:1,g:208,hl:39,ff:31,fx:'에너지 소모 -5% · 근육 부담 -10%',d:'유성처럼 묵직하게 밀고 나가는 장거리용. 후반 근육 부담이 적습니다.'},
-  x_whale:{name:'고래',tier:'전설 등급',price:6300,m:0.91,e:0.95,c:'#7f95e0',leg:1,g:213,hl:37,ff:30,fx:'에너지 소모 -5% · 근육 부담 -9%',d:'넓고 두툼한 바닥의 안정형. 첫 풀코스에 잘 맞습니다.'},
-  x_tide:{name:'밀물',tier:'전설 등급',price:6400,m:0.9,e:0.949,c:'#1e88e5',leg:1,g:204,hl:40,ff:32,fx:'에너지 소모 -5.1% · 근육 부담 -10%',d:'밀물처럼 끝까지 밀어주는 완주형. 근육 부담이 가장 적은 편입니다.'},
-  x_moonlight:{name:'달빛',tier:'전설 등급',price:6600,m:0.9,e:0.948,c:'#b9a7ea',leg:1,g:198,hl:40,ff:32,fx:'에너지 소모 -5.2% · 근육 부담 -10%',d:'새벽 장거리 훈련을 위한 안정형. 무난하고 편안합니다.'},
-  x_pine:{name:'솔바람',tier:'전설 등급',price:6600,m:0.91,e:0.948,c:'#2f8f5b',leg:1,g:193,hl:41,ff:34,fx:'에너지 소모 -5.2% · 근육 부담 -9%',d:'밑창이 가장 두꺼운 충격 완화형. 내리막에서 든든합니다.'},
-  x_thunder:{name:'천둥',tier:'전설 등급',price:7000,m:0.93,e:0.945,c:'#ffd60a',leg:1,g:170,hl:39,ff:31,fx:'에너지 소모 -5.5% · 근육 부담 -7%',d:'짧고 강하게 치고 나가는 스피드형. 10km 기록에 도전할 때.'},
-  x_swallow:{name:'제비',tier:'전설 등급',price:7300,m:0.94,e:0.943,c:'#19b8a6',leg:1,g:159,hl:40,ff:35,fx:'에너지 소모 -5.7% · 근육 부담 -6%',d:'낮게 스치듯 달리는 균형형. 하프마라톤에 어울립니다.'},
-  x_foxfire:{name:'여우불',tier:'전설 등급',price:7300,m:0.94,e:0.943,c:'#ff3d6e',leg:1,g:158,hl:39,ff:31,fx:'에너지 소모 -5.7% · 근육 부담 -6%',d:'불꽃처럼 가볍게 튀어 나가는 공격형. 페이스 조절이 필요합니다.'},
-  x_feather:{name:'깃털',tier:'전설 등급',price:8500,m:1.01,e:0.935,c:'#a9c4ee',leg:1,g:95,hl:39,ff:36,fx:'에너지 소모 -6.5% · 근육 부담 +1%',d:'10종 가운데 가장 가볍습니다. 에너지는 가장 아끼지만 근육 부담이 큽니다.'},
-  x_breeze:{name:'실바람',tier:'전설 등급',price:8500,m:1.01,e:0.935,c:'#7ddcb4',leg:1,g:96,hl:39,ff:36,fx:'에너지 소모 -6.5% · 근육 부담 +1%',d:'바람처럼 가벼운 기록 도전용. 근육 부담을 감수해야 합니다.'}
+  elite:{name:'엘리트 슈퍼 레이싱화',tier:'5등급',price:5000,m:0.92,e:0.95,c:'#c084fc',fx:'에너지 소모 -5% · 근육 부담 -8%',d:'기본 신발 가운데 가장 좋은 대회용 신발. 수치는 게임 규칙입니다. 비싼 신발도 과속과 보급 실수는 막아 주지 못합니다.'},
+  x_whale:{name:"고래",tier:"전설 1단계",price:5500,m:0.915,e:0.948,leg:1,lv:1,g:213,hl:37,ff:30,c:"#7f95e0",fx:"에너지 소모 -5.2% · 근육 부담 -8.5%",d:"넓고 두툼한 바닥의 안정형. 첫 풀코스에 잘 맞습니다."},
+  x_meteor:{name:"유성",tier:"전설 2단계",price:6000,m:0.91,e:0.946,leg:1,lv:2,g:208,hl:39,ff:31,c:"#ff7a3d",fx:"에너지 소모 -5.4% · 근육 부담 -9%",d:"유성처럼 묵직하게 밀고 나가는 장거리용."},
+  x_tide:{name:"밀물",tier:"전설 3단계",price:6500,m:0.905,e:0.944,leg:1,lv:3,g:204,hl:40,ff:32,c:"#1e88e5",fx:"에너지 소모 -5.6% · 근육 부담 -9.5%",d:"밀물처럼 끝까지 밀어주는 완주형."},
+  x_moonlight:{name:"달빛",tier:"전설 4단계",price:7000,m:0.9,e:0.942,leg:1,lv:4,g:198,hl:40,ff:32,c:"#b9a7ea",fx:"에너지 소모 -5.8% · 근육 부담 -10%",d:"새벽 장거리 훈련을 위한 안정형. 무난하고 편안합니다."},
+  x_pine:{name:"솔바람",tier:"전설 5단계",price:7500,m:0.895,e:0.94,leg:1,lv:5,g:193,hl:41,ff:34,c:"#2f8f5b",fx:"에너지 소모 -6% · 근육 부담 -10.5%",d:"밑창이 가장 두꺼운 충격 완화형. 내리막에서 든든합니다."},
+  x_thunder:{name:"천둥",tier:"전설 6단계",price:8000,m:0.89,e:0.938,leg:1,lv:6,g:170,hl:39,ff:31,c:"#ffd60a",fx:"에너지 소모 -6.2% · 근육 부담 -11%",d:"짧고 강하게 치고 나가는 스피드형. 10km 기록에 도전할 때."},
+  x_swallow:{name:"제비",tier:"전설 7단계",price:8500,m:0.885,e:0.936,leg:1,lv:7,g:159,hl:40,ff:35,c:"#19b8a6",fx:"에너지 소모 -6.4% · 근육 부담 -11.5%",d:"낮게 스치듯 달리는 균형형. 하프마라톤에 어울립니다."},
+  x_foxfire:{name:"여우불",tier:"전설 8단계",price:9000,m:0.88,e:0.934,leg:1,lv:8,g:158,hl:39,ff:31,c:"#ff3d6e",fx:"에너지 소모 -6.6% · 근육 부담 -12%",d:"불꽃처럼 가볍게 튀어 나가는 공격형. 페이스 조절이 필요합니다."},
+  x_breeze:{name:"실바람",tier:"전설 9단계",price:9500,m:0.875,e:0.932,leg:1,lv:9,g:96,hl:39,ff:36,c:"#7ddcb4",fx:"에너지 소모 -6.8% · 근육 부담 -12.5%",d:"바람처럼 가벼운 기록 도전용."},
+  x_feather:{name:"깃털",tier:"전설 10단계",price:10000,m:0.87,e:0.93,leg:1,lv:10,g:95,hl:39,ff:36,c:"#a9c4ee",fx:"에너지 소모 -7% · 근육 부담 -13%",d:"10종 가운데 가장 가볍고, 에너지와 근육을 가장 많이 아껴 주는 최고 단계."}
 };
 const GELS={
   basic:{name:'꿀 스틱',tier:'시작 보급품',price:15,g:15,fx:'탄수화물 15g',d:'양이 적은 간단한 보급품.'},
   normal:{name:'일반 에너지젤',tier:'1등급',price:40,g:25,fx:'탄수화물 25g',d:'표준 에너지젤. 물과 함께 먹어야 합니다.'},
   prem:{name:'복합당 에너지젤',tier:'2등급',price:80,g:30,fast:1,fx:'탄수화물 30g · 흡수 빠름',d:'포도당과 과당을 섞은 젤. 여러 종류의 당을 섞으면 시간당 더 많이 흡수할 수 있다는 것이 ACSM 지침의 근거입니다.',src:'fuel'},
   caf:{name:'카페인 젤',tier:'3등급',price:100,g:25,caf:1,fx:'탄수화물 25g · 60분간 속도 +2%',d:'카페인은 체중 1kg당 3~6mg에서 지구력 운동 성과를 높인다고 보고됩니다. 개인차가 크고, 겹쳐 먹으면 속이 불편해집니다. 후반에 자동으로 사용됩니다.',src:'caf'},
-  g_honeybee:{name:"꿀벌",tier:"전설 등급",price:45,g:24,leg:1,c:"#f5a300",fx:"탄수화물 24g",d:"꿀처럼 달콤하고 순한 젤. 매일 훈련에 부담 없이 쓰기 좋습니다."},
-  g_lava:{name:"용암",tier:"전설 등급",price:130,g:40,fast:1,leg:1,c:"#ff6b1a",fx:"탄수화물 40g · 흡수 빠름",d:"두 가지 당을 섞은 고탄수 젤. 풀코스 중반에 힘을 채웁니다. 물과 함께 드세요."},
-  g_dew:{name:"이슬",tier:"전설 등급",price:130,g:40,fast:1,leg:1,c:"#58b4e5",fx:"탄수화물 40g · 흡수 빠름",d:"맑고 담백한 고탄수 젤. 흡수가 빨라 긴 거리에 어울립니다. 물과 함께 드세요."},
-  g_spark:{name:"번쩍",tier:"전설 등급",price:105,g:23,caf:1,leg:1,c:"#7a5cff",fx:"탄수화물 23g · 60분간 속도 +2%",d:"카페인이 든 가벼운 젤. 후반에 자동으로 먼저 사용됩니다."},
-  g_surf:{name:"파도",tier:"전설 등급",price:115,g:30,fast:1,iso:1,leg:1,c:"#35c7b5",fx:"탄수화물 30g · 흡수 빠름 · 물 없이 섭취",d:"묽어서 물 없이도 잘 넘어가는 젤. 급수대가 멀 때 든든합니다."},
-  g_marble:{name:"구슬",tier:"전설 등급",price:115,g:30,fast:1,iso:1,leg:1,c:"#ff8fb5",fx:"탄수화물 30g · 흡수 빠름 · 물 없이 섭취",d:"말랑하고 깔끔한 젤. 물 없이 먹어도 속이 편합니다."},
-  g_seed:{name:"씨앗",tier:"전설 등급",price:70,g:24,fast:1,leg:1,c:"#8fb83f",fx:"탄수화물 24g · 흡수 빠름",d:"씨앗을 갈아 넣은 과일 젤. 흡수가 빠르고 양이 적당합니다."},
-  g_citrus:{name:"감귤",tier:"전설 등급",price:40,g:23,leg:1,c:"#ff9f1c",fx:"탄수화물 23g",d:"상큼한 감귤 맛 기본 젤. 저렴하게 여러 개 챙기기 좋습니다."},
-  g_firework:{name:"폭죽",tier:"전설 등급",price:100,g:22,caf:1,leg:1,c:"#ff4d6d",fx:"탄수화물 22g · 60분간 속도 +2%",d:"카페인이 많은 후반 승부용 젤. 겹쳐 먹으면 속이 불편해집니다."},
-  g_giant:{name:"거인",tier:"전설 등급",price:150,g:50,fast:1,leg:1,c:"#b83b5e",fx:"탄수화물 50g · 흡수 빠름",d:"한 번에 가장 많이 채우는 대용량 젤. 다른 젤과 가까이 먹으면 속이 불편합니다."}
+  g_citrus:{name:"감귤",tier:"전설 1단계",price:45,g:26,leg:1,lv:1,c:"#ff9f1c",fx:"탄수화물 26g",d:"상큼한 감귤 맛 젤. 여러 개 챙기기 좋은 첫 단계입니다. 물과 함께 드세요."},
+  g_honeybee:{name:"꿀벌",tier:"전설 2단계",price:55,g:27,leg:1,lv:2,c:"#f5a300",fx:"탄수화물 27g",d:"꿀처럼 달콤하고 순한 젤. 물과 함께 드세요."},
+  g_seed:{name:"씨앗",tier:"전설 3단계",price:65,g:28,fast:1,leg:1,lv:3,c:"#8fb83f",fx:"탄수화물 28g · 흡수 빠름",d:"씨앗을 갈아 넣은 과일 젤. 여기부터 흡수가 빨라집니다. 물과 함께 드세요."},
+  g_dew:{name:"이슬",tier:"전설 4단계",price:75,g:29,fast:1,leg:1,lv:4,c:"#58b4e5",fx:"탄수화물 29g · 흡수 빠름",d:"맑고 담백한 젤. 흡수가 빨라 긴 거리에 어울립니다. 물과 함께 드세요."},
+  g_surf:{name:"파도",tier:"전설 5단계",price:85,g:30,fast:1,iso:1,leg:1,lv:5,c:"#35c7b5",fx:"탄수화물 30g · 흡수 빠름 · 물 없이 섭취",d:"묽어서 물 없이도 잘 넘어가는 젤. 급수대가 멀 때 든든합니다."},
+  g_marble:{name:"구슬",tier:"전설 6단계",price:95,g:31,fast:1,iso:1,leg:1,lv:6,c:"#ff8fb5",fx:"탄수화물 31g · 흡수 빠름 · 물 없이 섭취",d:"말랑하고 깔끔한 젤. 물 없이 먹어도 속이 편합니다."},
+  g_lava:{name:"용암",tier:"전설 7단계",price:105,g:32,fast:1,iso:1,leg:1,lv:7,c:"#ff6b1a",fx:"탄수화물 32g · 흡수 빠름 · 물 없이 섭취",d:"두 가지 당을 섞은 진한 젤. 풀코스 중반에 힘을 채웁니다."},
+  g_giant:{name:"거인",tier:"전설 8단계",price:115,g:33,fast:1,iso:1,leg:1,lv:8,c:"#b83b5e",fx:"탄수화물 33g · 흡수 빠름 · 물 없이 섭취",d:"카페인 없는 젤 가운데 탄수화물이 가장 많습니다."},
+  g_firework:{name:"폭죽",tier:"전설 9단계",price:125,g:34,fast:1,iso:1,caf:1,leg:1,lv:9,c:"#ff4d6d",fx:"탄수화물 34g · 흡수 빠름 · 물 없이 섭취 · 60분간 속도 +2%",d:"카페인이 든 후반 승부용 젤. 한 번에 2개까지만 챙기고, 한 시간 안에 겹쳐 먹으면 속이 불편해집니다."},
+  g_spark:{name:"번쩍",tier:"전설 10단계",price:135,g:35,fast:1,iso:1,caf:1,leg:1,lv:10,c:"#7a5cff",fx:"탄수화물 35g · 흡수 빠름 · 물 없이 섭취 · 60분간 속도 +2%",d:"탄수화물이 가장 많은 최고 단계 카페인 젤. 한 번에 2개까지만 챙기고, 한 시간 안에 겹쳐 먹으면 속이 불편해집니다."}
 };
 /* 착용 장비: k 자리(belt 벨트, sun 선글라스, cap 모자), e 에너지 소모 배수, m 근육 부담 배수, h 체온을 낮추는 정도(°C). 자리마다 하나씩 착용한다 */
 const KITS={
-  b_loop:{k:"belt",name:"고리",tier:"전설 등급",price:1100,e:0.9873,m:0.985,h:0,w:80,cap:"주머니 4칸",c:"#39d0c3",fx:"젤 6개 휴대 · 에너지 소모 -1.3% · 근육 부담 -1.5%",d:"허리를 빙 두른 주머니에 젤을 나눠 담는 기본형."},
-  b_zephyr:{k:"belt",name:"산들",tier:"전설 등급",price:1300,e:0.986,m:0.97,h:0,w:67,cap:"2L 이상",c:"#2fa58a",fx:"젤 6개 휴대 · 에너지 소모 -1.4% · 근육 부담 -3%",d:"넓은 그물 밴드가 몸을 감싸 흔들림이 거의 없습니다."},
-  b_beanbag:{k:"belt",name:"콩주머니",tier:"전설 등급",price:1200,e:0.985,m:0.99,h:0,w:57,cap:"주머니 2칸",c:"#ffe0c7",fx:"젤 6개 휴대 · 에너지 소모 -1.5% · 근육 부담 -1%",d:"작은 주머니가 늘어나 젤을 품는 초경량 벨트."},
-  b_mole:{k:"belt",name:"두더지",tier:"전설 등급",price:1200,e:0.9858,m:0.985,h:0,w:65,cap:"지퍼 1칸",c:"#c5a3ff",fx:"젤 6개 휴대 · 에너지 소모 -1.4% · 근육 부담 -1.5%",d:"긴 지퍼로 꼭 잠가 물건이 빠지지 않습니다."},
-  b_raccoon:{k:"belt",name:"너구리",tier:"전설 등급",price:1050,e:0.9913,m:0.985,h:0.03,w:120,cap:"물병 1개",c:"#3b4150",fx:"젤 6개 휴대 · 에너지 소모 -0.9% · 근육 부담 -1.5% · 체온 -0.03°C",d:"작은 물병 하나를 달아 더운 날에 유리합니다."},
-  b_kangaroo:{k:"belt",name:"캥거루",tier:"전설 등급",price:1350,e:0.986,m:0.965,h:0,w:67,cap:"3.5L",c:"#e8a35c",fx:"젤 6개 휴대 · 에너지 소모 -1.4% · 근육 부담 -3.5%",d:"가장 많이 담기는 대용량 밴드. 넓게 잡아 줘 다리가 편합니다."},
-  b_oasis:{k:"belt",name:"오아시스",tier:"전설 등급",price:1050,e:0.9928,m:0.985,h:0.05,w:135,cap:"물병 2개",c:"#8fd7c7",fx:"젤 6개 휴대 · 에너지 소모 -0.7% · 근육 부담 -1.5% · 체온 -0.05°C",d:"물병 두 개로 몸을 식힙니다. 대신 가장 무겁습니다."},
-  b_ibex:{k:"belt",name:"산양",tier:"전설 등급",price:1250,e:0.9874,m:0.97,h:0,w:81,cap:"2L 이상",c:"#8ba6bf",fx:"젤 6개 휴대 · 에너지 소모 -1.3% · 근육 부담 -3%",d:"산길에서도 버티는 튼튼한 벨트. 주머니가 넉넉합니다."},
-  b_squirrel:{k:"belt",name:"다람쥐",tier:"전설 등급",price:1150,e:0.9861,m:0.985,h:0,w:68,cap:"0.7L",c:"#c56b2a",fx:"젤 6개 휴대 · 에너지 소모 -1.4% · 근육 부담 -1.5%",d:"젤을 고리에 꽂아 두고 하나씩 뽑아 먹는 레이스용."},
-  b_firefly:{k:"belt",name:"반딧불",tier:"전설 등급",price:1300,e:0.985,m:0.98,h:0,w:57,cap:"1L",c:"#d8ff3e",fx:"젤 6개 휴대 · 에너지 소모 -1.5% · 근육 부담 -2%",d:"어두운 새벽길에 어울리는 가벼운 벨트."},
-  s_sunset:{k:"sun",name:"노을",tier:"전설 등급",price:750,e:0.993,m:1,h:0.03,w:27,c:"#ff9a3c",fx:"에너지 소모 -0.7% · 체온 -0.03°C",d:"시야가 넓은 노을빛 렌즈. 햇볕을 넓게 가려 줍니다."},
-  s_candy:{k:"sun",name:"사탕",tier:"전설 등급",price:800,e:0.9905,m:1,h:0.01,w:22,c:"#ffa6cf",fx:"에너지 소모 -0.9% · 체온 -0.01°C",d:"알록달록 가볍고 즐거운 안경. 기분 전환에 좋습니다."},
-  s_needle:{k:"sun",name:"바늘",tier:"전설 등급",price:800,e:0.9905,m:1,h:0.01,w:22,c:"#3f5f8a",fx:"에너지 소모 -0.9% · 체온 -0.01°C",d:"테가 거의 없는 날렵한 안경. 얼굴에 닿는 느낌이 적습니다."},
-  s_glacier:{k:"sun",name:"빙하",tier:"전설 등급",price:750,e:0.993,m:1,h:0.03,w:27,c:"#39c5e8",fx:"에너지 소모 -0.7% · 체온 -0.03°C",d:"얼음처럼 시원한 큰 렌즈. 더운 날에 잘 맞습니다."},
-  s_falcon:{k:"sun",name:"매",tier:"전설 등급",price:650,e:0.9935,m:1,h:0.02,w:28,c:"#d9742b",fx:"에너지 소모 -0.6% · 체온 -0.02°C",d:"얼굴을 감싸는 곡선형 렌즈. 옆바람까지 막아 줍니다."},
-  s_pebble:{k:"sun",name:"조약돌",tier:"전설 등급",price:750,e:0.991,m:1,h:0.01,w:23,c:"#6f8a80",fx:"에너지 소모 -0.9% · 체온 -0.01°C",d:"동글동글한 복고풍 안경. 편하게 쓰기 좋습니다."},
-  s_aurora:{k:"sun",name:"오로라",tier:"전설 등급",price:650,e:0.993,m:1,h:0.02,w:27,c:"#1fbf9c",fx:"에너지 소모 -0.7% · 체온 -0.02°C",d:"빛에 따라 색이 달라 보이는 통렌즈."},
-  s_dawn:{k:"sun",name:"새벽",tier:"전설 등급",price:900,e:0.99,m:1,h:0.02,w:21,c:"#c97bb5",fx:"에너지 소모 -1% · 체온 -0.02°C",d:"가장 가벼운 안경. 에너지를 가장 많이 아껴 줍니다."},
-  s_desert:{k:"sun",name:"사막",tier:"전설 등급",price:650,e:0.9925,m:1,h:0.01,w:26,c:"#c98544",fx:"에너지 소모 -0.7% · 체온 -0.01°C",d:"육각 렌즈의 모래빛 안경. 개성이 뚜렷합니다."},
-  s_trail:{k:"sun",name:"숲길",tier:"전설 등급",price:750,e:0.991,m:1,h:0.01,w:23,c:"#5fa052",fx:"에너지 소모 -0.9% · 체온 -0.01°C",d:"숲빛 렌즈로 그늘과 햇볕을 오가는 길에 좋습니다."},
-  c_rainbow:{k:"cap",name:"무지개",tier:"전설 등급",price:750,e:1,m:1,h:0.12,w:56,c:"#ff5d5d",fx:"체온 -0.12°C",d:"세 줄 무지개를 두른 5패널 모자. 두루 무난합니다."},
-  c_pinwheel:{k:"cap",name:"바람개비",tier:"전설 등급",price:750,e:1,m:1,h:0.11,w:62,c:"#ff7043",fx:"체온 -0.11°C",d:"빙글빙글 도는 무늬의 활기찬 모자."},
-  c_lotus:{k:"cap",name:"연잎",tier:"전설 등급",price:850,e:1,m:1,h:0.14,w:68,c:"#5fb36a",fx:"체온 -0.14°C",d:"챙이 사방으로 넓은 벙거지. 사방의 햇볕을 가려 줍니다."},
-  c_minnow:{k:"cap",name:"송사리",tier:"전설 등급",price:850,e:1,m:1,h:0.14,w:43,c:"#9ad4d6",fx:"체온 -0.14°C",d:"뒤쪽이 그물이라 열이 잘 빠집니다."},
-  c_paperboat:{k:"cap",name:"종이배",tier:"전설 등급",price:900,e:1,m:1,h:0.15,w:34,c:"#dfe9f7",fx:"체온 -0.15°C",d:"접어서 주머니에 넣을 만큼 가벼운 모자."},
-  c_willow:{k:"cap",name:"버들",tier:"전설 등급",price:850,e:1,m:1,h:0.14,w:39,c:"#7fae3c",fx:"체온 -0.14°C",d:"머리 위가 뚫린 바이저. 열이 바로 빠져나갑니다."},
-  c_ridge:{k:"cap",name:"능선",tier:"전설 등급",price:850,e:1,m:1,h:0.13,w:72,c:"#c08a5a",fx:"체온 -0.13°C",d:"목덜미까지 가려 주는 모자. 뙤약볕 코스에 강합니다."},
-  c_nightsky:{k:"cap",name:"밤하늘",tier:"전설 등급",price:700,e:1,m:1,h:0.1,w:68,c:"#fff3b0",fx:"체온 -0.1°C",d:"별이 박힌 짙은 남색 모자. 새벽 달리기와 잘 어울립니다."},
-  c_hourglass:{k:"cap",name:"모래시계",tier:"전설 등급",price:750,e:1,m:1,h:0.12,w:58,c:"#6b5b52",fx:"체온 -0.12°C",d:"차분한 체크무늬 모자. 기록에 집중하고 싶을 때."},
-  c_dragonfly:{k:"cap",name:"잠자리",tier:"전설 등급",price:950,e:1,m:1,h:0.16,w:28,c:"#ff6f91",fx:"체온 -0.16°C",d:"가장 가벼운 초경량 바이저. 더운 대회에 좋습니다."}
+  b_loop:{k:"belt",name:"고리",tier:"전설 1단계",price:500,e:0.993,m:0.99,h:0,leg:1,lv:1,w:80,cap:"주머니 4칸",c:"#39d0c3",fx:"젤 6개 휴대 · 에너지 소모 -0.7% · 근육 부담 -1%",d:"허리를 빙 두른 주머니에 젤을 나눠 담는 기본형."},
+  b_mole:{k:"belt",name:"두더지",tier:"전설 2단계",price:650,e:0.992,m:0.987,h:0,leg:1,lv:2,w:65,cap:"지퍼 1칸",c:"#c5a3ff",fx:"젤 6개 휴대 · 에너지 소모 -0.8% · 근육 부담 -1.3%",d:"긴 지퍼로 꼭 잠가 물건이 빠지지 않습니다."},
+  b_beanbag:{k:"belt",name:"콩주머니",tier:"전설 3단계",price:800,e:0.991,m:0.984,h:0,leg:1,lv:3,w:57,cap:"주머니 2칸",c:"#ffe0c7",fx:"젤 6개 휴대 · 에너지 소모 -0.9% · 근육 부담 -1.6%",d:"작은 주머니가 늘어나 젤을 품는 가벼운 벨트."},
+  b_squirrel:{k:"belt",name:"다람쥐",tier:"전설 4단계",price:950,e:0.99,m:0.981,h:0,leg:1,lv:4,w:68,cap:"0.7L",c:"#c56b2a",fx:"젤 6개 휴대 · 에너지 소모 -1% · 근육 부담 -1.9%",d:"젤을 고리에 꽂아 두고 하나씩 뽑아 먹는 레이스용."},
+  b_zephyr:{k:"belt",name:"산들",tier:"전설 5단계",price:1100,e:0.989,m:0.978,h:0,leg:1,lv:5,w:67,cap:"2L 이상",c:"#2fa58a",fx:"젤 6개 휴대 · 에너지 소모 -1.1% · 근육 부담 -2.2%",d:"넓은 그물 밴드가 몸을 감싸 흔들림이 거의 없습니다."},
+  b_ibex:{k:"belt",name:"산양",tier:"전설 6단계",price:1250,e:0.988,m:0.975,h:0,leg:1,lv:6,w:81,cap:"2L 이상",c:"#8ba6bf",fx:"젤 6개 휴대 · 에너지 소모 -1.2% · 근육 부담 -2.5%",d:"산길에서도 버티는 튼튼한 벨트. 주머니가 넉넉합니다."},
+  b_firefly:{k:"belt",name:"반딧불",tier:"전설 7단계",price:1400,e:0.987,m:0.972,h:0,leg:1,lv:7,w:57,cap:"1L",c:"#d8ff3e",fx:"젤 6개 휴대 · 에너지 소모 -1.3% · 근육 부담 -2.8%",d:"어두운 새벽길에 어울리는 가벼운 벨트."},
+  b_kangaroo:{k:"belt",name:"캥거루",tier:"전설 8단계",price:1550,e:0.986,m:0.969,h:0,leg:1,lv:8,w:67,cap:"3.5L",c:"#e8a35c",fx:"젤 6개 휴대 · 에너지 소모 -1.4% · 근육 부담 -3.1%",d:"가장 많이 담기는 대용량 밴드. 넓게 잡아 줘 다리가 편합니다."},
+  b_raccoon:{k:"belt",name:"너구리",tier:"전설 9단계",price:1700,e:0.985,m:0.966,h:0.03,leg:1,lv:9,w:120,cap:"물병 1개",c:"#3b4150",fx:"젤 6개 휴대 · 에너지 소모 -1.5% · 근육 부담 -3.4% · 체온 -0.03°C",d:"작은 물병 하나로 몸까지 식혀 줍니다."},
+  b_oasis:{k:"belt",name:"오아시스",tier:"전설 10단계",price:1850,e:0.984,m:0.963,h:0.05,leg:1,lv:10,w:135,cap:"물병 2개",c:"#8fd7c7",fx:"젤 6개 휴대 · 에너지 소모 -1.6% · 근육 부담 -3.7% · 체온 -0.05°C",d:"물병 두 개로 몸을 가장 많이 식히는 최고 단계."},
+  s_desert:{k:"sun",name:"사막",tier:"전설 1단계",price:400,e:0.996,m:1,h:0.01,leg:1,lv:1,w:26,c:"#c98544",fx:"에너지 소모 -0.4% · 체온 -0.01°C",d:"육각 렌즈의 모래빛 안경. 개성이 뚜렷합니다."},
+  s_aurora:{k:"sun",name:"오로라",tier:"전설 2단계",price:500,e:0.995,m:1,h:0.01,leg:1,lv:2,w:27,c:"#1fbf9c",fx:"에너지 소모 -0.5% · 체온 -0.01°C",d:"빛에 따라 색이 달라 보이는 통렌즈."},
+  s_falcon:{k:"sun",name:"매",tier:"전설 3단계",price:600,e:0.994,m:1,h:0.02,leg:1,lv:3,w:28,c:"#d9742b",fx:"에너지 소모 -0.6% · 체온 -0.02°C",d:"얼굴을 감싸는 곡선형 렌즈. 옆바람까지 막아 줍니다."},
+  s_pebble:{k:"sun",name:"조약돌",tier:"전설 4단계",price:700,e:0.993,m:1,h:0.02,leg:1,lv:4,w:23,c:"#6f8a80",fx:"에너지 소모 -0.7% · 체온 -0.02°C",d:"동글동글한 복고풍 안경. 편하게 쓰기 좋습니다."},
+  s_trail:{k:"sun",name:"숲길",tier:"전설 5단계",price:800,e:0.992,m:1,h:0.03,leg:1,lv:5,w:23,c:"#5fa052",fx:"에너지 소모 -0.8% · 체온 -0.03°C",d:"숲빛 렌즈로 그늘과 햇볕을 오가는 길에 좋습니다."},
+  s_candy:{k:"sun",name:"사탕",tier:"전설 6단계",price:900,e:0.991,m:1,h:0.03,leg:1,lv:6,w:22,c:"#ffa6cf",fx:"에너지 소모 -0.9% · 체온 -0.03°C",d:"알록달록 가볍고 즐거운 안경. 기분 전환에 좋습니다."},
+  s_needle:{k:"sun",name:"바늘",tier:"전설 7단계",price:1000,e:0.99,m:1,h:0.04,leg:1,lv:7,w:22,c:"#3f5f8a",fx:"에너지 소모 -1% · 체온 -0.04°C",d:"테가 거의 없는 날렵한 안경. 얼굴에 닿는 느낌이 적습니다."},
+  s_sunset:{k:"sun",name:"노을",tier:"전설 8단계",price:1100,e:0.989,m:1,h:0.04,leg:1,lv:8,w:27,c:"#ff9a3c",fx:"에너지 소모 -1.1% · 체온 -0.04°C",d:"시야가 넓은 노을빛 렌즈. 햇볕을 넓게 가려 줍니다."},
+  s_glacier:{k:"sun",name:"빙하",tier:"전설 9단계",price:1200,e:0.988,m:1,h:0.05,leg:1,lv:9,w:27,c:"#39c5e8",fx:"에너지 소모 -1.2% · 체온 -0.05°C",d:"얼음처럼 시원한 큰 렌즈. 더운 날에 잘 맞습니다."},
+  s_dawn:{k:"sun",name:"새벽",tier:"전설 10단계",price:1300,e:0.987,m:1,h:0.05,leg:1,lv:10,w:21,c:"#c97bb5",fx:"에너지 소모 -1.3% · 체온 -0.05°C",d:"가장 가볍고 에너지를 가장 많이 아껴 주는 최고 단계."},
+  c_nightsky:{k:"cap",name:"밤하늘",tier:"전설 1단계",price:400,e:1,m:1,h:0.08,leg:1,lv:1,w:68,c:"#fff3b0",fx:"체온 -0.08°C",d:"별이 박힌 짙은 남색 모자. 새벽 달리기와 잘 어울립니다."},
+  c_pinwheel:{k:"cap",name:"바람개비",tier:"전설 2단계",price:500,e:1,m:1,h:0.09,leg:1,lv:2,w:62,c:"#ff7043",fx:"체온 -0.09°C",d:"빙글빙글 도는 무늬의 활기찬 모자."},
+  c_rainbow:{k:"cap",name:"무지개",tier:"전설 3단계",price:600,e:1,m:1,h:0.1,leg:1,lv:3,w:56,c:"#ff5d5d",fx:"체온 -0.1°C",d:"세 줄 무지개를 두른 5패널 모자. 두루 무난합니다."},
+  c_hourglass:{k:"cap",name:"모래시계",tier:"전설 4단계",price:700,e:1,m:1,h:0.11,leg:1,lv:4,w:58,c:"#6b5b52",fx:"체온 -0.11°C",d:"차분한 체크무늬 모자. 기록에 집중하고 싶을 때."},
+  c_ridge:{k:"cap",name:"능선",tier:"전설 5단계",price:800,e:1,m:1,h:0.12,leg:1,lv:5,w:72,c:"#c08a5a",fx:"체온 -0.12°C",d:"목덜미까지 가려 주는 모자. 뙤약볕 코스에 강합니다."},
+  c_minnow:{k:"cap",name:"송사리",tier:"전설 6단계",price:900,e:1,m:1,h:0.13,leg:1,lv:6,w:43,c:"#9ad4d6",fx:"체온 -0.13°C",d:"뒤쪽이 그물이라 열이 잘 빠집니다."},
+  c_willow:{k:"cap",name:"버들",tier:"전설 7단계",price:1000,e:1,m:1,h:0.14,leg:1,lv:7,w:39,c:"#7fae3c",fx:"체온 -0.14°C",d:"머리 위가 뚫린 바이저. 열이 바로 빠져나갑니다."},
+  c_lotus:{k:"cap",name:"연잎",tier:"전설 8단계",price:1100,e:1,m:1,h:0.15,leg:1,lv:8,w:68,c:"#5fb36a",fx:"체온 -0.15°C",d:"챙이 사방으로 넓은 벙거지. 사방의 햇볕을 가려 줍니다."},
+  c_paperboat:{k:"cap",name:"종이배",tier:"전설 9단계",price:1200,e:1,m:1,h:0.16,leg:1,lv:9,w:34,c:"#dfe9f7",fx:"체온 -0.16°C",d:"접어서 주머니에 넣을 만큼 가벼운 모자."},
+  c_dragonfly:{k:"cap",name:"잠자리",tier:"전설 10단계",price:1300,e:1,m:1,h:0.17,leg:1,lv:10,w:28,c:"#ff6f91",fx:"체온 -0.17°C",d:"가장 가볍고 가장 시원한 최고 단계 바이저."}
 };
 const BELT={name:'러닝 벨트',tier:'보조 장비',price:150,fx:'젤 휴대 2개 → 6개',d:'주머니에는 젤이 2개만 들어갑니다. 장거리에는 벨트가 필요해요.'};
 const KTC=1-Math.exp(-1/1200);
@@ -671,7 +671,7 @@ function gradeOf(hills,km){for(const h of hills){if(km>=h[0]&&km<h[1])return h[2
 function makeBag(inv,belt){
   const bag=[],cap=belt?6:2;inv=inv||{};
   let cf=2;                                                    /* 카페인 젤은 종류를 합쳐 2개까지만 챙긴다 */
-  for(const t of ['g_lava','g_dew','g_surf','g_marble','g_giant','prem','caf','g_firework','g_spark','g_seed','normal','g_honeybee','g_citrus','basic']){let n=Math.min(inv[t]|0,GELS[t].caf?cf:9);while(n-->0&&bag.length<cap){bag.push(t);if(GELS[t].caf)cf--}}
+  for(const t of [...(belt?['g_spark','g_firework']:[]),'g_giant','g_lava','g_marble','g_surf','prem','caf',...(belt?[]:['g_spark','g_firework']),'g_dew','g_seed','g_honeybee','g_citrus','normal','basic']){let n=Math.min(inv[t]|0,GELS[t].caf?cf:9);while(n-->0&&bag.length<cap){bag.push(t);if(GELS[t].caf)cf--}}
   return bag;
 }
 /* ---------- 캐릭터 성장(RPG): 피로도·휴식·보강운동. 서버와 화면이 같은 규칙을 쓴다 ----------
@@ -1529,7 +1529,7 @@ function drawRunner(x,y,ph,sp,st,col){
     cx.fillStyle='rgba(0,0,0,.28)';cx.beginPath();cx.ellipse(2,0,air?38:46,air?6.5:8,0,0,7);cx.fill();
     if(mj&&tier>0){cx.save();cx.globalAlpha=.55;cx.fillStyle=st.shoe.c;if(tier===4){cx.shadowColor='#f472b6';cx.shadowBlur=18}cx.beginPath();cx.ellipse(2,-1,34,5,0,0,7);cx.fill();cx.restore()}
     cx.drawImage(q.img,f*q.cw,0,q.cw,520,-q.ax*q.s+12,-512*q.s,q.cw*q.s,520*q.s);
-    if(!col&&st.E&&window.WEAR)WEAR.draw(cx,q,f,st.E.kit,Object.keys(SHOES).find(k=>SHOES[k]===st.shoe));   /* 산 장비를 캐릭터에 입힌다 */
+    if(!col&&st.E&&window.WEAR)WEAR.draw(cx,q,f,SV.belt&&!(st.E.kit&&st.E.kit.belt)?{...st.E.kit,belt:'belt'}:st.E.kit,Object.keys(SHOES).find(k=>SHOES[k]===st.shoe));   /* 산 장비를 캐릭터에 입힌다 */
     if(hot||st.Tc>39){cx.fillStyle='#7dd3fc';cx.strokeStyle=OL;cx.lineWidth=1.5;for(let i=0;i<4;i++){const u=(performance.now()/500+i*.25)%1;cx.beginPath();cx.arc(-8-i*9,-215+u*30,3.6,0,7);cx.fill();cx.stroke()}}
     if(inj){cx.strokeStyle='#f87171';cx.lineWidth=3;cx.beginPath();cx.arc(6,-52,26,0,7);cx.stroke();cx.fillStyle='#f87171';cx.font='900 22px "Noto Sans KR"';cx.fillText('!!',34,-62)}
     cx.restore();
@@ -1875,13 +1875,14 @@ function openShop(){
   let h=`<h1>상점</h1><p class="sub2">${tx('shSub','<span class="coin">'+SV.coins+' '+tx('coinU')+'</span>')}</p><div class="tabs" id="shTabs"></div>`;
   const shoeBtn=id=>{const o=SHOES[id],own=SV.shoes.includes(id),eq=SV.shoe===id;
     return eq?'<button class="btn" disabled>착용 중</button>':own?`<button class="btn" data-eq="${id}">착용하기</button>`:buyBtn('shoe',id,o.price);};
-  h+='<div id="m_shoe" data-shp="shoe"></div><div id="m_gel" data-shp="gel"></div><div id="m_gear" data-shp="gear"></div><div id="m_sun" data-shp="sun"></div><div id="m_cap" data-shp="cap"></div><div class="shopg" data-shp="shoe">'+Object.entries(SHOES).filter(([,o])=>!o.leg||!window.SHOP3D).map(([id,o])=>item(SV.shoe===id?'eq':'',o.tier,o.name,o.fx,o.d,o.src,shoeBtn(id))).join('')+'</div>';
-  h+='<div class="shopg" data-shp="gel">'+Object.entries(GELS).filter(([,o])=>!o.leg||!window.SHOP3D).map(([id,o])=>item('',o.tier,o.name+' · 보유 '+(SV.gels[id]||0)+'개',o.fx,o.d,o.src,buyBtn('gel',id,o.price,'1개 구매'))).join('')+'</div>';
-  h+='<div class="shopg" data-shp="gear">'+item(SV.belt?'eq':'',BELT.tier,BELT.name,BELT.fx,BELT.d,'',SV.belt?'<button class="btn" disabled>보유 중</button>':buyBtn('belt','belt',BELT.price))+'</div>';
+  h+='<div id="m_shoe" data-shp="shoe"></div><div id="m_gel" data-shp="gel"></div><div id="m_gear" data-shp="gear"></div><div id="m_sun" data-shp="sun"></div><div id="m_cap" data-shp="cap"></div><div class="shopg" data-shp="shoe">'+(window.SHOP3D?[]:Object.entries(SHOES)).map(([id,o])=>item(SV.shoe===id?'eq':'',o.tier,o.name,o.fx,o.d,o.src,shoeBtn(id))).join('')+'</div>';
+  h+='<div class="shopg" data-shp="gel">'+(window.SHOP3D?[]:Object.entries(GELS)).map(([id,o])=>item('',o.tier,o.name+' · 보유 '+(SV.gels[id]||0)+'개',o.fx,o.d,o.src,buyBtn('gel',id,o.price,'1개 구매'))).join('')+'</div>';
+  h+='<div class="shopg" data-shp="gear">'+(window.SHOP3D?'':item(SV.belt?'eq':'',BELT.tier,BELT.name,BELT.fx,BELT.d,'',SV.belt?'<button class="btn" disabled>보유 중</button>':buyBtn('belt','belt',BELT.price)))+'</div>';
   h+='<div style="margin-top:1.2rem"><button class="btn pri" id="closeShop">닫기</button></div>';
   card.innerHTML=h;$('#shop').classList.remove('hide');
   $('#closeShop').onclick=()=>{$('#shop').classList.add('hide');buildStart();const b=$('#shopBtn2');if(b)b.textContent='상점 ('+SV.coins+' 코인)'};
   const bind=root=>{
+  if(root!==card)root.querySelectorAll('[data-case]').forEach(a=>a.onclick=e=>{e.preventDefault();openCases()});
   root.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{
     const [k,id]=b.dataset.buy.split(':');
     const price=k==='shoe'?SHOES[id].price:k==='gel'?GELS[id].price:k==='kit'?KITS[id].price:BELT.price;
@@ -1905,7 +1906,9 @@ function openShop(){
   shopMount=t=>{if(!window.SHOP3D)return;const el=$('#m_'+t),k=t==='gear'?'belt':t;if(!el)return;
     if(t==='shoe')SHOP3D.mount(el,{kind:t,items:SHOES,cur:SV.shoe,bind,state:id=>SV.shoe===id?2:SV.shoes.includes(id)?1:0,btn:id=>!SV.shoes.includes(id)&&SHOES[id].price>SV.coins?needBtn(SHOES[id].price):shoeBtn(id)});
     else if(t==='gel')SHOP3D.mount(el,{kind:t,items:GELS,bind,count:id=>{const n=SV.gels[id]|0;return n?'보유 '+n+'개':''},btn:id=>GELS[id].price>SV.coins?needBtn(GELS[id].price):buyBtn('gel',id,GELS[id].price,'1개 구매')});
-    else SHOP3D.mount(el,{kind:k,items:Object.fromEntries(Object.entries(KITS).filter(([,o])=>o.k===k)),cur:SV.kit&&SV.kit[k],bind,state:id=>SV.kit&&SV.kit[k]===id?2:own[id]?1:0,btn:kitBtn})};
+    else{const on=SV.kit&&SV.kit[k],kits=Object.entries(KITS).filter(([,o])=>o.k===k);   /* 기본 벨트는 전설 벨트를 벗으면 착용된다 */
+      SHOP3D.mount(el,{kind:k,items:Object.fromEntries(k==='belt'?[['belt',BELT],...kits]:kits),cur:on||(k==='belt'&&SV.belt?'belt':''),bind,state:id=>id==='belt'?(SV.belt?(on?1:2):0):on===id?2:own[id]?1:0,
+        btn:id=>id!=='belt'?kitBtn(id):!SV.belt?(BELT.price>SV.coins?needBtn(BELT.price):buyBtn('belt','belt',BELT.price)):on?`<button class="btn" data-wear="belt:">착용하기</button>`:'<button class="btn" disabled>착용 중</button>'})}};
   shopTabs(card);
   card.querySelectorAll('[data-case]').forEach(a=>a.onclick=e=>{e.preventDefault();openCases()});
 }
@@ -2540,11 +2543,11 @@ function rsDraw(cv){
     rr(-156,8,322,SV.shoe==='gomu'?14:30,12);g.fillStyle=SV.shoe==='gomu'?'#e2e8f0':'#fff';g.fill();g.stroke();
     if(SV.shoe!=='gomu'){g.strokeStyle='rgba(26,26,36,.75)';g.lineWidth=4;for(let i=0;i<4;i++){g.beginPath();g.moveTo(-50+i*26,-72+i*9);g.lineTo(-28+i*26,-48+i*5);g.stroke()}g.fillStyle='rgba(255,255,255,.75)';g.beginPath();g.moveTo(-120,-10);g.quadraticCurveTo(-30,-50,60,-8);g.lineTo(52,2);g.quadraticCurveTo(-30,-30,-116,2);g.fill()}
     g.restore()};
-  const LI=S0.leg&&window.SHOP3D?SHOP3D.side(SV.shoe,()=>{if(cv.isConnected)rsDraw(cv)}):null;
+  const LI=window.SHOP3D?SHOP3D.side(SV.shoe,()=>{if(cv.isConnected)rsDraw(cv)}):null;
   if(LI){sh(()=>g.drawImage(LI,70,805,380,190));sh(()=>g.drawImage(LI,120,915,380,190))}else{shoe(250,930,1);shoe(300,1050,1)}tag(S0.name,280,1090);
   /* 에너지젤 */
   const bag=SIM.makeBag(SV.gels,hasBelt()),GC={basic:'#fbbf24',normal:'#fb923c',prem:'#34d399',caf:'#a78bfa'},x0=640;
-  if(bag.length)bag.forEach((t,i)=>{const x=x0+(i%3)*128,y=800+Math.floor(i/3)*150;if(GELS[t].leg&&pic(t,x+48,y+62,215))return;g.save();g.translate(x+48,y+62);g.rotate((i%2?-1:1)*.07);
+  if(bag.length)bag.forEach((t,i)=>{const x=x0+(i%3)*128,y=800+Math.floor(i/3)*150;if(pic(t,x+48,y+62,215))return;g.save();g.translate(x+48,y+62);g.rotate((i%2?-1:1)*.07);
     sh(()=>{rr(-44,-58,88,116,[6,6,18,18]);g.fillStyle=GC[t]||GELS[t].c;g.fill()});g.lineWidth=4;g.strokeStyle=ink;g.stroke();g.fillStyle='rgba(255,255,255,.85)';g.fillRect(-44,-44,88,8);g.fillStyle=ink;g.font=F(22,900);g.textAlign='center';g.fillText('GEL',0,-6);g.font=F(18,800);g.fillText(GELS[t].g+'g',0,24);g.restore()});
   else{g.setLineDash([14,10]);g.lineWidth=4;g.strokeStyle='rgba(60,40,20,.55)';rr(x0,800,340,130,16);g.stroke();g.setLineDash([])}
   tag(bag.length?tx('rsGel',bag.length):tx('rsGel0'),x0+170,bag.length>3?1100:955,!bag.length);

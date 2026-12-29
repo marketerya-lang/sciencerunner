@@ -22,7 +22,7 @@ function draw(cx,q,f,kit,shoe){
   const P=F[q.k];if(!P)return;const p=P.f[f];if(!p)return;kit=kit||{};
   cx.save();cx.translate(-q.ax*q.s+12,-512*q.s);cx.scale(q.s,q.s);
   let i;
-  if(shoe&&shoe[0]==='x'&&(i=im(shoe)))for(const o of [8,4]){
+  if(shoe&&(i=im(shoe)))for(const o of [8,4]){
     const a=p[o],b=p[o+1],c=p[o+2],d=p[o+3],L=Math.max(62,Math.min(76,Math.hypot(c-a,d-b)))*1.10;
     /* 신발 그림: 폭 3.3단위, 밑창 바닥은 가운데서 .63 아래, 길이 2.84단위 */
     put(cx,i,(a+c)/2,(b+d)/2,Math.atan2(d-b,c-a),L/2.84,3.3,1.65,1.65,.825+.60)}
