@@ -2642,12 +2642,12 @@ function homeHtml(){
   const step=(n,a,b)=>`<div class="hms"><i>${n}</i><b>${tx(a)}</b><small>${tx(b)}</small></div>`;
   let h=`<div class="hm"><h2>${tx('hmT')}</h2><div class="hmg">${step(1,'hm1','hm1d')}${step(2,'hm2','hm2d')}${step(3,'hm3','hm3d')}</div><p class="hmgoal">${tx('hmGoal',R.name,fmtT(R.goals.full*42.195))}</p></div>`;
   const fat=Math.round(rpgNow().fat),mt=metaNow(),on=srvMode()&&NET.on;
-  if(on&&mt.att!==(SV.today|0)){const t=SV.today|0,st=mt.att===t-1?mt.streak|0:0;h+=`<button type="button" class="btn gold attH" id="attH">🔥 ${tx('attBtn',STREAKREW[st%7])}</button>`}
   h+=`<div class="hub ls"><h3>${tx('lsT')}<small>${MODES[ls].name}</small></h3><p>${tx('ls_'+ls)}</p>${fat>=50?`<p class="hfat"><span>${tx('homeFat',fat)}</span><button type="button" class="btn mini" id="lsRest">${tx('goRest')}</button></p>`:''}<div class="rbtn"><button class="btn pri" id="lsGo" data-m="${ls}">${tx('lsGo')}</button><button class="btn" id="lsCamp">${tx('lsCamp')}</button></div></div>`;
+  if(on&&mt.att!==(SV.today|0)){const t=SV.today|0,st=mt.att===t-1?mt.streak|0:0;h+=`<button type="button" class="btn gold attH" id="attH">🔥 ${tx('attBtn',STREAKREW[st%7])}</button>`}
   h+=`<div id="realBox"></div>`;
   if(srvMode()&&NET.on)h+=plqHtml();
   if(on){if(log.length)h+=`<div class="hub hs"><p class="lbl" style="margin-top:0">${tx('hsT')}</p>${log.length?log.slice(0,5).map(r=>`<p>${tx('hsRow',new Date(r.t0*1000).toLocaleDateString(document.documentElement.lang==='en'?'en-US':'ko-KR',{month:'short',day:'numeric'}),r.km.toFixed(1),fmtP(pc(r)))}</p>`).join(''):`<p class="disc">${tx('hsNone')}</p>`}${log.length>1&&pc(log[1])-pc(log[0])>=1?`<p class="rlM ok">${tx('hsUp',Math.round(pc(log[1])-pc(log[0])))}</p>`:''}</div>`}
-  else h+=`<div class="hub"><p class="disc" style="margin:0">${tx('hmOff')}</p></div>`;
+  else if(!srvMode())h+=`<div class="hub hs"><p class="disc" style="margin:0">${tx('hmOff')}</p></div>`;
   h+=recHtml();
   return h;
 }
