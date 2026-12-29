@@ -2610,7 +2610,7 @@ function realBind(){
 /* ---------- 첫 화면 구성: 실제 러닝이 중심, 게임은 배우는 곳 ---------- */
 Object.assign(TXK,[,{}][0]);
 Object.assign(TXE,{tbReal:'Real runs',tbRun2:'Learn',hmT:'Learn in the game, grow by running for real',hm1:'Learn in the game',hm1d:'Understand fuelling, pacing and injury by simulation',hm2:'Run for real',hm2d:'Fill this week\'s distance the way you learned',hm3:'Verify with your watch',hm3d:'Get coins and XP, level up',hmGoal:'My goal · {0} (marathon {1})',hmOff:'Practice mode: real-run verification is unavailable right now. You can still learn in the game.',
-  lsT:'🎮 Today\'s game lesson',lsGo:'Go to this lesson',lsCamp:'🗺️ Conquest mode',ls_t5:'Before your first verified run, learn pacing with the 5 km easy run.',ls_10k:'Use the 10 km metronome mode to learn a steady cadence by ear.',ls_half:'You ran long. Practise gel and water timing in the half marathon.',ls_full:'Weekly goal done. Meet the wall after 30 km in the marathon before race day.',
+  lsT:'🎮 Start today\'s game',lsGo:'Start training',lsCamp:'🗺️ Conquest mode',ls_t5:'Before your first verified run, learn pacing with the 5 km easy run.',ls_10k:'Use the 10 km metronome mode to learn a steady cadence by ear.',ls_half:'You ran long. Practise gel and water timing in the half marathon.',ls_full:'Weekly goal done. Meet the wall after 30 km in the marathon before race day.',
   hsT:'Recent real runs (verified on this device)',hsRow:'{0} · {1} km · {2}/km',hsNone:'No verified runs yet.',hsUp:'{0} s/km faster than your previous run 👏',
   apT:'🏃 Apply it for real',apGo:'Run for real and verify',ap_train:'On real runs too, start the first km slower than goal pace.',ap_10k:'In a real 10 km, keep your cadence steady instead of over-striding.',ap_half:'In a real half, sip at every aid station before you are thirsty and take gels with water.',ap_full:'In a real marathon, avoid a fast first 5 km and fuel at steady intervals before the wall arrives.'});
 function lessonOf(){const L=(SV.realLog||[])[0],w=SV.week;if(!L)return 't5';if(w&&w.done&&lvNow()>=1)return 'full';if(L.km>=15)return 'half';return '10k'}
@@ -2623,7 +2623,7 @@ function homeHtml(){
   if(srvMode()&&NET.on){h+=`<div class="hub hs"><p class="lbl" style="margin-top:0">${tx('hsT')}</p>${log.length?log.slice(0,5).map(r=>`<p>${tx('hsRow',new Date(r.t0*1000).toLocaleDateString(document.documentElement.lang==='en'?'en-US':'ko-KR',{month:'short',day:'numeric'}),r.km.toFixed(1),fmtP(pc(r)))}</p>`).join(''):`<p class="disc">${tx('hsNone')}</p>`}${log.length>1&&pc(log[1])-pc(log[0])>=1?`<p class="rlM ok">${tx('hsUp',Math.round(pc(log[1])-pc(log[0])))}</p>`:''}</div>`}
   else h+=`<div class="hub"><p class="disc" style="margin:0">${tx('hmOff')}</p></div>`;
   h+=recHtml();
-  h+=`<div class="hub ls"><h3>${tx('lsT')}</h3><p>${tx('ls_'+ls)}</p><div class="rbtn"><button class="btn pri" id="lsGo" data-m="${ls}">${tx('lsGo')} · ${MODES[ls].name}</button><button class="btn" id="lsCamp">${tx('lsCamp')}</button></div></div>`;
+  h+=`<div class="hub ls"><h3>${tx('lsT')}</h3><p>${tx('ls_'+ls)}</p><div class="rbtn"><button class="btn pri" id="lsGo" data-m="${ls}">${tx('lsGo')}</button><button class="btn" id="lsCamp">${tx('lsCamp')}</button></div></div>`;
   return h;
 }
 function homeBind(){
