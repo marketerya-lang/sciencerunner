@@ -490,6 +490,7 @@ body:has(#start:not(.hide)) button.sndB{display:none}
 <div class="ov hide" id="quiz"><button class="xB" type="button" data-x title="닫기">✕</button><div class="card" id="quizCard"></div></div>
 <div class="ov hide" id="rank"><button class="xB" type="button" data-x title="닫기">✕</button><div class="card" id="rankCard"></div></div>
 <div class="ov hide" id="shop"><button class="xB" type="button" data-x title="닫기">✕</button><div class="card" id="shopCard"></div></div>
+<script src="shoes/shop3d.js"></script>
 
 <div id="metChip" class="hide" aria-hidden="true"></div><button class="sndB" type="button" title="소리">🔊</button>
 <button class="xB" id="quitB" type="button" title="달리기 그만두기">✕</button>
@@ -573,7 +574,17 @@ const SHOES={
   cush:{name:'쿠션 러닝화',tier:'2등급',price:400,m:1.0,e:1.0,c:'#4ade80',fx:'기준 성능',d:'매일 훈련용으로 쓰는 표준 러닝화. 장거리 훈련에 적합합니다.'},
   light:{name:'경량 레이싱화',tier:'3등급',price:900,m:1.05,e:0.98,c:'#fbbf24',fx:'에너지 소모 -2% · 근육 부담 +5%',d:'가벼운 대회용 신발. 가벼운 만큼 쿠션은 조금 줄어듭니다.'},
   carbon:{name:'카본 플레이트 레이싱화',tier:'4등급',price:2000,m:0.95,e:0.96,c:'#f472b6',fx:'에너지 소모 -4% · 근육 부담 -5%',d:'연구에서 기존 레이싱화보다 달리기 에너지 소모가 평균 약 4% 적었습니다. 효과는 탄성 좋은 폼과 플레이트가 함께 만든다고 봅니다. 훈련을 대신하지는 못합니다.',src:'shoe'},
-  elite:{name:'엘리트 슈퍼 레이싱화',tier:'최고 등급',price:5000,m:0.92,e:0.95,c:'#c084fc',fx:'에너지 소모 -5% · 근육 부담 -8%',d:'게임 속 최상위 대회용 신발. 수치는 게임 규칙입니다. 비싼 신발도 과속과 보급 실수는 막아 주지 못합니다.'}
+  elite:{name:'엘리트 슈퍼 레이싱화',tier:'최고 등급',price:5000,m:0.92,e:0.95,c:'#c084fc',fx:'에너지 소모 -5% · 근육 부담 -8%',d:'게임 속 최상위 대회용 신발. 수치는 게임 규칙입니다. 비싼 신발도 과속과 보급 실수는 막아 주지 못합니다.'},
+  x_meteor:{name:'유성',tier:'전설 등급',price:6300,m:0.9,e:0.95,c:'#ff7a3d',leg:1,g:208,hl:39,ff:31,fx:'에너지 소모 -5% · 근육 부담 -10%',d:'유성처럼 묵직하게 밀고 나가는 장거리용. 후반 근육 부담이 적습니다.'},
+  x_whale:{name:'고래',tier:'전설 등급',price:6300,m:0.91,e:0.95,c:'#7f95e0',leg:1,g:213,hl:37,ff:30,fx:'에너지 소모 -5% · 근육 부담 -9%',d:'넓고 두툼한 바닥의 안정형. 첫 풀코스에 잘 맞습니다.'},
+  x_tide:{name:'밀물',tier:'전설 등급',price:6400,m:0.9,e:0.949,c:'#1e88e5',leg:1,g:204,hl:40,ff:32,fx:'에너지 소모 -5.1% · 근육 부담 -10%',d:'밀물처럼 끝까지 밀어주는 완주형. 근육 부담이 가장 적은 편입니다.'},
+  x_moonlight:{name:'달빛',tier:'전설 등급',price:6600,m:0.9,e:0.948,c:'#b9a7ea',leg:1,g:198,hl:40,ff:32,fx:'에너지 소모 -5.2% · 근육 부담 -10%',d:'새벽 장거리 훈련을 위한 안정형. 무난하고 편안합니다.'},
+  x_pine:{name:'솔바람',tier:'전설 등급',price:6600,m:0.91,e:0.948,c:'#2f8f5b',leg:1,g:193,hl:41,ff:34,fx:'에너지 소모 -5.2% · 근육 부담 -9%',d:'밑창이 가장 두꺼운 충격 완화형. 내리막에서 든든합니다.'},
+  x_thunder:{name:'천둥',tier:'전설 등급',price:7000,m:0.93,e:0.945,c:'#ffd60a',leg:1,g:170,hl:39,ff:31,fx:'에너지 소모 -5.5% · 근육 부담 -7%',d:'짧고 강하게 치고 나가는 스피드형. 10km 기록에 도전할 때.'},
+  x_swallow:{name:'제비',tier:'전설 등급',price:7300,m:0.94,e:0.943,c:'#19b8a6',leg:1,g:159,hl:40,ff:35,fx:'에너지 소모 -5.7% · 근육 부담 -6%',d:'낮게 스치듯 달리는 균형형. 하프마라톤에 어울립니다.'},
+  x_foxfire:{name:'여우불',tier:'전설 등급',price:7300,m:0.94,e:0.943,c:'#ff3d6e',leg:1,g:158,hl:39,ff:31,fx:'에너지 소모 -5.7% · 근육 부담 -6%',d:'불꽃처럼 가볍게 튀어 나가는 공격형. 페이스 조절이 필요합니다.'},
+  x_feather:{name:'깃털',tier:'전설 등급',price:8500,m:1.01,e:0.935,c:'#a9c4ee',leg:1,g:95,hl:39,ff:36,fx:'에너지 소모 -6.5% · 근육 부담 +1%',d:'10종 가운데 가장 가볍습니다. 에너지는 가장 아끼지만 근육 부담이 큽니다.'},
+  x_breeze:{name:'실바람',tier:'전설 등급',price:8500,m:1.01,e:0.935,c:'#7ddcb4',leg:1,g:96,hl:39,ff:36,fx:'에너지 소모 -6.5% · 근육 부담 +1%',d:'바람처럼 가벼운 기록 도전용. 근육 부담을 감수해야 합니다.'}
 };
 const GELS={
   basic:{name:'꿀 스틱',tier:'시작 보급품',price:15,g:15,fx:'탄수화물 15g',d:'양이 적은 간단한 보급품.'},
@@ -1807,16 +1818,16 @@ function openShop(){
   const item=(cls,tier,name,fx,d,src,btn)=>`<div class="item ${cls}"><span class="tier">${tier}</span><b>${name}</b><span class="fx">${fx}</span><p>${d}${src?` <a href="#" data-case="${src}">근거 보기</a>`:''}</p>${btn}</div>`;
   const buyBtn=(kind,id,price,label)=>`<button class="btn" data-buy="${kind}:${id}" ${SV.coins<price?'disabled':''}>${label||'구매'} · ${price} 코인</button>`;
   let h=`<h1>상점</h1><p class="sub2">${tx('shSub','<span class="coin">'+SV.coins+' '+tx('coinU')+'</span>')}</p><div class="tabs" id="shTabs"></div>`;
-  h+='<div class="shopg" data-shp="shoe">'+Object.entries(SHOES).map(([id,o])=>{
-    const own=SV.shoes.includes(id),eq=SV.shoe===id;
-    const btn=eq?'<button class="btn" disabled>착용 중</button>':own?`<button class="btn" data-eq="${id}">착용하기</button>`:buyBtn('shoe',id,o.price);
-    return item(eq?'eq':'',o.tier,o.name,o.fx,o.d,o.src,btn)}).join('')+'</div>';
+  const shoeBtn=id=>{const o=SHOES[id],own=SV.shoes.includes(id),eq=SV.shoe===id;
+    return eq?'<button class="btn" disabled>착용 중</button>':own?`<button class="btn" data-eq="${id}">착용하기</button>`:buyBtn('shoe',id,o.price);};
+  h+='<div id="lgd" data-shp="shoe"></div><div class="shopg" data-shp="shoe">'+Object.entries(SHOES).filter(([,o])=>!o.leg||!window.SHOP3D).map(([id,o])=>item(SV.shoe===id?'eq':'',o.tier,o.name,o.fx,o.d,o.src,shoeBtn(id))).join('')+'</div>';
   h+='<div class="shopg" data-shp="gel">'+Object.entries(GELS).map(([id,o])=>item('',o.tier,o.name+' · 보유 '+(SV.gels[id]||0)+'개',o.fx,o.d,o.src,buyBtn('gel',id,o.price,'1개 구매'))).join('')+'</div>';
   h+='<div class="shopg" data-shp="gear">'+item(SV.belt?'eq':'',BELT.tier,BELT.name,BELT.fx,BELT.d,'',SV.belt?'<button class="btn" disabled>보유 중</button>':buyBtn('belt','belt',BELT.price))+'</div>';
   h+='<div style="margin-top:1.2rem"><button class="btn pri" id="closeShop">닫기</button></div>';
   card.innerHTML=h;shopTabs(card);$('#shop').classList.remove('hide');
   $('#closeShop').onclick=()=>{$('#shop').classList.add('hide');buildStart();const b=$('#shopBtn2');if(b)b.textContent='상점 ('+SV.coins+' 코인)'};
-  card.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{
+  const bind=root=>{
+  root.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{
     const [k,id]=b.dataset.buy.split(':');
     const price=k==='shoe'?SHOES[id].price:k==='gel'?GELS[id].price:BELT.price;
     if(SV.coins<price)return;
@@ -1824,9 +1835,12 @@ function openShop(){
     SV.coins-=price;
     if(k==='shoe'){SV.shoes.push(id);SV.shoe=id}else if(k==='gel')SV.gels[id]=(SV.gels[id]||0)+1;else SV.belt=true;
     save();openShop()});
-  card.querySelectorAll('[data-eq]').forEach(b=>b.onclick=()=>{
+  root.querySelectorAll('[data-eq]').forEach(b=>b.onclick=()=>{
     if(srvMode()){b.disabled=true;api('equip',{id:b.dataset.eq}).then(j=>{setPlayer(j.player);openShop()},e=>{b.disabled=false;b.textContent=errMsg(e)});return}
     SV.shoe=b.dataset.eq;save();openShop()});
+  };
+  bind(card);
+  if(window.SHOP3D)SHOP3D.mount($('#lgd'),{shoes:SHOES,sv:SV,bind,btn:id=>{const need=SHOES[id].price-SV.coins;return !SV.shoes.includes(id)&&need>0?`<button class="btn" disabled>${(need=>'코인 '+need+'개 더 필요해요')(need.toLocaleString())}</button>`:shoeBtn(id)}});
   card.querySelectorAll('[data-case]').forEach(a=>a.onclick=e=>{e.preventDefault();openCases()});
 }
 function gearHtml(){
@@ -2458,7 +2472,8 @@ function rsDraw(cv){
     rr(-156,8,322,SV.shoe==='gomu'?14:30,12);g.fillStyle=SV.shoe==='gomu'?'#e2e8f0':'#fff';g.fill();g.stroke();
     if(SV.shoe!=='gomu'){g.strokeStyle='rgba(26,26,36,.75)';g.lineWidth=4;for(let i=0;i<4;i++){g.beginPath();g.moveTo(-50+i*26,-72+i*9);g.lineTo(-28+i*26,-48+i*5);g.stroke()}g.fillStyle='rgba(255,255,255,.75)';g.beginPath();g.moveTo(-120,-10);g.quadraticCurveTo(-30,-50,60,-8);g.lineTo(52,2);g.quadraticCurveTo(-30,-30,-116,2);g.fill()}
     g.restore()};
-  shoe(250,930,1);shoe(300,1050,1);tag(S0.name,280,1090);
+  const LI=S0.leg&&window.SHOP3D?SHOP3D.side(SV.shoe,()=>{if(cv.isConnected)rsDraw(cv)}):null;
+  if(LI){sh(()=>g.drawImage(LI,70,805,380,190));sh(()=>g.drawImage(LI,120,915,380,190))}else{shoe(250,930,1);shoe(300,1050,1)}tag(S0.name,280,1090);
   /* 에너지젤 */
   const bag=SIM.makeBag(SV.gels,SV.belt),GC={basic:'#fbbf24',normal:'#fb923c',prem:'#34d399',caf:'#a78bfa'},x0=640;
   if(bag.length)bag.forEach((t,i)=>{const x=x0+(i%3)*128,y=800+Math.floor(i/3)*150;g.save();g.translate(x+48,y+62);g.rotate((i%2?-1:1)*.07);
