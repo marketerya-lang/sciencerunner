@@ -356,6 +356,9 @@ body:has(#start:not(.hide)) button.sndB{display:none}
 .hrCard{margin-top:1rem;padding:1rem;border:2px solid #f43f5e;border-radius:1rem;background:rgba(244,63,94,.08)}
 .hrSum{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;text-align:center;margin:.5rem 0}.hrSum b{display:block;font-size:3rem;border-radius:.7rem;background:var(--c);color:var(--f)}
 .hrRow{display:flex;align-items:center;gap:.6rem;margin:.25rem 0}.hrTag{flex:0 0 11rem;background:var(--c);color:var(--f);font-weight:900;border-radius:.4rem;padding:.15rem .5rem}.hrRow>i{flex:1;height:.8rem;background:#ffffff1a;border-radius:.4rem;overflow:hidden}.hrRow>i>i{display:block;height:100%}.hrRow em{flex:0 0 4rem;text-align:right;font-style:normal}
+.hrW{margin:.4rem 0 .9rem;line-height:1.55}.hrMd{display:flex;gap:.4rem}.hrMd button{flex:1;min-height:4rem;font:inherit;font-weight:800;color:var(--mut);background:rgba(255,255,255,.06);border:2px solid transparent;border-radius:.8rem;cursor:pointer}.hrMd button[aria-pressed=true]{color:#fff;background:#26385c;border-color:#f43f5e}
+.hrCard .hrK{display:block!important;margin:.5rem 0}.hrCard .hrE{margin:.6rem 0;color:#fda4af!important;font-weight:700;line-height:1.5}.hrOn{margin:.9rem 0 .5rem;padding:.7rem .9rem;border-radius:.8rem;background:rgba(255,255,255,.07)}.hrOn b,.hrOn small{display:block}.hrOn b{font-size:1.3rem}.hrOn small{margin-top:.2rem;font-size:1.1rem;line-height:1.5}.hrOn.no+.hrEz b{color:var(--mut)}.hrCard .hrIn,.hrCard .hrEz{font-size:1.3rem}.hrCard .hrMd button{font-size:1.25rem}.hrRow.hrG em{font-size:1.15rem}.hrOn.no{box-shadow:inset 0 0 0 2px #fbbf24}
+.hrEz{display:flex;align-items:center;justify-content:space-between;gap:.8rem;margin:.6rem 0;font-weight:800}.hrEz b{font-size:2.2rem;color:#4ade80;white-space:nowrap}.hrRow.hrG{justify-content:space-between}.hrRow.hrG .hrTag{flex:0 1 auto}.hrRow.hrG em{flex:none}.hrF{margin:1.2rem 0 .3rem;font-size:1.3rem}
 .hrIn{display:flex;align-items:center;justify-content:space-between;gap:.8rem;margin-top:.8rem;font-weight:700}.hrIn input{width:7rem;font-size:1.3rem;padding:.3rem .5rem;text-align:center}
 #hrBox .hb i,.hrTag,.hrSum b{box-shadow:inset 0 0 0 1px #ffffff80}#hrBox .hb{background:#475569}
 /* ---- 미니멀 플레이 화면 ---- */
@@ -2700,7 +2703,7 @@ function recBind(){
 }
 /* ---------- 심박수: 게임 속 심박 표시 + 시계 파일의 실제 심박 분석 (분석은 이 기기에서만) ---------- */
 Object.assign(TXK,[{}][0]);
-Object.assign(TXE,{hrZ1:'Z1 Recovery',hrZ2:'Z2 Easy',hrZ3:'Z3 Aerobic',hrZ4:'Z4 Threshold',hrZ5:'Z5 Max',hrPct:'{0}% of max',hrReal:'Real avg {0}',hrWarn:'Near max heart rate! Slow down',hrDrop:'Heart rate settled',hrT:'❤️ My real heart rate',hrAvg:'Average',hrPeak:'Peak',hrMax:'My max heart rate',hrMaxTip:'Used for the in-game heart rate and zones. It rises automatically if a file shows a higher value.',hrNone:'Upload a watch file with heart rate to see your zone breakdown here. Heart rate stays on this device.',hrEasy:'Z1–Z2 share {0}%. 70% or more is commonly advised on easy days.',hrStat:'Heart rate avg / peak',hrHigh:'Z4–Z5 time {0}%',hrMin:'{0} min'});
+Object.assign(TXE,{hrT:'❤️ My heart rate zones',hrWhy:'See which heart rate counts as easy running for you. We only need <b>one number: your maximum heart rate</b>. No resting heart rate needed.',hrByAge:'Use my age',hrByMe:'Enter it',hrAge:'Age',hrMax:'My max heart rate',hrMeTip:'Max heart rate is the highest you reach in an all-out effort. Use the value in your watch app. Not sure? Choose “Use my age”.',hrNow:'In use now: max {0}',hrS_none:'A placeholder, because nothing is set yet. Enter your age or max heart rate.',hrS_age:'An estimate from your age. It can be off by 10 or more.',hrS_me:'The value you entered.',hrS_file:'The highest value in your watch file. If it looks like a sensor glitch, correct it here.',hrS_old:'A value saved earlier.',hrEz:'Target for easy running',hrLt:'below {0}',hrGe:'{0} and up',hrLow:'{0} is too low for a max heart rate. Did you enter a resting or average value? (140–220)',hrHi2:'{0} is too high for a max heart rate. Enter 140–220.',hrBadAge:'Enter an age from 10 to 95.',hrUse:'Used for the in-game heart rate and your watch file breakdown. It does not affect results or coins. If you have a heart condition or take medicine that affects heart rate, set targets with your doctor.',hrFileT:'Watch file breakdown',hrNone:'Upload a watch file with heart rate below to see minutes in each zone here. Heart rate stays on this device.',hrZ1:'Z1 Recovery',hrZ2:'Z2 Easy',hrZ3:'Z3 Aerobic',hrZ4:'Z4 Threshold',hrZ5:'Z5 Max',hrPct:'{0}% of max',hrReal:'Real avg {0}',hrWarn:'Near max heart rate! Slow down',hrDrop:'Heart rate settled',hrAvg:'Average',hrPeak:'Peak',hrEasy:'Z1–Z2 share {0}%. 70% or more is commonly advised on easy days.',hrStat:'Heart rate avg / peak',hrHigh:'Z4–Z5 time {0}%',hrMin:'{0} min'});
 Object.assign(TXK,[{}][0]);
 Object.assign(TXE,{cdCap:'Cadence limit {0} · level up to raise it',cdAuto:'Limit {0} · stride lengthened automatically',cdMax:'max'});
 const HRC=['#86efac','#22c55e','#f97316','#dc2626','#000000'],HRF=['#052e16','#052e16','#1c0a00','#fff','#fff'];
@@ -2746,21 +2749,40 @@ function hrHud(){
 function hrStats(raw){
   const a=raw.filter(q=>q[2]>=40&&q[2]<=230).sort((x,y)=>x[0]-y[0]);if(a.length<20)return null;
   let max=0;for(const q of a)max=Math.max(max,q[2]);
-  if(max>hrMaxNow()&&max<=220){SV.hrMax=max}
-  const m=hrMaxNow(),zs=[0,0,0,0,0];let sum=0,sec=0;
-  for(let i=1;i<a.length;i++){const d=Math.min(30,Math.max(0,a[i][0]-a[i-1][0]));sum+=a[i][2]*d;sec+=d;zs[hrZone(a[i][2],m)]+=d}
+  if(max>hrMaxNow()&&max<=220){SV.hrMax=max;SV.hrSrc='file';hrMode='';hrErr=''}
+  const m=hrMaxNow(),zs=[0,0,0,0,0],h={};let sum=0,sec=0;
+  for(let i=1;i<a.length;i++){const d=Math.min(30,Math.max(0,a[i][0]-a[i-1][0]));sum+=a[i][2]*d;sec+=d;zs[hrZone(a[i][2],m)]+=d;h[a[i][2]]=(h[a[i][2]]||0)+d}
   if(sec<60)return null;
-  return {avg:Math.round(sum/sec),max,zs,sec:Math.round(sec),t0:Math.round(a[0][0])};
+  return {avg:Math.round(sum/sec),max,zs,h,sec:Math.round(sec),t0:Math.round(a[0][0])};
 }
+/* 최대심박수: 나이로 추정(208 - 0.7×나이)하거나 직접 넣는다. hrSrc = age 나이, me 직접, file 시계 기록 */
+const hrSrc=()=>{const v=+SV.hrMax;return v>=140&&v<=220?SV.hrSrc||'old':'none'};
+const hrEdge=m=>[.6,.7,.8,.9].map(p=>Math.ceil(m*p-1e-9));
+function hrZs(r){if(!r.h)return r.zs;const m=hrMaxNow(),z=[0,0,0,0,0];for(const k in r.h)z[hrZone(+k,m)]+=r.h[k];return z}
+let hrMode='',hrErr='';
 function hrHtml(){
-  const r=SV.hrReal;let body='<p class="disc">'+tx('hrNone')+'</p>';
-  if(r){const tot=r.zs.reduce((x,y)=>x+y,0)||1;
-    body='<div class="hrSum"><div><small>'+tx('hrAvg')+'</small><b style="--c:'+HRC[hrZone(r.avg,hrMaxNow())]+';--f:'+HRF[hrZone(r.avg,hrMaxNow())]+'">'+r.avg+'</b></div><div><small>'+tx('hrPeak')+'</small><b style="--c:'+HRC[hrZone(r.max,hrMaxNow())]+';--f:'+HRF[hrZone(r.max,hrMaxNow())]+'">'+r.max+'</b></div></div>'+
-      r.zs.map((s,k)=>'<div class="hrRow">'+hrChip(k)+'<i><i style="width:'+(s/tot*100).toFixed(0)+'%;background:'+HRC[k]+'"></i></i><em>'+tx('hrMin',Math.round(s/60))+'</em></div>').join('')+
-      '<p class="disc">'+tx('hrEasy',Math.round((r.zs[0]+r.zs[1])/tot*100))+'</p>'}
-  return '<div class="hrCard"><h3>'+tx('hrT')+'</h3>'+body+'<label class="hrIn">'+tx('hrMax')+'<input type="number" id="hrMaxIn" min="140" max="220" inputmode="numeric" value="'+hrMaxNow()+'"></label><p class="disc">'+tx('hrMaxTip')+'</p></div>';
+  const r=SV.hrReal,m=hrMaxNow(),src=hrSrc(),E=hrEdge(m),mode=hrMode||(src==='none'||src==='age'?'age':'me');let body='<p class="disc hrK">'+tx('hrNone')+'</p>';
+  if(r){const zs=hrZs(r),tot=zs.reduce((x,y)=>x+y,0)||1,big=(t,v)=>'<div><small>'+tx(t)+'</small><b style="--c:'+HRC[hrZone(v,m)]+';--f:'+HRF[hrZone(v,m)]+'">'+v+'</b></div>';
+    body='<div class="hrSum">'+big('hrAvg',r.avg)+big('hrPeak',r.max)+'</div>'+
+      zs.map((s,k)=>'<div class="hrRow">'+hrChip(k)+'<i><i style="width:'+(s/tot*100).toFixed(0)+'%;background:'+HRC[k]+'"></i></i><em>'+tx('hrMin',Math.round(s/60))+'</em></div>').join('')+
+      '<p class="disc hrK">'+tx('hrEasy',Math.round((zs[0]+zs[1])/tot*100))+'</p>'}
+  const rng=k=>k===0?tx('hrLt',E[0]):k===4?tx('hrGe',E[3]):E[k-1]+'~'+(E[k]-1);
+  const inp=mode==='age'?'<label class="hrIn">'+tx('hrAge')+'<input type="number" id="hrAgeIn" min="10" max="95" inputmode="numeric" value="'+(SV.hrAge||'')+'"></label>'
+    :'<label class="hrIn">'+tx('hrMax')+'<input type="number" id="hrMaxIn" min="140" max="220" inputmode="numeric" value="'+(src==='none'?'':m)+'"></label><p class="disc hrK">'+tx('hrMeTip')+'</p>';
+  return '<div class="hrCard"><h3>'+tx('hrT')+'</h3><p class="hrW">'+tx('hrWhy')+'</p><div class="hrMd" role="group">'+[['age','hrByAge'],['me','hrByMe']].map(([k,t])=>'<button type="button" data-hrm="'+k+'" aria-pressed="'+(k===mode)+'">'+tx(t)+'</button>').join('')+'</div>'+inp+
+    (hrErr?'<p class="hrE" role="alert">'+hrErr+'</p>':'')+
+    '<div class="hrOn'+(src==='none'?' no':'')+'"><b>'+tx('hrNow',m)+'</b><small>'+tx('hrS_'+src)+'</small></div>'+
+    '<div class="hrEz">'+tx('hrEz')+'<b>'+rng(1)+'</b></div>'+
+    [0,1,2,3,4].map(k=>'<div class="hrRow hrG">'+hrChip(k)+'<em>'+rng(k)+'</em></div>').join('')+'<p class="disc hrK">'+tx('hrUse')+'</p><h4 class="hrF">'+tx('hrFileT')+'</h4>'+body+'</div>';
 }
-function hrBind(){const i=$('#hrMaxIn');if(i)i.onchange=()=>{const v=Math.round(+i.value);if(v>=140&&v<=220){SV.hrMax=v;save()}i.value=hrMaxNow()}}
+function hrBind(){
+  const c=$('#homeBox .hrCard')||document.querySelector('.hrCard');if(!c)return;
+  const again=()=>{c.outerHTML=hrHtml();hrBind()};
+  c.querySelectorAll('[data-hrm]').forEach(b=>b.onclick=()=>{hrMode=b.dataset.hrm;hrErr='';again()});
+  const a=c.querySelector('#hrAgeIn'),i=c.querySelector('#hrMaxIn');
+  if(a)a.onchange=()=>{const v=Math.round(+a.value);if(!a.value)return;if(v>=10&&v<=95){SV.hrAge=v;SV.hrMax=Math.max(140,Math.round(208-.7*v));SV.hrSrc='age';hrErr='';save()}else hrErr=tx('hrBadAge');again()};
+  if(i)i.onchange=()=>{const v=Math.round(+i.value);if(!i.value)return;if(v>=140&&v<=220){SV.hrMax=v;SV.hrSrc='me';hrErr='';save()}else hrErr=tx(v<140?'hrLow':'hrHi2',v);again()};
+}
 function hrStat(){
   if(!S.hrN)return '';const hi=Math.round((S.hrZs[3]+S.hrZs[4])/S.hrN*100);
   return '<div class="stat hrS"><small>❤️ '+tx('hrStat')+'</small><b>'+Math.round(S.hrSum/S.hrN)+' / '+Math.round(S.hrPk)+'</b><small>'+tx('hrHigh',hi)+'</small></div>';
