@@ -87,5 +87,5 @@ function mount(el,o){
 const pics={};
 function load(u,again){let i=pics[u];if(!i){i=pics[u]=new Image();i.src=u}if(i.complete)return i.naturalWidth?i:null;if(again)i.addEventListener('load',again,{once:true});return null}
 const side=(id,again)=>load(file(id,'_side.webp'),again),icon=(id,again)=>load(file(id,'.webp'),again),run=id=>load(file(id,'_run.webp'));
-window.SHOP3D={mount,side,icon,run};
+window.SHOP3D={focus:(k,id)=>{sel[k]=id},mount,side,icon,run};
 })();
