@@ -2,8 +2,8 @@
    three.js와 3D 모델은 상점을 열 때만 받는다. 3D를 못 쓰는 기기에서는 사진이 그대로 보인다. */
 (()=>{
 const BASE=new URL('.',document.currentScript.src).href,EN=document.documentElement.lang==='en';
-const T=EN?{h:{shoe:'Shoes',gel:'Energy gels',belt:'Running belts',sun:'Sunglasses',cap:'Caps'},b0:'Basic',b1:'Legendary',why:'See the evidence',s:'Drag to spin, tap one below to switch',w:'Weight',hl:'Heel',f:'Forefoot',e:'Energy cost',m:'Muscle load',t:'Body heat',cb:'Carbs',cf:'Caffeine',cf1:'yes',fa:'Absorbs',fa1:'fast',fa0:'normal',iso:'No water needed',cap:'Storage',six:'Carries 6 gels',load:'Loading 3D model',own:'Owned',on:'Equipped',pick:'Choose an item'}
- :{h:{shoe:'신발',gel:'에너지젤',belt:'러닝벨트',sun:'선글라스',cap:'모자'},b0:'기본',b1:'전설',why:'근거 보기',s:'좌우로 돌려 보고, 아래에서 골라 보세요',w:'무게',hl:'뒤꿈치',f:'앞꿈치',e:'에너지 소모',m:'근육 부담',t:'체온',cb:'탄수화물',cf:'카페인',cf1:'있음',fa:'흡수',fa1:'빠름',fa0:'보통',iso:'물 없이 섭취',cap:'수납',six:'젤 6개 휴대',load:'3D 모델 불러오는 중',own:'보유 중',on:'착용 중',pick:'상품 고르기'};
+const T=EN?{h:{shoe:'Shoes',gel:'Energy gels',belt:'Running belts',sun:'Sunglasses',cap:'Caps'},why:'See the evidence',s:'Drag to spin, tap one below to switch',w:'Weight',hl:'Heel',f:'Forefoot',e:'Energy cost',m:'Muscle load',t:'Body heat',cb:'Carbs',cf:'Caffeine',cf1:'yes',fa:'Absorbs',fa1:'fast',fa0:'normal',iso:'No water needed',cap:'Storage',six:'Carries 6 gels',load:'Loading 3D model',own:'Owned',on:'Equipped',pick:'Choose an item'}
+ :{h:{shoe:'신발',gel:'에너지젤',belt:'러닝벨트',sun:'선글라스',cap:'모자'},why:'근거 보기',s:'좌우로 돌려 보고, 아래에서 골라 보세요',w:'무게',hl:'뒤꿈치',f:'앞꿈치',e:'에너지 소모',m:'근육 부담',t:'체온',cb:'탄수화물',cf:'카페인',cf1:'있음',fa:'흡수',fa1:'빠름',fa0:'보통',iso:'물 없이 섭취',cap:'수납',six:'젤 6개 휴대',load:'3D 모델 불러오는 중',own:'보유 중',on:'착용 중',pick:'상품 고르기'};
 const DIR={x:BASE,g:BASE+'../items/',b:BASE+'../items/',s:BASE+'../items/',c:BASE+'../items/'};
 /* 기본 상품은 id가 그대로 파일 이름이고, 전설 상품은 앞에 종류 글자가 붙는다 (x_ g_ b_ s_ c_) */
 const BS=['gomu','entry','cush','light','carbon','elite'],kd=id=>id[1]==='_'?id[0]:BS.includes(id)?'x':id==='belt'?'b':'g';
@@ -21,9 +21,9 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .lg3 .st{position:absolute;left:0;right:0;bottom:.5rem;text-align:center;font-size:1.05rem;font-weight:700;color:#fff;pointer-events:none}
 .lg3 .row{display:flex;gap:.6rem;overflow-x:auto;padding:.9rem;justify-content:safe center;scrollbar-width:thin;scrollbar-color:#5d86a8 transparent}
 .lg3 .row button{flex:0 0 7.6rem;font:inherit;font-size:1.1rem;font-weight:700;color:var(--tx);background:#234867;border:3px solid transparent;border-radius:.9rem;padding:.3rem .2rem .5rem;cursor:pointer;line-height:1.25}
-.lg3 .row button{position:relative}.lg3 .row em{position:absolute;left:.3rem;top:.3rem;min-width:2rem;height:2rem;line-height:2rem;border-radius:1rem;background:#fbbf24;color:#1a1305;font-style:normal;font-size:1.15rem;font-weight:900;text-align:center}
-.lg3 .row .grp{flex:0 0 auto;align-self:center;writing-mode:vertical-rl;font-style:normal;font-size:1.1rem;font-weight:800;color:#dbe4f0;letter-spacing:.1em}
-.lg3 .inf .tr{display:inline-block;background:#fbbf24;color:#1a1305;border-radius:.6rem;padding:.1rem .7rem;font-size:1.1rem;font-weight:800;vertical-align:.25rem;margin-left:.3rem}.lg3 .inf a{color:#8fd3ff}
+.lg3 .g0{--g:#cbd5e1}.lg3 .g1{--g:#4ade80}.lg3 .g2{--g:#60a5fa}.lg3 .g3{--g:#c4a1ff}.lg3 .g4{--g:#fbbf24}
+.lg3 .row button{box-shadow:inset 0 .35rem 0 var(--g)}.lg3 .row .grp{flex:0 0 auto;align-self:center;writing-mode:vertical-rl;font-style:normal;font-size:1.2rem;font-weight:800;color:var(--g);letter-spacing:.1em}
+.lg3 .inf .tr{display:inline-block;background:var(--g);color:#14141c;border-radius:.6rem;padding:.1rem .7rem;font-size:1.1rem;font-weight:800;vertical-align:.25rem;margin-left:.3rem}.lg3 .inf a{color:#8fd3ff}
 .lg3 .row button[aria-pressed=true]{background:#fff;color:#0e2233;border-color:var(--sc)}
 .lg3 .row button:focus-visible{outline:3px solid #fbbf24}
 .lg3 .row img{display:block;width:100%;height:auto}.lg3 .row small{display:block;font-size:1rem;color:#fbbf24}.lg3 .row button[aria-pressed=true] small{color:#8a4b00}
@@ -74,11 +74,11 @@ async function show3d(stg,id){
 function mount(el,o){
   const k=o.kind,ids=Object.keys(o.items);if(!ids.length)return;
   if(!ids.includes(sel[k]))sel[k]=ids.includes(o.cur)?o.cur:ids[0];
-  el.innerHTML=`<div class="lg3"><div class="stg"><div class="hd"><h2>${T.h[k]}</h2><small>${T.s}</small></div><img alt=""><div class="st" role="status"></div></div><div class="row" role="group" aria-label="${T.pick}">${ids.map((id,n)=>{const s=o.items[id],t=o.state?o.state(id):0,b=x=>x!==undefined&&!!o.items[x].leg,hd=!o.items[ids[0]].leg&&(!n||b(id)!==b(ids[n-1]))?`<i class="grp">${b(id)?T.b1:T.b0}</i>`:'';return hd+`<button type="button" data-lg="${id}"><img src="${file(id,'.webp')}" alt="" width="96" height="72" loading="lazy">${s.lv?`<em>${s.lv}</em>`:''}${s.name}<small>${t===2?T.on:t===1?T.own:s.price.toLocaleString()}</small></button>`}).join('')}</div><div class="inf"></div></div>`;
+  el.innerHTML=`<div class="lg3"><div class="stg"><div class="hd"><h2>${T.h[k]}</h2><small>${T.s}</small></div><img alt=""><div class="st" role="status"></div></div><div class="row" role="group" aria-label="${T.pick}">${ids.map((id,n)=>{const s=o.items[id],t=o.state?o.state(id):0,hd=!n||o.items[ids[n-1]].gr!==s.gr?`<i class="grp g${s.gr}">${s.tier}</i>`:'';return hd+`<button type="button" class="g${s.gr}" data-lg="${id}"><img src="${file(id,'.webp')}" alt="" width="96" height="72" loading="lazy">${s.name}<small>${t===2?T.on:t===1?T.own:s.price.toLocaleString()}</small></button>`}).join('')}</div><div class="inf"></div></div>`;
   const row=el.querySelector('.row'),inf=el.querySelector('.inf'),stg=el.querySelector('.stg');
   const pick=(id,first)=>{sel[k]=id;const s=o.items[id],n=o.count?o.count(id):'';el.style.setProperty('--sc',s.c);
     row.querySelectorAll('button').forEach(b=>{const on=b.dataset.lg===id;b.setAttribute('aria-pressed',on);if(on&&first)row.scrollLeft=b.offsetLeft-row.offsetLeft-row.clientWidth/2+b.offsetWidth/2});
-    inf.innerHTML=`<b>${s.name}</b> <span class="tr">${s.tier}</span>${n?` <span class="cnt">${n}</span>`:''}<p>${s.d}${s.src?` <a href="#" data-case="${s.src}">${T.why}</a>`:''}</p><div class="sp">${spec(k,s)}</div><div class="act">${o.btn(id)}</div>`;
+    inf.innerHTML=`<b>${s.name}</b> <span class="tr g${s.gr}">${s.tier}</span>${n?` <span class="cnt">${n}</span>`:''}<p>${s.d}${s.src?` <a href="#" data-case="${s.src}">${T.why}</a>`:''}</p><div class="sp">${spec(k,s)}</div><div class="act">${o.btn(id)}</div>`;
     o.bind(inf);stg.querySelector('img').alt=s.name;show3d(stg,id)};
   row.onclick=e=>{const b=e.target.closest('[data-lg]');if(b&&b.dataset.lg!==sel[k])pick(b.dataset.lg)};
   pick(sel[k],true);
