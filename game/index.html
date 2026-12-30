@@ -391,6 +391,23 @@ button.hgoal{width:100%;font:inherit;font-size:1.15rem;color:inherit;text-align:
 .hbtns.qz{display:grid;grid-template-columns:1fr 1fr}.hbtns.qz .btn{flex-direction:column;gap:0;justify-content:center;min-height:4.4rem}.hbtns.qz small{font-size:1rem;color:var(--mut);font-weight:700}
 #campGo,.hbtns .btn{justify-content:center}.nost #bW,.nost #bE,.nost #bS{display:none}
 @media (orientation:portrait) and (max-width:899px){#bar kbd{display:none}#bar.nost #bGel{flex:1 1 100%!important}.campg .cmap{max-height:38vh}}
+.bxc{border-color:rgba(244,114,182,.6)!important;background:linear-gradient(135deg,rgba(244,114,182,.18),rgba(251,191,36,.14))!important}
+.bxh{display:flex;align-items:center;gap:.9rem}.bxh>div{flex:1;min-width:0}.bxh b{font-size:1.5rem}.bxh small{display:block;opacity:.8;font-size:1.05rem;margin-top:.15rem}
+.bxi{font-size:3rem;line-height:1}.bxi.on{animation:bxw 1.2s ease-in-out infinite}.bxf{font-style:normal;background:#f43f5e;color:#fff;border-radius:99px;padding:.1rem .6rem;font-size:1rem;font-weight:800;margin-left:.3rem}
+@keyframes bxw{0%,100%{transform:rotate(0)}20%{transform:rotate(-12deg)}40%{transform:rotate(10deg)}60%{transform:rotate(-6deg)}80%{transform:rotate(4deg)}}
+#boxOv{position:fixed;inset:0;z-index:90;background:rgba(3,6,15,.82);display:flex;align-items:center;justify-content:center;padding:1.2rem}#boxOv.hide{display:none}
+.bxw{position:relative;width:min(38rem,100%);max-height:92vh;overflow:auto;background:linear-gradient(160deg,#1b2440,#0d1326);border:1px solid rgba(244,114,182,.5);border-radius:1.6rem;padding:1.6rem 1.4rem 1.2rem;text-align:center;box-shadow:0 1.5rem 5rem rgba(0,0,0,.6)}
+.bxw h2{margin:0 0 .4rem;font-size:2rem}.bxx{position:absolute;right:.8rem;top:.8rem;width:3rem;height:3rem;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:1.4rem;cursor:pointer}
+#bxStage{min-height:17rem;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.bxbig{font-size:9rem;line-height:1.1;filter:drop-shadow(0 .8rem 1.2rem rgba(0,0,0,.5))}
+.bxbig.shake{animation:bxs .22s linear infinite}.bxbig.no{animation:bxn .35s}.bxbig.pop{animation:bxp .55s cubic-bezier(.2,1.6,.4,1)}.bxbig.glow{filter:drop-shadow(0 0 1.6rem var(--c,#fbbf24)) drop-shadow(0 0 3.5rem var(--c,#fbbf24))}
+@keyframes bxs{0%,100%{transform:translate(0,0) rotate(0)}25%{transform:translate(-.5rem,.2rem) rotate(-7deg)}75%{transform:translate(.5rem,-.2rem) rotate(7deg)}}
+@keyframes bxn{0%,100%{transform:translateX(0)}30%{transform:translateX(-.8rem)}70%{transform:translateX(.8rem)}}
+@keyframes bxp{0%{transform:scale(.2);opacity:0}100%{transform:scale(1);opacity:1}}
+#bxMsg{margin:.6rem 0 0;font-size:1.2rem;min-height:3.2rem}#bxMsg b{display:block;font-size:1.9rem;margin:.2rem 0}#bxMsg small{display:block;opacity:.75;font-size:1.05rem}
+.bxb{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin-top:.8rem}.bxb .pri{min-width:16rem}
+.bxo{text-align:left;background:rgba(255,255,255,.05);border-radius:1rem;padding:.8rem 1rem;margin-top:.8rem;font-size:1.15rem}.bxo p{display:flex;justify-content:space-between;margin:.25rem 0}.bxo i{font-style:normal;opacity:.85}.bxo small{display:block;opacity:.7;margin-top:.5rem;font-size:1rem}
+.bxgo{background:linear-gradient(135deg,#f43f5e,#fb923c)!important;color:#fff!important;border:0!important;font-weight:800;white-space:nowrap}.bxf{white-space:nowrap}.bxe{border-color:rgba(244,114,182,.7)!important}.bxe.on{background:linear-gradient(135deg,#f43f5e,#fb923c)!important;color:#fff!important;animation:bxw 1.4s ease-in-out infinite}
 </style>
 </head>
 <body>
@@ -1723,7 +1740,7 @@ function finish(why){
   html=html.replace('</h1>','</h1>'+coinHtml);
   html=html.replace('<!--acts-->',`<div class="rbtn">${endBtns(tr)}<button class="btn" id="shopBtn2">상점 (${SV.coins} 코인)</button><button class="btn vsBtn" style="display:none;border-color:#facc15;color:#facc15">친구에게 도전장 보내기</button></div><p class="disc" id="dbStat"></p>`);
   html+=applyHtml()+`<details class="fold"><summary><b>${tx('rMore')}</b></summary><div class="rbtn" style="margin-top:0"><button class="btn" id="shareBtn">결과 공유 문구 복사</button><button class="btn" id="caseBtn2">실제 사례 전체 보기</button>${SUPA.url?'<button class="btn" id="rankBtn2">랭킹 보기</button>':''}</div></details>${chanHtml()}<p class="disc">게임은 학습용 단순화 모델이며 개인차가 큽니다. 의학적 조언이 아닙니다.</p>`;
-  $('#endCard').innerHTML=html;
+  $('#endCard').innerHTML=html;BOX=null;boxEnd();
   $('#againBtn').onclick=()=>{$('#end').classList.add('hide');$('#start').classList.remove('hide');S=null;buildStart()};
   if($('#moreBtn'))$('#moreBtn').onclick=runAgain;if($('#endRest'))$('#endRest').onclick=()=>openRest();
   {const ag=$('#apGo');if(ag)ag.onclick=()=>{uiTab='real';$('#againBtn').click()}}
@@ -2027,7 +2044,7 @@ function hubHtml(){
 }
 function hubBind(){
   const h=$('#hub');if(!h)return;h.innerHTML=hubHtml();
-  coinTick($('#hubCoin'),SV.coins);uiSync();
+  coinTick($('#hubCoin'),SV.coins);uiSync();boxCard();if(!BOX)boxLoad();
   const a=$('#attBtn');if(a)a.onclick=()=>{a.disabled=true;metaCall('daily',{},tx('popAtt'),()=>hubBind())};
   h.querySelectorAll('[data-mc]').forEach(b=>b.onclick=()=>{b.disabled=true;metaCall('mclaim',{k:b.dataset.mc},tx('popMis'),()=>hubBind())});
   h.querySelectorAll('[data-vq]').forEach(b=>b.onclick=e=>{e.preventDefault();openVq(b.dataset.vq)});
@@ -2909,6 +2926,61 @@ function minFold(){
 }
 new MutationObserver(minFold).observe($('#homeBox'),{childList:true,subtree:true});
 {const b=$('#infoBtn');b.setAttribute('aria-label',tx('minInfo'));b.title=tx('minInfo');b.onclick=()=>{b.classList.toggle('on',$('#start').classList.toggle('info'))}}
+/* ---------- 럭키 박스: 코인이나 무료 상자로 여는 뽑기. 결과·코인·장비는 서버(marathon-box)가 정한다 ---------- */
+const BXT=EN_?{t:'🎁 Lucky box',free:'{0} free',cost:'{0} coins',open:'Open',again:'Open another',close:'Close',odds:'See the odds',pity:'Rare-or-better gear guaranteed in {0} more',how:'1 free box a day · 1 more for each run you finish today (up to 3)',poor:'{0} more coins needed',opening:'Opening…',coin:'{0} coins',gel:'{0} × {1}',dup:'You already own every {0} item, so you get {1} coins',kit:'{0} gear',wear:'Wear it in the shop',sure:'Guaranteed rare!',kd:'Daily free box',kr:'Finisher box',err:'Could not open the box. Try again.',oT:'Odds',oC:'Coins',oG:'Energy gel',oK:'Gear',oN:'Every 10th box is rare-or-better gear. If you own every item of a tier you get coins instead.',end:'🎁 Lucky box',tier:{'고급':'Uncommon','희귀':'Rare','영웅':'Epic','전설':'Legendary'},jack:'JACKPOT'}
+ :{t:'🎁 럭키 박스',free:'무료 {0}개',cost:'{0} 코인',open:'열기',again:'한 번 더 열기',close:'닫기',odds:'확률 보기',pity:'희귀 이상 장비 확정까지 {0}번',how:'매일 무료 1개 · 오늘 완주할 때마다 1개 더 (최대 3개)',poor:'코인 {0}개 더 필요해요',opening:'여는 중…',coin:'코인 {0}개',gel:'{0} {1}개',dup:'{0} 장비를 모두 가져서 코인 {1}개로 받았어요',kit:'{0} 장비',wear:'상점에서 착용하기',sure:'희귀 이상 확정!',kd:'오늘의 무료 상자',kr:'완주 상자',err:'상자를 열지 못했어요. 다시 시도해 주세요.',oT:'확률',oC:'코인',oG:'에너지젤',oK:'장비',oN:'10번째 상자마다 희귀 이상 장비가 확정으로 나옵니다. 그 등급 장비를 모두 가졌으면 코인으로 받습니다.',end:'🎁 럭키 박스',tier:{'고급':'고급','희귀':'희귀','영웅':'영웅','전설':'전설'},jack:'대박'};
+const bxt=(k,...a)=>String(BXT[k]).replace(/\{(\d)\}/g,(m,i)=>a[i]);
+const BXC={'고급':'#4ade80','희귀':'#60a5fa','영웅':'#c084fc','전설':'#fbbf24'};
+let BOX=null,bxBusy=false;
+function boxApi(a){return fetch(SUPA.url.replace(/\/$/,'')+'/functions/v1/marathon-box',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({a,pid:SV.pid,tok:SV.tok})}).then(r=>r.json().catch(()=>({})).then(j=>r.ok?j:Promise.reject(Object.assign({status:r.status},j))))}
+function boxLoad(){if(!srvMode()||!NET.on)return Promise.resolve(null);return boxApi('info').then(j=>{BOX=j.box;boxCard();return BOX},()=>null)}
+function boxBtnTxt(){return BOX&&BOX.free>0?bxt('open')+' · '+bxt('free',BOX.free):bxt('open')+' · '+bxt('cost',BOX?BOX.cost:150)}
+function boxCard(){
+  const h=$('#hub');if(!h||!srvMode()||!NET.on)return;let c=$('#boxCard');
+  if(!c){c=document.createElement('div');c.id='boxCard';c.className='hub bxc';h.prepend(c)}
+  const free=BOX&&BOX.free>0;
+  c.innerHTML=`<div class="bxh"><span class="bxi${free?' on':''}">🎁</span><div><b>${bxt('t').replace('🎁 ','')}</b>${free?` <i class="bxf">${bxt('free',BOX.free)}</i>`:''}<small>${BOX?bxt('pity',BOX.pity):bxt('how')}</small></div><button type="button" class="btn bxgo" id="bxOpen">${free?bxt('open'):bxt('cost',BOX?BOX.cost:150)}</button></div><p class="disc" style="margin:.5rem 0 0">${bxt('how')} · <a href="#" id="bxOdds">${bxt('odds')}</a></p>`;
+  $('#bxOpen').onclick=()=>boxShow();$('#bxOdds').onclick=e=>{e.preventDefault();boxShow(true)};
+}
+function boxOdds(){
+  if(!BOX)return '';const nm=r=>r[0]==='coin'?bxt('coin',r[1]):r[0]==='gel'?bxt('gel',GELS[r[1]]?GELS[r[1]].name:r[1],({normal:2,prem:1,caf:1})[r[1]]):bxt('kit',BXT.tier[r[1]]||r[1]);
+  return `<div class="bxo"><b>${bxt('oT')}</b>${BOX.table.map(r=>`<p><span style="color:${r[0]==='kit'?BXC[r[1]]:r[0]==='coin'&&r[1]>=1000?'#fbbf24':'inherit'}">${nm(r)}</span><i>${r[2]}%</i></p>`).join('')}<small>${bxt('oN')}</small></div>`;
+}
+function boxShow(odds){
+  let o=$('#boxOv');if(!o){o=document.createElement('div');o.id='boxOv';document.body.appendChild(o)}
+  o.className='';o.innerHTML=`<div class="bxw"><button type="button" class="bxx" id="bxX">✕</button><h2>${bxt('t')}</h2><div id="bxStage"><div class="bxbig" id="bxBig">🎁</div><p id="bxMsg">${BOX?bxt('pity',BOX.pity):''}</p></div><div id="bxOddsBox" class="${odds?'':'hide'}">${boxOdds()}</div><div class="bxb"><button type="button" class="btn pri" id="bxGo">${boxBtnTxt()}</button><button type="button" class="btn" id="bxO2">${bxt('odds')}</button></div><p class="disc" id="bxCoin" style="text-align:center;margin:.6rem 0 0">🪙 ${SV.coins}</p></div>`;
+  $('#bxX').onclick=()=>{if(!bxBusy)o.className='hide'};o.onclick=e=>{if(e.target===o&&!bxBusy)o.className='hide'};
+  $('#bxO2').onclick=()=>{const b=$('#bxOddsBox');b.innerHTML=boxOdds();b.classList.toggle('hide')};
+  $('#bxGo').onclick=boxOpen;
+  if(!BOX)boxLoad().then(()=>{if($('#bxGo')){$('#bxGo').textContent=boxBtnTxt();$('#bxMsg').textContent=BOX?bxt('pity',BOX.pity):''}});
+}
+function boxOpen(){
+  if(bxBusy)return;const go=$('#bxGo'),big=$('#bxBig'),msg=$('#bxMsg');
+  if(BOX&&BOX.free<=0&&SV.coins<BOX.cost){msg.textContent=bxt('poor',BOX.cost-SV.coins);big.className='bxbig no';setTimeout(()=>big.className='bxbig',400);sfx('bad');return}
+  bxBusy=true;go.disabled=true;big.textContent='🎁';big.className='bxbig shake';big.style.removeProperty('--c');msg.textContent=bxt('opening');sfx('cd');
+  const t0=Date.now();
+  boxApi('open').then(j=>new Promise(r=>setTimeout(()=>r(j),Math.max(0,1100-(Date.now()-t0))))).then(j=>{
+    BOX=j.box;const w=j.reward;let ic='🪙',txt='',col='#fbbf24',big2=false;
+    if(w.t==='coin'){txt=bxt('coin',w.n);if(w.n>=1000){txt=BXT.jack+'! '+txt;big2=true}else if(w.n>=300)big2=true;else col='#e2e8f0'}
+    else if(w.t==='gel'){ic='⚡';col='#4ade80';txt=bxt('gel',GELS[w.id]?GELS[w.id].name:w.id,w.n)}
+    else if(w.t==='dup'){col=BXC[w.tier];txt=bxt('dup',BXT.tier[w.tier],w.n)}
+    else{const k=KITS[w.id]||{};ic=k.k==='cap'?'🧢':k.k==='sun'?'🕶️':'🎽';col=BXC[w.tier]||'#fbbf24';txt=`[${BXT.tier[w.tier]}] ${k.name||w.id}`;big2=w.tier!=='고급'}
+    big.textContent=ic;big.style.setProperty('--c',col);big.className='bxbig pop'+(big2?' glow':'');
+    msg.innerHTML=(w.kind==='daily'?`<small>${bxt('kd')}</small>`:w.kind==='run'?`<small>${bxt('kr')}</small>`:'')+(w.sure?`<small style="color:#fbbf24">${bxt('sure')}</small>`:'')+`<b style="color:${col}">${txt}</b>`+(w.t==='kit'?`<button type="button" class="btn" id="bxWear" style="margin-top:.6rem">${bxt('wear')}</button>`:'')+`<small>${bxt('pity',BOX.pity)}</small>`;
+    sfx(big2?'pod':w.t==='coin'?'coin':'buy');
+    const wb=$('#bxWear');if(wb)wb.onclick=()=>{$('#boxOv').className='hide';shopTab=(KITS[w.id]||{}).k==='belt'?'gear':(KITS[w.id]||{}).k;openShop()};
+    return api('state').then(s=>{setPlayer(s.player);if(typeof hubBind==='function')hubBind()},()=>{});
+  },e=>{big.className='bxbig';msg.textContent=e&&e.error==='poor'?bxt('poor',BOX?Math.max(1,BOX.cost-SV.coins):150):bxt('err')}).then(()=>{
+    bxBusy=false;const g=$('#bxGo');if(g){g.disabled=false;g.textContent=BOX&&BOX.free>0?boxBtnTxt():bxt('again')+' · '+bxt('cost',BOX?BOX.cost:150)}
+    const c=$('#bxCoin');if(c)c.textContent='🪙 '+SV.coins;boxCard()});
+}
+/* 결과 화면: 완주 상자가 생겼으면 바로 열 수 있게 */
+function boxEnd(){
+  if(!srvMode()||!NET.on)return;const card=$('#endCard');if(!card||$('#bxEnd'))return;
+  const b=document.createElement('button');b.type='button';b.id='bxEnd';b.className='btn bxe';b.textContent=bxt('end');b.onclick=()=>boxShow();
+  const ag=$('#againBtn');(ag&&ag.parentNode?ag.parentNode:card).appendChild(b);
+  setTimeout(()=>boxLoad().then(x=>{if(x&&x.free>0&&b.isConnected){b.textContent=bxt('end')+' · '+bxt('free',x.free);b.classList.add('on')}}),2500);
+}
 function buildStart(){
   cfg.lock=0;applyCfg();
   const pick=t=>Object.fromEntries(Object.entries(MODES).filter(([k,v])=>!!v.train===t));
