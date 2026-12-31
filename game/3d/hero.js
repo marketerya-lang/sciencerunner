@@ -43,7 +43,7 @@ const LOOK = {
   /* hair: near-black; one broad soft highlight ring round the whole mass, keyed on height in bind space (json.hair.y) and sliding a little with the surface tilt */
   hair: { ramp: [[0, .60, .60, .68], [.15, .62, .62, .70], [.55, 1, 1, 1], [1, 1, 1, 1]], uv: true, p0: true,
     tail: j => { const y = (j.hair && j.hair.y) || [1.8, 2.1]; return 'float hh=(vP0.y-(' + fx(y[0]) + '))/' + fx(y[1] - y[0]) + ';float hb=exp(-pow((hh-.34+.2*normal.y)/.2,2.))*smoothstep(-.5,.3,normal.y)*smoothstep(.0,.12,hh);'
-      + 'gl_FragColor.rgb+=vec3(.150,.156,.180)*hb*(.55+.45*fr)+vec3(.13,.14,.17)*pow(fr,2.6)*(.3+.7*up);'; } },
+      + 'gl_FragColor.rgb+=vec3(.045,.047,.056)*hb*(.55+.45*fr)+vec3(.07,.075,.095)*pow(fr,2.6)*(.3+.7*up);'; } },
   shoe: { ramp: [[0, .56, .54, .70], [.15, .58, .56, .72], [.55, 1, 1, 1], [1, 1, 1, 1]],
     tail: 'gl_FragColor.rgb+=vec3(.55)*pow(max(dot(normal,normalize(vec3(-.35,.75,.55))),0.),36.)+vec3(.16)*pow(max(dot(normal,normalize(vec3(-.35,.75,.55))),0.),6.)+vec3(.12)*pow(fr,3.)*up;' },
   /* cropped grey hair: matte, no gloss band, salt-and-pepper stubble grain */
