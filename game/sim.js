@@ -16,6 +16,9 @@ const MODES={
   cc5:{d3:1,train:1,reward:100,kind:'10k',fin:'5km',name:'춘천 의암호 5km',dist:5000,st:[2.5],gelst:{},gels:0,cap:5400,tm:.3,burn:3.0,mm:4,sprint:99999,
     tip:'오르막에서는 잔발로 속도를 늦추고, 내리막에서는 과속하지 마세요.',
     desc:'춘천마라톤 8→13km 실제 고저 구간. 급수대 1곳(2.5km).'},
+  hr5:{d3:1,train:1,reward:100,kind:'10k',fin:'5km',name:'한강 다리 5km',dist:5000,st:[3.1],gelst:{},gels:0,cap:5400,tm:.3,burn:3.0,mm:4,sprint:99999,wind:[1.4,2.8,1],
+    tip:'다리 위 맞바람에서는 페이스를 고집하지 말고 힘을 일정하게 쓰세요.',
+    desc:'JTBC 서울마라톤 7→12km 구간. 여의도에서 마포대교를 건넙니다. 다리 위 맞바람, 급수대 1곳(3.1km).'},
   '10k':{kind:'10k',fin:'10km',name:'10km',dist:10000,st:[5],gelst:{},gels:1,cap:7200,tm:.4,burn:3.5,mm:5,sprint:9000,
     desc:'스피드 승부. 에너지·수분 걱정은 적지만 초반 오버페이스와 스퍼트 타이밍이 승부를 가릅니다. 급수대 1곳(5km), 젤은 필요 없어요.'},
   'half':{kind:'half',fin:'21.0975km',name:'하프 (21.0975km)',dist:21097.5,st:[5,10,15,20],gelst:{},gels:3,cap:12600,tm:.7,burn:3.2,mm:2.6,sprint:19000,
@@ -57,7 +60,7 @@ const COURSES={
     ev:[[0.3,'JTBC 서울마라톤: 상암 출발','늦가을 아침은 쌀쌀합니다. 땀이 적은 날은 물을 과하게 마시지 않도록 주의하세요.','good'],[7,'다리 오르막','짧은 오르막에서는 속도보다 호흡을 지키세요.',''],[33,'후반 다리 구간','지친 다리에 오르막이 한 번 더 옵니다.','warn']]}
 };
 const gMus=g=>g>0?1+0.06*g:1+0.14*-g;
-const FACT={full:1,half:.959,'10k':.917,t5:1.12,cc5:1.12,t10:.935,t25:1.06};
+const FACT={full:1,half:.959,'10k':.917,t5:1.12,cc5:1.12,hr5:1.12,t10:.935,t25:1.06};
 const LEVELS=[['입문 러너',420],['서브 4:30 러너',383],['서브4 러너',341],['서브 3:30 러너',297],['싱글 러너',269],['서브3 러너',255]];
 LEVELS.forEach(([name,full],i)=>{const goals={};for(const m in FACT)goals[m]=Math.round(full*FACT[m]);RUNNERS['l'+i]={name,goals,lv:i}});
 /* 날씨는 고르지 않는다: 씨앗 문자열(플레이어·날짜·누적 거리)로 정해져 달릴 때마다 바뀐다 */
@@ -137,7 +140,7 @@ const cadOf=S=>6e6/S.target/S.stride;
 /* 언덕 구간(v4부터): 종목마다 중간에 오르막과 내리막이 한두 번 나온다. [시작km, 끝km, 경사%] */
 const HILLS={t5:[[2,2.6,3],[2.6,3.2,-3]],t10:[[6,6.8,3],[6.8,7.6,-3]],t25:[[10,11,3],[11,12,-3],[18,19,2.5],[19,20,-2.5]],'10k':[[5.6,6.4,3],[6.4,7.2,-3]],half:[[8,9,3],[9,10,-3],[15.5,16.5,2.5],[16.5,17.5,-2.5]],full:[[18,19.5,3],[19.5,21,-3],[30.5,31.5,2.5],[31.5,32.5,-2.5]]};
 /* v6부터: 실제 대회 코스는 고도표(prof: [km, 해발 m])에서 경사를 계산한다. 가상 코스는 오르막 → 평지 → 오르막 → 평지 → 내리막 순서로 자연스럽게 이어진다 */
-const HILLS6={cc5:[[0.0,0.3,1.0],[0.3,0.8,3.2],[0.8,1.8,-1.0],[1.8,2.8,1.1],[2.8,4.0,-0.8],[4.0,4.9,0.1],[4.9,5.0,-0.7]],t5:[[1.6,2,2.5],[2.4,2.8,2.5],[3.4,4.2,-2.5]],t10:[[4,4.6,3],[5.2,5.8,2.5],[6.8,8,-2.7]],t25:[[9,10,3],[11,12,2.5],[13.5,15.5,-2.7],[19,19.8,2],[20.6,21.4,2],[22.5,24,-2.1]],'10k':[[4.6,5.2,3],[5.8,6.4,2.5],[7.2,8.4,-2.7]],half:[[7,7.8,3],[8.8,9.6,2.5],[10.8,12.4,-2.7],[15,15.7,2.5],[16.5,17.2,2],[18.2,19.6,-2.2]],full:[[16,17,3],[18,19,2.5],[20.5,22.5,-2.7],[29.5,30.3,2.5],[31.1,31.9,2],[33,34.5,-2.4]]};
+const HILLS6={hr5:[[0.0,1.0,0.1],[1.0,1.4,1.0],[1.4,2.1,0.4],[2.1,2.8,-0.5],[2.8,3.2,-0.4],[3.2,4.0,1.1],[4.0,4.8,-0.4],[4.8,5.0,1.0]],cc5:[[0.0,0.3,1.0],[0.3,0.8,3.2],[0.8,1.8,-1.0],[1.8,2.8,1.1],[2.8,4.0,-0.8],[4.0,4.9,0.1],[4.9,5.0,-0.7]],t5:[[1.6,2,2.5],[2.4,2.8,2.5],[3.4,4.2,-2.5]],t10:[[4,4.6,3],[5.2,5.8,2.5],[6.8,8,-2.7]],t25:[[9,10,3],[11,12,2.5],[13.5,15.5,-2.7],[19,19.8,2],[20.6,21.4,2],[22.5,24,-2.1]],'10k':[[4.6,5.2,3],[5.8,6.4,2.5],[7.2,8.4,-2.7]],half:[[7,7.8,3],[8.8,9.6,2.5],[10.8,12.4,-2.7],[15,15.7,2.5],[16.5,17.2,2],[18.2,19.6,-2.2]],full:[[16,17,3],[18,19,2.5],[20.5,22.5,-2.7],[29.5,30.3,2.5],[31.1,31.9,2],[33,34.5,-2.4]]};
 const PH={};
 function profHills(c){if(PH[c])return PH[c];const p=COURSES[c].prof,o=[];for(let i=1;i<p.length;i++){const g=Math.round((p[i][1]-p[i-1][1])/(p[i][0]-p[i-1][0]))/10;if(Math.abs(g)>=.3)o.push([p[i-1][0],p[i][0],g])}return PH[c]=o}
 function hillsOf(m,course,v){if(m==='full'&&course!=='std')return v>=6&&COURSES[course].prof?profHills(course):COURSES[course].hills;return v>=6?HILLS6[m]||[]:v>=4?HILLS[m]||[]:[]}
@@ -248,21 +251,23 @@ function step(S){
   S.parts=P;
   let cm=1,ce=1;
   const g=gradeOf(E.hills,S.d/1000),gv=g>0?1-0.03*g:1+0.012*-g,ge=g>0?1+0.045*g:1-0.02*-g;S.grade=g;capCad(S);
+  /* 맞바람 구간 [시작 km, 끝 km, 세기]: 같은 힘이면 3% 느려지고 에너지는 4% 더 든다 (게임용 값). 이 값이 없는 종목은 계산이 그대로다 */
+  const wd=MO.wind&&S.d>=MO.wind[0]*1000&&S.d<MO.wind[1]*1000?MO.wind[2]:0;S.wind=wd;
   if(E.cad){const up=E.hc&&g>0,o=cadOpt(S.target)*(up?1+0.02*g:1),x=(cadOf(S)-o)/o;cm=x<0?1-3*x*E.ck*(up?1+0.4*g:1):1-1.5*Math.min(x,.06);ce=1+2*Math.max(0,x-.05)+Math.max(0,-x-.05)}
   const eff=Math.max(0.4,P.glyco*P.dehy*P.heat*P.na*P.gi*P.musc)*(S.cafT>0?1.02:1);
   S.fastT-=dt;S.cafT-=dt;
   S.eff=eff;
   let v=0;
-  if(S.stopT>0){S.stopT-=dt}else v=1000/(S.target/eff)*gv;
+  if(S.stopT>0){S.stopT-=dt}else v=1000/(S.target/eff)*gv*(wd?1-.03*wd:1);
   S.v=v;
-  S.pace=v>0?S.target/eff/gv:9999;
+  S.pace=v>0?S.target/eff/gv/(wd?1-.03*wd:1):9999;
   const dd=v*dt,d0=S.d;
   S.t+=dt;S.d+=dd;
   const k=Math.floor(S.d/1000);
   while(S.kmTimes.length<=k)S.kmTimes.push(S.t);
   if(!S.midT&&S.d>=DIST/2)S.midT=S.t;
   const km=S.d/1000;
-  const perKm=MO.burn*E.shoe.e*E.em*ge*ce*Math.pow(I,1.6)*(1+0.012*Math.max(0,E.T-12));
+  const perKm=MO.burn*E.shoe.e*E.em*ge*ce*(wd?1+.04*wd:1)*Math.pow(I,1.6)*(1+0.012*Math.max(0,E.T-12));
   S.store=Math.max(0,S.store-perKm*dd/1000);
   if(S.gut>0){const a=Math.min(S.gut,(S.fastT>0?1.9:1.3)/60*dt);S.gut-=a;const q=a*0.27,room=100-S.store,u=Math.min(q,room);S.store+=u;S.wasted+=q-u}
   const lph=(0.55+0.035*(E.T-10))*(0.55+0.45*I*I);
@@ -359,7 +364,7 @@ function checks(S){
   const inj=S.M<100&&S.maxM<85,heat=S.maxTc<39.5,hyd=S.minNa>=135&&S.maxOver<0.3&&S.maxDef<3,wall=S.minStore>=25;
   const avg=T/(DIST/1000),k1=S.kmTimes[1]||T;
   if(E.m==='t5')return [inj,avg>=goal*0.98,k1>=goal*0.97,split<=1.05,heat];
-  if(E.m==='cc5')return [inj,k1>=goal*0.97,split<=1.05,heat,hyd];
+  if(E.m==='cc5'||E.m==='hr5')return [inj,k1>=goal*0.97,split<=1.05,heat,hyd];
   if(m==='10k'){const lastP=T-(S.kmTimes[9]||0);return [inj,k1>=goal*0.97,split<=1.03,lastP<=avg,heat,hyd]}
   if(m==='half')return [inj,wall,hyd,heat,split<=1.05,(S.gelCount===0||S.gelWashed/S.gelCount>=.8)&&S.maxGI<60&&S.gelCount<=3];
   return [inj,wall,hyd,heat,split<=1.05,S.gelCount===0?false:S.gelWashed/S.gelCount>=.8&&S.maxGI<60];
