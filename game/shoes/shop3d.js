@@ -33,7 +33,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 </style>`);
 let G3=null,want='',libs=null;const sel={};
 const js=u=>new Promise((a,b)=>{const s=document.createElement('script');s.src=u;s.onload=a;s.onerror=()=>{s.remove();b(Error(u))};document.head.appendChild(s)});
-const loadLibs=()=>libs||(libs=js(BASE+'lib/three.min.js').then(()=>js(BASE+'lib/GLTFLoader.js')).catch(e=>{libs=null;throw e}));
+const loadLibs=()=>libs||(libs=window.THREE&&THREE.GLTFLoader?Promise.resolve():js(BASE+'lib/three.min.js').then(()=>js(BASE+'lib/GLTFLoader.js')).catch(e=>{libs=null;throw e}));
 function make(){
   const R=new THREE.WebGLRenderer({antialias:true,alpha:true});R.setPixelRatio(Math.min(2,devicePixelRatio||1));R.outputEncoding=THREE.sRGBEncoding;
   const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(28,1,.1,50),cv=R.domElement;

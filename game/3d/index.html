@@ -93,6 +93,16 @@ body[data-q="2"] #gT,body[data-q="3"] #gT,body[data-q="2"] #gL,body[data-q="3"] 
 @media(max-height:700px) and (orientation:portrait){#start .card p:not(.hint){display:none}.hint br{display:none}.card{padding:14px 14px 12px}.go2{padding:8px}#msg{bottom:calc(var(--sb) + 176px)}}
 @media(orientation:landscape) and (max-height:520px){#top{max-width:430px}#mid{position:absolute;left:var(--sl);right:var(--sr);top:var(--st);max-width:none;margin:0}#msg{bottom:calc(var(--sb) + 44px)}#pad{grid-template-rows:repeat(3,44px)}#cd{font-size:96px}.ov{align-items:center;justify-content:flex-end}.card{width:min(440px,60%);max-height:calc(100vh - 16px);padding:12px 16px}#start .card p:not(.hint){display:none}.pick{margin:8px 0}.go1{height:48px}}
 @media(prefers-reduced-motion:reduce){.go1,#act button.go{animation:none!important}}
+/* 계정·상점. 상점 진열대(shop3d.js)가 rem을 쓰므로 원래 게임과 같은 기준 크기를 준다 */
+html{font-size:max(8px,min(.8333vw,1.4815vh))}@media(max-width:760px){html{font-size:max(9px,2.5vw)}}body{font-size:16px}
+#acc{display:flex;flex-wrap:wrap;gap:4px 12px;margin:10px 0 0;font-size:13px;color:#c3cfe3}#acc b{color:#fff}#acc .cn{margin-left:auto}#acc .cn b{color:var(--ac2)}
+button.go2{border:0;font-family:inherit;cursor:pointer}#shp{margin:8px 0}#eC{margin-top:10px!important;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.06)}#eC.ok{background:rgba(255,179,71,.16);color:#fff}#eC b{font-size:20px;color:var(--ac2)}#eC small{display:block;color:#c3cfe3;font-size:12.5px}
+#shop3{position:fixed;inset:0;z-index:50;background:rgba(8,14,26,.72);display:flex;justify-content:center;--tx:#fff;--ok:#4ade80;--warn:#fbbf24}
+#shop3 .sh{width:min(760px,100%);height:100%;display:flex;flex-direction:column;background:#101a30;padding:var(--st) var(--sr) 0 var(--sl)}
+#shop3 header{display:flex;align-items:center;gap:12px;font-size:21px}#shop3 .coin{margin-left:auto;font-size:16px;font-weight:800;color:var(--ac2)}#shop3 header button{width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.1);color:#fff;font-size:17px;border:0}
+#shop3 nav{display:flex;gap:6px;margin:8px 0}#eR div:last-child:nth-child(odd){grid-column:1/-1}#shop3 nav button{flex:1 1 auto;padding:0 4px;white-space:nowrap;height:42px;border:0;border-radius:13px;background:rgba(255,255,255,.07);color:#c3cfe3;font:700 14px inherit;font-family:inherit}#shop3 nav [aria-pressed=true]{background:var(--ac2);color:var(--ink)}
+#shop3 .er{color:var(--warn);font-size:14px}#shop3 .er:not(:empty){margin-bottom:6px}#shop3 main{flex:1;overflow:auto;padding-bottom:var(--sb)}
+#shop3 .btn{display:flex;align-items:center;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.1);color:#fff;font-family:inherit;font-weight:800;cursor:pointer}
 </style></head><body>
 <canvas id="c"></canvas><div class="gr" id="gV"></div><div class="gr" id="gT"></div><div class="gr" id="gL"></div><canvas id="fx"></canvas>
 <div id="hud" class="hide">
@@ -108,8 +118,10 @@ body[data-q="2"] #gT,body[data-q="3"] #gT,body[data-q="2"] #gL,body[data-q="3"] 
 <div class="ov" id="start"><div class="card"><h1>춘천 의암호 5km<em>3D 시험판</em></h1><p>춘천마라톤 8→13km 구간입니다. 의암댐을 건너 호수를 오른쪽에 두고 달립니다.</p>
  <div class="pick"><button data-c="mj" class="on"><canvas width="100" height="100"></canvas><div><b>민재</b><span>빠르지만 부상 위험이 큼</span></div></button><button data-c="hy"><canvas width="100" height="100"></canvas><div><b>형님</b><span>느리지만 잘 다치지 않음</span></div></button></div>
  <div id="themes"><button data-t="autumn"><i></i>가을</button><button data-t="winter"><i></i>겨울</button><button data-t="spring"><i></i>봄</button></div>
- <button class="go1" id="go" disabled>불러오는 중…</button><p class="hint">화면을 손가락으로 돌리면 어느 각도에서든 볼 수 있습니다.<br> 시험판이라 코인과 랭킹에는 반영되지 않습니다.</p><a class="go2" href="../">원래 게임으로</a></div></div>
-<div class="ov hide" id="end"><div class="card"><h1 id="eT"></h1><p id="eS"></p><div class="res" id="eR"></div><button class="go1" id="again">다시 달리기</button><a class="go2" href="../">원래 게임으로</a></div></div>
+ <div id="acc"></div><button class="go2 shp" id="shp">🛒 상점</button>
+ <button class="go1" id="go" disabled>불러오는 중…</button><p class="hint">화면을 손가락으로 돌리면 어느 각도에서든 볼 수 있습니다.<br> 코인·신발·레벨은 원래 게임과 함께 씁니다.</p><a class="go2" href="../">원래 게임으로</a></div></div>
+<div class="ov hide" id="end"><div class="card"><h1 id="eT"></h1><p id="eS"></p><p id="eC" role="status"></p><div class="res" id="eR"></div><button class="go1" id="again">다시 달리기</button><button class="go2 shp" id="shp2">🛒 상점</button><a class="go2" href="../">원래 게임으로</a></div></div>
 <script src="../shoes/lib/three.min.js"></script><script src="../shoes/lib/GLTFLoader.js"></script>
-<script type="module" src="main.js?v=16"></script>
+<script src="../shoes/shop3d.js?v=6"></script>
+<script type="module" src="main.js?v=17"></script>
 </body></html>

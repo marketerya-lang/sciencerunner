@@ -3,6 +3,8 @@ import SIM from '../sim.js';
 import {build,at,gy,lat,DAMS,elev,RS,VS,LAKE,label,FONT,THEMES,loadProps} from './world.js?v=6';
 import {loadHero,makeModel,update as heroUpdate,setOutline,setBase} from './hero.js?v=3';setBase('models/',15);
 import {makeHero,Crowd,poseRun,poseCheer,poseIdle,poseReady,poseSip,blend,pinFeet,GAIT} from './runner.js?v=11';
+import {dress} from './gear.js?v=1';
+import {A,sync,start,practice,submit,shop,kit,gels,lv,setCh,why} from './account.js?v=1';
 const T=window.THREE,$=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s),clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),PI=Math.PI;
 const ease=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)},mix=(a,b,t)=>a+(b-a)*t;
 const fmt=t=>{t=Math.max(0,Math.round(t));const h=t/3600|0,m=(t%3600)/60|0,s=String(t%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+s:m+':'+s};
@@ -37,14 +39,16 @@ function quality(n){q=n;const L=QL[q];rd.setPixelRatio(L[0]);crowd.outline(!!L[1
 function size(){rd.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();prof=0;fx.width=innerWidth>>1;fx.height=innerHeight>>1;fxOn=false}
 addEventListener('resize',size);
 /* ---------- 상태 ---------- */
-let ch=QS.get('c')==='hy'?'hy':'mj',hero=null,S=null,mode='menu',vMode='auto',rate=1,acc=0,ph=0,clock=0,cdT=0,lastCd='',prof=0,camS=null,dragY=0,dragP=0,dragT=0,frames=0,fTime=0,fN=0,fT=0,endT=0,shown={};
+let ch=(QS.get('c')||A.sv.ch)==='hy'?'hy':'mj',R0=null,busy=false,hero=null,S=null,mode='menu',vMode='auto',rate=1,acc=0,ph=0,clock=0,cdT=0,lastCd='',prof=0,camS=null,dragY=0,dragP=0,dragT=0,frames=0,fTime=0,fN=0,fT=0,endT=0,shown={};
 /* dVis = 화면에 그리는 거리(실제 m). 계산은 1초 단위로 뛰므로 두 걸음 사이를 이어서 매끄럽게 움직인다. vC = 멈춘 뒤 미끄러지듯 줄어드는 속도 */
 let dVis=0,prevD=0,vC=0,v0C=1,runT=0,stV=0,stT=0,lastS=0,sipT=0,sipC='w',crK=0,popT=9,NRV=14,qT=0,qF=0,qStop=false;
 const RN=[];
 const BIB=label('27','#ffffff','#1f5fae',200,144,84);
 const MD={},FB={},TRY={};
 const model=(c,g)=>{if(!MD[c]){MD[c]=makeModel(g,BIB,!!TH.snow);setOutline(MD[c],!!QL[q][1])}thumb(c)};
-function setHero(){if(hero)scene.remove(hero.root);const c=ch;hero=MD[c]||FB[c]||(FB[c]=makeHero(c,BIB));scene.add(hero.root);
+/* 산 장비를 입힌다. 새로 고른 캐릭터에게도 같은 것을 입힌다 */
+function wearAll(){const B=MD[ch];if(B&&hero===B)dress(B,kit()).catch(e=>console.warn('gear',e))}
+function setHero(){if(hero)scene.remove(hero.root);const c=ch;hero=MD[c]||FB[c]||(FB[c]=makeHero(c,BIB));scene.add(hero.root);wearAll();
   /* Blender 모델을 다 받으면 바꿔 끼운다. 못 받으면 코드 모델을 그대로 쓴다 (다시 받기는 두 번까지만) */
   if(!MD[c]&&(TRY[c]=(TRY[c]||0)+1)<=3)loadHero(c).then(g=>{model(c,g);if(ch===c&&hero!==MD[c])setHero()},e=>console.warn('model',e))}
 /* 고르기 단추에 넣는 작은 얼굴 사진: 같은 조명 구성의 임시 장면에서 한 번 찍는다 */
@@ -62,11 +66,10 @@ function thumb(c){try{
   const gr=g.createLinearGradient(0,0,0,N);gr.addColorStop(0,TH.top);gr.addColorStop(1,TH.sky);g.fillStyle=gr;g.fillRect(0,0,N,N);g.drawImage(t,0,0);el.style.background='none';
   sc.remove(M.root);if(par)par.add(M.root);
 }catch(e){console.warn('thumb',e)}}
-/* 실제 고도표에서 구간별 경사를 만든다 */
-const HILL=[];for(let k=0;k<5;k+=.1){const g=(elev(k+.1)-elev(k))/100*100;HILL.push([+k.toFixed(1),+(k+.1).toFixed(1),Math.round(g*10)/10])}
+/* 고저·급수대·신발·레벨은 모두 계산 코드(sim.js의 cc5)와 서버가 준 값을 쓴다. 서버가 같은 값으로 다시 계산해 검증한다 */
+const WX={autumn:'cool',winter:'cold',spring:'mild'}[TK]||'cool';
 function reset(){
-  S=SIM.create({m:'t5',c:'std',r:'l2',w:'cool',shoe:'cush',bag:['normal'],v:6,ch,st:{}});
-  S.E.hills=HILL;S.E.ST=[2.5];acc=0;ph=0;shown={};endT=0;frames=0;fTime=0;lastStep=0;dVis=prevD=0;vC=0;stG=0;vS=0;runT=0;lastS=0;sipT=0;crK=0;
+  S=SIM.create((R0||(R0=practice(ch,WX))).cfg);acc=0;ph=0;shown={};endT=0;frames=0;fTime=0;lastStep=0;dVis=prevD=0;vC=0;stG=0;vS=0;runT=0;lastS=0;sipT=0;crK=0;
   RN.length=0;for(let i=0;i<NR;i++)RN.push({s:-1.5-((i/3)|0)*2.1+(i%2)*.7,off:[-.5,-1.9,-3.3][i%3]+((i*7)%5)*.1,v:.93+((i*5)%14)/14*.13,p:(i*.37)%1,st:0,dg:0,tg:0,k:1,stop:0,ls:0,c:2.1+((i*3)%7)*.05,cy:0});
   setHero();
 }
@@ -326,9 +329,22 @@ function finish(){
   $('#hud').classList.add('hide');
   $('#eT').textContent=ok?'완주했습니다!':S.end==='injury'?'부상으로 멈췄습니다':'완주하지 못했습니다';
   $('#eS').textContent=ok?(S.maxM>80?'완주했지만 근육 부담이 컸습니다. 오르막과 내리막에서 속도를 조금 늦춰 보세요.':'페이스를 잘 지켰습니다.'):'속도를 무리하게 올리면 근육 부담이 쌓입니다. 목표 페이스로 다시 달려 보세요.';
-  $('#eR').innerHTML=[['기록',ok?fmt(S.T):(S.d/1000).toFixed(2)+' km'],['평균 페이스',fmt(S.t/Math.min(5,S.d/1000))+' /km'],['최대 근육 부담',Math.round(S.maxM)+' / 100'],['화면 속도',n.toFixed(0)+' fps · 화질 '+['최상','상','중','하'][q]]].map(r=>`<div><small>${r[0]}</small><b>${r[1]}</b></div>`).join('');
+  const L=SIM.result(S);reward(ok);
+  $('#eR').innerHTML=[['기록',ok?fmt(S.T):(S.d/1000).toFixed(2)+' km'],['평균 페이스',fmt(S.t/Math.min(5,S.d/1000))+' /km'],['최대 근육 부담',Math.round(S.maxM)+' / 100'],['달리기 점검',ok?L.score+' / '+L.n+' 통과':'-'],['화면 속도',n.toFixed(0)+' fps · 화질 '+['최상','상','중','하'][q]]].map(r=>`<div><small>${r[0]}</small><b>${r[1]}</b></div>`).join('');
   setTimeout(()=>{if(mode==='end'){$('#end').classList.remove('hide');frK=-1}},ok?3200:1600);
 }
+/* 완주·중단 기록을 서버에 보내 코인을 받는다 */
+function reward(ok){const e=$('#eC'),s=S,run=R0&&R0.run;R0=null;e.className='';
+  if(!run){e.textContent='서버에 연결되지 않은 연습이라 코인과 랭킹에 반영되지 않습니다.';return}
+  e.textContent='서버가 기록을 확인하는 중…';busy=true;goLab();
+  submit(run,s.log).then(j=>{const r=j.res,more=[r.pb?'최고 기록 +'+r.pbBonus:'',j.ach&&j.ach.length?'새 메달 '+j.ach.length+'개':''].filter(Boolean).join(' · ');e.className='ok';e.innerHTML='<b>+'+r.earn+' 코인</b>'+(more?' · '+more:'')+'<small>보유 '+A.sv.coins.toLocaleString()+' 코인'+(r.finished&&j.saved?' · 랭킹에 저장됨':'')+'</small>'},
+    x=>{e.textContent=why(x)+' 이번 코인은 반영되지 않았습니다.'}).finally(()=>{busy=false;goLab()})}
+const LVN=['입문','서브 4:30','서브 4','서브 3:30','싱글','서브 3'];
+function goLab(t){for(const [i,n] of [['#go','달리기 시작'],['#again','다시 달리기']]){const b=$(i);b.disabled=busy;b.textContent=busy?(t||'기록 확인 중…'):n}}
+function acct(){const v=A.sv;$('#acc').innerHTML='<span>🏃 <b>'+LVN[lv()]+'</b></span><span>👟 <b>'+SIM.SHOES[v.shoe].name+'</b></span><span>⚡ 젤 <b>'+gels()+'</b></span><span class="cn">🪙 <b>'+v.coins.toLocaleString()+'</b></span>';wearAll()}
+A.change=acct;
+async function launch(){if(busy||mode==='run'||mode==='count')return;busy=true;goLab('서버 연결 중…');R0=await start(ch,WX);busy=false;goLab();if(!R0)R0=practice(ch,WX);begin();
+  msg((R0.run?'':'연결 안 됨: 연습으로 달립니다. ')+'목표 페이스 '+fmt(S.E.goal)+' /km')}
 function begin(){fpN=0;if(FP)FP.count=0;for(const k in HC)delete HC[k];reset();$('#start').classList.add('hide');$('#end').classList.add('hide');$('#hud').classList.remove('hide');hud(1);mode='count';cdT=3.2;lastCd='';boost=0;hG=0;hQ=0;hL=6;hA=-1;hC=-1;camS=null;qT=0;qStop=false}
 /* ---------- 조작 ---------- */
 const FAIL={u:'지금은 이 속도가 한계입니다',d:'더 늦출 수 없습니다',c:'케이던스 상한입니다',k:'보폭을 더 늘릴 수 없습니다'};
@@ -340,20 +356,20 @@ for(const [i,c] of [['#pu','u'],['#pd','d'],['#pl','c'],['#pr','k'],['#aW','w'],
 const VN={auto:'자동',back:'뒤',side:'옆',front:'앞',top:'위'},VO=Object.keys(VN);
 function setV(v){if(!VN[v])return;vMode=v;dragT=0;$('#vw b').textContent=VN[v];$('#vw').classList.toggle('on',v!=='auto')}
 $('#vw').onclick=()=>setV(VO[(VO.indexOf(vMode)+1)%VO.length]);
-$$('.pick button').forEach(b=>b.onclick=()=>{ch=b.dataset.c;$$('.pick button').forEach(x=>x.classList.toggle('on',x===b));setHero()});
+$$('.pick button').forEach(b=>b.onclick=()=>{ch=b.dataset.c;$$('.pick button').forEach(x=>x.classList.toggle('on',x===b));setHero();setCh(ch)});
 $$('.pick button').forEach(x=>x.classList.toggle('on',x.dataset.c===ch));
 $$('#themes button').forEach(b=>{b.classList.toggle('on',b.dataset.t===TK);b.onclick=()=>{if(b.dataset.t!==TK)location.search='?t='+b.dataset.t+'&c='+ch}});
-$('#go').onclick=begin;$('#again').onclick=begin;$('#spd').onclick=()=>{rate=rate===1?2:1;$('#spd').textContent=rate+'×'};
-$('#x').onclick=()=>{mode='menu';S=null;$('#hud').classList.add('hide');$('#start').classList.remove('hide');$('#cd').textContent=''};
+$('#go').onclick=$('#again').onclick=launch;$('#shp').onclick=$('#shp2').onclick=()=>shop(acct);$('#spd').onclick=()=>{rate=rate===1?2:1;$('#spd').textContent=rate+'×'};
+$('#x').onclick=()=>{mode='menu';S=null;R0=null;$('#hud').classList.add('hide');$('#start').classList.remove('hide');$('#cd').textContent=''};
 /* 글자가 아니라 자판 위치로 받는다 (한글 입력 상태·Caps Lock에서도 된다) */
-addEventListener('keydown',e=>{const c={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'c',ArrowRight:'k',KeyW:'w',KeyG:'g'}[e.code];if(c){e.preventDefault();act(c)}const v={Digit1:'auto',Digit2:'back',Digit3:'side',Digit4:'front',Digit5:'top',Numpad1:'auto',Numpad2:'back',Numpad3:'side',Numpad4:'front',Numpad5:'top'}[e.code];if(v)setV(v)});
+addEventListener('keydown',e=>{if(A.open)return;const c={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'c',ArrowRight:'k',KeyW:'w',KeyG:'g'}[e.code];if(c){e.preventDefault();act(c)}const v={Digit1:'auto',Digit2:'back',Digit3:'side',Digit4:'front',Digit5:'top',Numpad1:'auto',Numpad2:'back',Numpad3:'side',Numpad4:'front',Numpad5:'top'}[e.code];if(v)setV(v)});
 {const c=$('#c');let p=null;c.addEventListener('pointerdown',e=>{p=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)});c.addEventListener('pointermove',e=>{if(!p)return;dragY-=(e.clientX-p[0])*.008;dragP=clamp(dragP+(e.clientY-p[1])*.008,-.6,3);dragT=3;p=[e.clientX,e.clientY]});for(const n of ['pointerup','pointercancel'])c.addEventListener(n,()=>p=null)}
 /* ---------- 반복 ---------- */
 let last=0;
 function countdown(dt){cdT-=dt;const c=cdT>.2?String(Math.min(3,Math.ceil(cdT-.2))):'출발!';
   if(c!==lastCd){lastCd=c;popT=0;const e=$('#cd');e.textContent=c;e.className='';void e.offsetWidth;e.className=c==='출발!'?'gogo':'pop'}
   if(cdT<=0){mode='run';boost=.6;runT=0;stV=0;stT=0;ph=.035;setTimeout(()=>{if(lastCd==='출발!')$('#cd').textContent=''},900)}}
-function loop(t){requestAnimationFrame(loop);const raw=(t-last)/1000;last=t;if(document.hidden||raw>1||window.__hold)return;oneFrame(Math.min(.05,raw),raw)}
+function loop(t){requestAnimationFrame(loop);const raw=(t-last)/1000;last=t;if(document.hidden||raw>1||window.__hold||A.open)return;oneFrame(Math.min(.05,raw),raw)}
 function oneFrame(dt,raw){
   clock+=dt;
   if(mode==='count')countdown(dt);
@@ -369,8 +385,8 @@ function oneFrame(dt,raw){
 }
 setHero();quality(0);
 {const o=ch==='hy'?'mj':'hy';loadHero(o).then(g=>model(o,g)).catch(()=>{})}
-{const g=$('#go');g.disabled=false;g.textContent='달리기 시작'}
-window.__g3={TK,get model(){return hero===MD[ch]},get hero(){return hero},poseRun,get S(){return S},get mode(){return mode},get q(){return q},act,setV,begin,rd,cam,scene,quality,fx:{part,conf,blob,sun,PD},
+goLab();acct();sync();
+window.__g3={TK,dress,MD,launch,A,get model(){return hero===MD[ch]},get hero(){return hero},poseRun,get S(){return S},get mode(){return mode},get q(){return q},act,setV,begin,rd,cam,scene,quality,fx:{part,conf,blob,sun,PD},
   jump(km,v){while(S.d<km*1000&&!S.over){S.ev.length=0;SIM.step(S)}if(v)setV(v);dVis=prevD=S.d;acc=0;stG=0;vS=0;runT=stT=99;hG=S.grade;hA=-1;hC=-1;RN.forEach((r,i)=>{r.s=S.d*RS+(i-6)*2.6;r.dg=r.tg=0;r.ls=r.s});camS=null},get dVis(){return dVis},RN,
   /* 시험용: window.__hold=1 로 멈춘 뒤 frame(dt)로 한 장씩 넘긴다 */
   frame:dt=>oneFrame(dt,dt),at,get hp(){return hp},HOFF,RS,TS,GAIT,crowd,get ph(){return ph},get rate(){return rate},set rate(v){rate=v}};
