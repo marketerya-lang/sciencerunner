@@ -384,7 +384,7 @@ body:has(#start:not(.hide)) button.sndB{display:none}
 .mf.shut>*:not(h3){display:none!important}.hrCard.mf.shut{padding:.7rem 1rem;border-width:1px}
 .tmap{display:block;width:100%;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);border-radius:.8rem}.tmap .tml{fill:none;stroke:#fbbf24;stroke-width:9;stroke-linejoin:round;stroke-linecap:round}
 /* ---- 경로 단순화 ---- */
-#infoBtn{background:none}.seg{grid-template-columns:1fr 1fr 1fr}.seg small{white-space:nowrap}.seg .cmpS{border-color:#fbbf2488;color:#fde68a}
+#infoBtn{background:none}.seg{grid-template-columns:1fr 1fr 1fr}.seg small{white-space:nowrap}.seg .cmpS{border-color:#fbbf2488;color:#fde68a}.seg #seg3d{grid-column:1/-1;border-color:#7dd3fc88;color:#bae6fd}
 #start:not(.info) .wk details.fold{display:none}.rlM:empty{min-height:0;margin:0}
 .hub.ls h3{display:flex;justify-content:space-between;align-items:baseline;gap:.8rem}.hub.ls h3 small{font-size:1.1rem;color:var(--mut);font-weight:700}
 .attH{width:100%;justify-content:center;margin:0 0 .9rem}.hub.ls .hfat{display:flex!important;align-items:center;justify-content:space-between;gap:.8rem;margin:.2rem 0 .7rem;font-size:1.15rem;color:#fca5a5}.hfat .btn{flex:none}
@@ -2457,7 +2457,7 @@ function uiSync(){
 }
 function uiBuild(){
   const seg=MO.train?'train':'race';segLast[seg]=cfg.m;
-  $('#seg').innerHTML=[['train','🏃','sgT','sgTs'],['race','🏁','sgR','sgRs']].map(([k,i,a,b])=>`<button class="${k===seg?'on':''}" data-seg="${k}" aria-pressed="${k===seg}"><b>${i} ${tx(a)}</b><small>${tx(b)}</small></button>`).join('')+`<button type="button" class="cmpS" id="campBtn"><b>🗺️ ${tx('sgC')}</b><small>${tx('sgCs',campN(),CAMP.length)}</small></button>`;$('#campBtn').onclick=()=>openCamp();
+  $('#seg').innerHTML=[['train','🏃','sgT','sgTs'],['race','🏁','sgR','sgRs']].map(([k,i,a,b])=>`<button class="${k===seg?'on':''}" data-seg="${k}" aria-pressed="${k===seg}"><b>${i} ${tx(a)}</b><small>${tx(b)}</small></button>`).join('')+`<button type="button" class="cmpS" id="campBtn"><b>🗺️ ${tx('sgC')}</b><small>${tx('sgCs',campN(),CAMP.length)}</small></button>`;$('#seg').insertAdjacentHTML('beforeend','<button type="button" class="cmpS" id="seg3d"><b>🏔️ Run in 3D</b><small>Chuncheon 5 km · beta, in Korean</small></button>');$('#seg3d').onclick=go3d;$('#campBtn').onclick=()=>openCamp();
   $('#seg').querySelectorAll('[data-seg]').forEach(b=>b.onclick=()=>{if(b.dataset.seg===seg)return;cfg.m=segLast[b.dataset.seg];applyCfg();buildStart()});
   $('#segTrain').classList.toggle('hide',seg!=='train');$('#segRace').classList.toggle('hide',seg!=='race');
   ($(SV.plan?'#planTop':'#planSlot')).appendChild($('#planBar'));
@@ -2667,7 +2667,7 @@ function homeHtml(){
   const step=(n,a,b)=>`<div class="hms"><i>${n}</i><b>${tx(a)}</b><small>${tx(b)}</small></div>`;
   let h=`<div class="hm"><h2>${tx('hmT')}</h2><div class="hmg">${step(1,'hm1','hm1d')}${step(2,'hm2','hm2d')}${step(3,'hm3','hm3d')}</div><p class="hmgoal">${tx('hmGoal',R.name,fmtT(R.goals.full*42.195))}</p></div>`;
   const fat=Math.round(rpgNow().fat),mt=metaNow(),on=srvMode()&&NET.on;
-  h+=`<div class="hub ls"><h3>${tx('lsT')}<small>${MODES[ls].name}</small></h3><p>${tx('ls_'+ls)}</p>${fat>=50?`<p class="hfat"><span>${tx('homeFat',fat)}</span><button type="button" class="btn mini" id="lsRest">${tx('goRest')}</button></p>`:''}<div class="rbtn"><button class="btn pri" id="lsGo" data-m="${ls}">${tx('lsGo')}</button><button class="btn" id="lsCamp">${tx('lsCamp')}</button></div></div>`;
+  h+=`<div class="hub ls"><h3>${tx('lsT')}<small>${MODES[ls].name}</small></h3><p>${tx('ls_'+ls)}</p>${fat>=50?`<p class="hfat"><span>${tx('homeFat',fat)}</span><button type="button" class="btn mini" id="lsRest">${tx('goRest')}</button></p>`:''}<div class="rbtn"><button class="btn pri" id="lsGo" data-m="${ls}">${tx('lsGo')}</button><button class="btn" id="lsCamp">${tx('lsCamp')}</button><button class="btn" id="ls3d">🏔️ Run in 3D</button></div></div>`;
   if(on&&mt.att!==(SV.today|0)){const t=SV.today|0,st=mt.att===t-1?mt.streak|0:0;h+=`<button type="button" class="btn gold attH" id="attH">🔥 ${tx('attBtn',STREAKREW[st%7])}</button>`}
   h+=`<div id="realBox"></div>`;
   if(srvMode()&&NET.on)h+=plqHtml();
@@ -2677,6 +2677,8 @@ function homeHtml(){
   return h;
 }
 /* 준비 화면을 거치지 않고 지금 고른 종목으로 바로 출발한다 */
+/* 3D 시험판 (game/3d): 같은 계정과 캐릭터로 달린다 */
+function go3d(){location.href='../3d/?from=en'}
 function goNow(){cfg.lock=0;uiTab='run';buildStart();$('#goBtn').click()}
 function homeBind(){homeBind0();crewCard()}
 function homeBind0(){
@@ -2684,7 +2686,7 @@ function homeBind0(){
   $('#lsGo').onclick=()=>{cfg.m=$('#lsGo').dataset.m;if(cfg.m==='10k')SV.met=1;goNow()};
   if($('#lsRest'))$('#lsRest').onclick=()=>openRest();
   {const a=$('#attH');if(a)a.onclick=()=>{a.disabled=true;metaCall('daily',{},tx('popAtt'),()=>{hubBind();homeBind()})}}
-  $('#lsCamp').onclick=()=>{setTab('run');openCamp()};
+  $('#lsCamp').onclick=()=>{setTab('run');openCamp()};$('#ls3d').onclick=go3d;
 }
 function applyHtml(){const k=MO.train?'train':cfg.m;return `<div class="apply"><b>${tx('apT')}</b><p>${tx(TXK['ap_'+k]||TXE['ap_'+k]?'ap_'+k:'ap_train')}</p><button class="btn" id="apGo">${tx('apGo')}</button></div>`}
 /* ---------- 기념패: 인증된 실제 기록으로 받는 패 (10km·하프·풀) ---------- */

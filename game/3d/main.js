@@ -12,7 +12,7 @@ let rd;
 try{rd=new T.WebGLRenderer({canvas:$('#c'),antialias:true,powerPreference:'high-performance'})}catch(e){$('#start .card').innerHTML='<h1>3D를 쓸 수 없는 기기입니다</h1><p>브라우저가 WebGL을 지원하지 않습니다. 원래 게임을 이용해 주세요.</p><a class="go2" href="../">원래 게임으로</a>';throw e}
 rd.shadowMap.enabled=true;rd.shadowMap.type=T.PCFSoftShadowMap;
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(55,1,.1,1400);
-const QS=new URLSearchParams(location.search),TK=THEMES[QS.get('t')]?QS.get('t'):'autumn',TH=THEMES[TK];
+const QS=new URLSearchParams(location.search),EN=QS.get('from')==='en',TK=THEMES[QS.get('t')]?QS.get('t'):'autumn',TH=THEMES[TK];
 /* ---------- 빛: 따뜻한 주광 + 반대쪽의 차가운 보조광. 화면 색조(가장자리·빛 번짐)도 계절마다 다르다 ---------- */
 const LOOK={autumn:{key:'#ffe6bd',fill:'#a9c2ff',ki:.76,fi:.15,hi:.57,dust:'#d8c6a4',vg:'30,20,44',warm:'255,198,128',cool:'88,128,255'},
   winter:{key:'#ffe4bd',fill:'#a4c2ff',ki:.8,fi:.16,hi:.5,dust:'#ffffff',vg:'30,44,80',warm:'255,226,190',cool:'120,170,255'},
@@ -358,7 +358,7 @@ function setV(v){if(!VN[v])return;vMode=v;dragT=0;$('#vw b').textContent=VN[v];$
 $('#vw').onclick=()=>setV(VO[(VO.indexOf(vMode)+1)%VO.length]);
 $$('.pick button').forEach(b=>b.onclick=()=>{ch=b.dataset.c;$$('.pick button').forEach(x=>x.classList.toggle('on',x===b));setHero();setCh(ch)});
 $$('.pick button').forEach(x=>x.classList.toggle('on',x.dataset.c===ch));
-$$('#themes button').forEach(b=>{b.classList.toggle('on',b.dataset.t===TK);b.onclick=()=>{if(b.dataset.t!==TK)location.search='?t='+b.dataset.t+'&c='+ch}});
+$$('#themes button').forEach(b=>{b.classList.toggle('on',b.dataset.t===TK);b.onclick=()=>{if(b.dataset.t!==TK)location.search='?t='+b.dataset.t+'&c='+ch+(EN?'&from=en':'')}});
 $('#go').onclick=$('#again').onclick=launch;$('#shp').onclick=$('#shp2').onclick=()=>shop(acct);$('#spd').onclick=()=>{rate=rate===1?2:1;$('#spd').textContent=rate+'×'};
 $('#x').onclick=()=>{mode='menu';S=null;R0=null;$('#hud').classList.add('hide');$('#start').classList.remove('hide');$('#cd').textContent=''};
 /* 글자가 아니라 자판 위치로 받는다 (한글 입력 상태·Caps Lock에서도 된다) */
@@ -385,6 +385,8 @@ function oneFrame(dt,raw){
 }
 setHero();quality(0);
 {const o=ch==='hy'?'mj':'hy';loadHero(o).then(g=>model(o,g)).catch(()=>{})}
+/* 영어판에서 왔으면 영어판으로 돌아간다 */
+if(EN)$$('a.go2').forEach(a=>a.href='../en/');
 goLab();acct();sync();
 window.__g3={TK,dress,MD,launch,A,get model(){return hero===MD[ch]},get hero(){return hero},poseRun,get S(){return S},get mode(){return mode},get q(){return q},act,setV,begin,rd,cam,scene,quality,fx:{part,conf,blob,sun,PD},
   jump(km,v){while(S.d<km*1000&&!S.over){S.ev.length=0;SIM.step(S)}if(v)setV(v);dVis=prevD=S.d;acc=0;stG=0;vS=0;runT=stT=99;hG=S.grade;hA=-1;hC=-1;RN.forEach((r,i)=>{r.s=S.d*RS+(i-6)*2.6;r.dg=r.tg=0;r.ls=r.s});camS=null},get dVis(){return dVis},RN,
