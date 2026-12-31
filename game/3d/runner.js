@@ -112,15 +112,25 @@ export function makeHero(ch,bib){
   return B;
 }
 /* Blender로 만든 모델(models/*.glb)을 이 게임의 뼈대에 연결한다. 만들 때의 기본 자세: 팔 28°, 다리 3.5° 벌림 */
+/* 만화 재질: 그늘과 패인 곳(AO, 색 그림의 알파)에 펜 빗금, 검은 옷에는 밝은 빗금, 윤곽 쪽에 가는 빛 */
 const HATCH=s=>{s.fragmentShader=s.fragmentShader.replace('#include <dithering_fragment>',`#include <dithering_fragment>
-  float lm=dot(outgoingLight,vec3(.333))/max(.04,dot(diffuseColor.rgb,vec3(.333)));
-  float hl=smoothstep(.55,.95,sin((gl_FragCoord.x+gl_FragCoord.y)*1.15));
-  gl_FragColor.rgb*=1.-.34*hl*(1.-smoothstep(.80,.86,lm))*step(.45,dot(diffuseColor.rgb,vec3(.333)));`)};
+  float ao=diffuseColor.a,lu=dot(diffuseColor.rgb,vec3(.333));
+  float lm=dot(outgoingLight,vec3(.333))/max(.04,lu);
+  vec2 fc=gl_FragCoord.xy;
+  float h1=smoothstep(.5,.95,sin((fc.x+fc.y)*1.15)),h2=smoothstep(.6,.95,sin((fc.x-fc.y)*1.15));
+  float sh=1.-smoothstep(.80,.86,lm),cav=1.-smoothstep(.38,.66,ao),deep=1.-smoothstep(.18,.42,ao);
+  float lite=step(.42,lu);
+  gl_FragColor.rgb*=1.-lite*(.36*h1*max(sh,cav)+.3*h2*max(deep,sh*cav));
+  gl_FragColor.rgb*=mix(.74,1.,smoothstep(.08,.5,ao));
+  float rim=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),3.);
+  gl_FragColor.rgb+=(1.-lite)*(.2*h1*smoothstep(.9,1.,lm)*smoothstep(.5,.8,ao)+.34*rim)+lite*.1*rim*smoothstep(.86,1.,lm);
+  gl_FragColor.a=1.;`)};
 const gl={};
 export function loadHero(ch){
-  return gl[ch]||(gl[ch]=Promise.all([new Promise((ok,no)=>new T.GLTFLoader().load('models/'+ch+'.glb?v=1',ok,null,no)),fetch('models/'+ch+'.json?v=1').then(r=>r.json())]).catch(e=>{gl[ch]=null;throw e}));
+  const tx=u=>new Promise((ok,no)=>new T.TextureLoader().load('models/'+ch+u+'?v=2',t=>{t.flipY=false;t.anisotropy=4;ok(t)},null,no));
+  return gl[ch]||(gl[ch]=Promise.all([new Promise((ok,no)=>new T.GLTFLoader().load('models/'+ch+'.glb?v=2',ok,null,no)),fetch('models/'+ch+'.json?v=2').then(r=>r.json()),tx('_c.webp'),tx('_n.webp')]).catch(e=>{gl[ch]=null;throw e}));
 }
-export function makeModel([g,{P,J}]){
+export function makeModel([g,{P,J},tc,tn]){
   const root=new T.Object3D(),B={root,len:[J.th,J.sh,P.footL[1]]},b=(n,p,x,y,z)=>{const o=new T.Bone();o.position.set(x,y,z);p.add(o);B[n]=o;return o},d=(a,c)=>P[a].map((v,i)=>v-P[c][i]);
   b('hips',root,...P.hips);b('spine',B.hips,...d('spine','hips'));b('head',B.spine,...d('head','spine'));
   for(const [S,s] of [['L',1],['R',-1]]){
@@ -130,13 +140,14 @@ export function makeModel([g,{P,J}]){
   root.updateMatrixWorld(true);
   const inv={};for(const n in B)if(B[n].isBone)inv[n]=B[n].matrixWorld.clone().invert();
   const ms=[];g.scene.traverse(o=>{if(o.isSkinnedMesh)ms.push(o)});
-  const ink=new T.MeshBasicMaterial({color:0x14110f,side:T.BackSide,skinning:true});ink.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position+normal*.0052;')};
+  const ink=new T.MeshBasicMaterial({color:0x14110f,side:T.BackSide,skinning:true});ink.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position+normal*.0042;')};
   B.lines=[];
   for(const o of ms){
-    const c=o.material,n=c.name,m=new T.MeshToonMaterial({color:c.color.clone().convertLinearToSRGB(),map:c.map||null,gradientMap:toonGrad(),skinning:true});if(c.map)c.map.encoding=T.LinearEncoding;m.onBeforeCompile=HATCH;
+    const c=o.material,n=c.name,m=n==='main'?new T.MeshToonMaterial({map:tc,normalMap:tn,normalScale:new T.Vector2(1,-1),gradientMap:toonGrad(),skinning:true})
+      :new T.MeshToonMaterial({color:c.color.clone().convertLinearToSRGB(),map:c.map||null,gradientMap:toonGrad(),skinning:true});if(c.map)c.map.encoding=T.LinearEncoding;m.onBeforeCompile=HATCH;
     const bs=o.skeleton.bones.map(q=>B[q.name]),sk=new T.Skeleton(bs,o.skeleton.bones.map(q=>inv[q.name]));
     const add=(mt,sh)=>{const q=new T.SkinnedMesh(o.geometry,mt);q.frustumCulled=false;q.castShadow=sh;root.add(q);q.bind(sk,new T.Matrix4());return q};
-    add(m,true);if(!/^(ink|bib|face|acc|col)$/.test(n))B.lines.push(add(ink,false));
+    add(m,true);if(n!=='bib')B.lines.push(add(ink,false));
   }
   for(const S of ['L','R']){B['foot'+S].rotation.z=0}
   return B;

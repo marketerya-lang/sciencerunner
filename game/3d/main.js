@@ -1,7 +1,7 @@
 /* 춘천 3D 시험판. 달리기 계산(페이스·에너지·수분·근육 부담)은 원래 게임의 sim.js를 그대로 쓴다 */
 import SIM from '../sim.js';
 import {build,at,gy,elev,RS,VS,LAKE,label,FONT} from './world.js?v=1';
-import {makeHero,makeModel,loadHero,Crowd,poseRun,poseCheer} from './runner.js?v=2';
+import {makeHero,makeModel,loadHero,Crowd,poseRun,poseCheer} from './runner.js?v=3';
 const T=window.THREE,$=s=>document.querySelector(s),clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const fmt=t=>{t=Math.max(0,Math.round(t));const h=t/3600|0,m=(t%3600)/60|0,s=String(t%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+s:m+':'+s};
 let rd;
