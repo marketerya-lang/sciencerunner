@@ -2984,7 +2984,7 @@ function boxOpen(){
     return api('state').then(s=>{setPlayer(s.player);if(typeof hubBind==='function')hubBind()},()=>{});
   },e=>{big.className='bxbig';msg.textContent=e&&e.error==='poor'?bxt('poor',BOX?Math.max(1,BOX.cost-SV.coins):150):bxt('err')}).then(()=>{
     bxBusy=false;const g=$('#bxGo');if(g){g.disabled=false;if(!bxAvail()&&bxKind){bxKind='';const w=$('.bxw');if(w)w.classList.remove('prem');const hh=$('#bxH');if(hh)hh.textContent=bxt('t');const ob=$('#bxOddsBox');if(ob)ob.innerHTML=boxOdds()}g.textContent=bxAvail()||(BOX&&BOX.free>0)?boxBtnTxt():bxt('again')+' · '+bxt('cost',BOX?BOX.cost:150)}
-    const c=$('#bxCoin');if(c)c.textContent='🪙 '+SV.coins;boxCard()});
+    const c=$('#bxCoin');if(c)c.textContent='🪙 '+SV.coins;boxCard();boxEndSync()});
 }
 /* ---------- 실제 러닝 상자 · 크루: 실제로 달린 사람과 크루가 더 좋은 상자를 받는다 (서버 marathon-box가 결정) ---------- */
 Object.assign(BXT,EN_?{rbT:'⌚ Real-run box',rbD:'Verify a real run to get a premium box (up to 2 a day). No small prizes, 40% gear.',rbOpen:'Open real-run box · {0}',cbOpen:'Open crew box',kreal:'Real-run box',kcrew:'Crew box',premT:'Premium odds (real-run and crew boxes)',
@@ -3022,11 +3022,13 @@ function crewCard(){
   {const b=$('#crRank');if(b)b.onclick=()=>boxApi('crew_rank').then(j=>{$('#crRankBox').innerHTML=`<div class="crM" style="margin-top:.6rem"><b>${bxt('cRankT')}</b>${j.rank.length?j.rank.map((r,i)=>`<p${r.name===cr.name?' class="me"':''}><span>${i+1}. ${bxEsc(r.name)} <small>(${bxt('cMem',r.n)})</small></span><i>${r.km} km</i></p>`).join(''):`<p>${bxt('cNone')}</p>`}</div>`},()=>{})}
 }
 /* 결과 화면: 완주 상자가 생겼으면 바로 열 수 있게 */
+/* 남은 무료 상자 수를 결과 화면 버튼에 맞춘다 (다 쓰면 표시와 흔들림을 없앤다) */
+function boxEndSync(){const b=$('#bxEnd');if(!b||!BOX)return;const n=BOX.free|0;b.textContent=bxt('end')+(n>0?' · '+bxt('free',n):'');b.classList.toggle('on',n>0)}
 function boxEnd(){
   if(!srvMode()||!NET.on)return;const card=$('#endCard');if(!card||$('#bxEnd'))return;
   const b=document.createElement('button');b.type='button';b.id='bxEnd';b.className='btn bxe';b.textContent=bxt('end');b.onclick=()=>boxShow();
   const ag=$('#againBtn');(ag&&ag.parentNode?ag.parentNode:card).appendChild(b);
-  setTimeout(()=>boxLoad().then(x=>{if(x&&x.free>0&&b.isConnected){b.textContent=bxt('end')+' · '+bxt('free',x.free);b.classList.add('on')}}),2500);
+  setTimeout(()=>boxLoad().then(boxEndSync),2500);
 }
 function buildStart(){
   cfg.lock=0;applyCfg();
