@@ -128,6 +128,7 @@ const fr=x=>x-Math.floor(x),cl=(x,a,b)=>Math.min(b,Math.max(a,x));
    - 뜬 발: 뒤꿈치를 엉덩이 쪽으로 접어 올렸다가 무릎을 앞으로 끌고 나와, 몸 바로 앞에 살짝 굽힌 무릎으로 내려놓는다
    - 무릎은 언제나 정면을 향한다. 골반 높이는 디딘 다리의 무릎 굽힘이 정하고, 두 발이 다 뜬 동안은 부드럽게 떠올랐다 내려온다
    뼈의 회전을 통째로 정하므로 모델의 기본 자세(다리를 벌려 만든 각도)가 달라져도 결과가 같다 */
+const DMIN=.05,DMAX=.46,FLY=.03;
 const TZ=.185,HZ=.07; /* 코드로 만든 신발: 발목에서 발끝·뒤꿈치까지 */
 /* 신발 밑창의 옆모습: 발목을 기준으로 뒤꿈치에서 발끝까지 아래쪽 윤곽을 볼록하게 이은 점들(z 앞뒤, y 높이).
    발이 기울면 이 윤곽이 땅 위를 구르므로 어떤 신발이든 밑창이 땅에 꼭 닿고 파고들지 않는다. 모델에서는 makeModel이 재어 둔다(B.sole) */
@@ -143,7 +144,7 @@ let SKI=0;
 function sup(pt){const S=G.S,c=Math.cos(pt),s=Math.sin(pt);let m=-9;for(let i=0;i<S.n;i++){const h=S.z[i]*s-S.y[i]*c;if(h>m){m=h;SKI=i}}return m}
 /* 뜬 발의 길: [때(0 = 땅을 떠남, 1 = 닿음), 앞뒤(보폭 1 기준 m), 높이(m)] */
 const SWK=[[0,0,0],[.1,-.41,.17],[.21,-.435,.27],[.33,-.37,.33],[.46,-.26,.31],[.61,-.09,.2],[.78,.11,.105],[.9,.185,.066],[1,0,0]],SWN=SWK.length;
-const G={},ft={z:0,y:0,pt:0},fa={z:0,y:0,pt:0},pv={x:0,ry:0,rz:0},lg={x:0,y:0,z:0,pt:0,g:0,an:0,kn:0};
+export const GAIT={};const G=GAIT,ft={z:0,y:0,pt:0},fa={z:0,y:0,pt:0},pv={x:0,ry:0,rz:0},lg={x:0,y:0,z:0,pt:0,g:0,an:0,kn:0};
 /* 디딘 발: u = 0(닿음)~1(떠남). 발목 자리와 발바닥 기울기(+ = 발끝이 아래) */
 function stance(u,o){
   const g=G.z0-G.tr*u,pt=u<G.u0?G.p0*(1-u/G.u0)*(1-u/G.u0):u>G.u1?G.p1*Math.pow((u-G.u1)/(1-G.u1),1.7):0,S=G.S;
@@ -162,6 +163,8 @@ function swing(w,o){
 }
 /* 골반: 디딘 쪽으로 조금 실리고, 뜬 쪽 골반이 살짝 내려가며, 앞으로 나가는 다리 쪽이 앞으로 돈다 */
 function pelvis(p,o){const cs=Math.cos(PI2*(p-G.D*.42)),cy=Math.cos(PI2*(p-.3));o.x=G.sx*cs;o.rz=G.rl*cs;o.ry=G.yw*cy;o.cy=cy;return o}
+/* 두 발이 다 떠 있는 동안 0 → 1 → 0 (포물선). q = 주기 안에서의 때 */
+const arc=q=>{const h=q<.5?q:q-.5;if(h<=G.D)return 0;const t=(h-G.D)/(.5-G.D);return 4*t*(1-t)};
 /* 한 다리(s = 1 왼쪽, -1 오른쪽)의 발목 목표 */
 function leg(q,s,o){
   if(q<G.D){const u=q/G.D;stance(u,ft);o.x=s*G.sw;o.g=1;o.an=0;
@@ -170,7 +173,7 @@ function leg(q,s,o){
     /* 뜬 발의 기울기는 정강이를 따라 스스로 부드럽게 변하고(양 끝에서만 디딘 발의 기울기와 이어진다), 땅과의 틈(2cm)은 기울기를 꺾지 않고 발목을 들어 지킨다 */
     ft.pt=mix(G.p1,G.p0,sm(.1,.7,w));o.c=.02*e*G.run;o.e=.03*e*G.run;
     o.x=s*mix(G.sw,G.so,sm(0,.3,w)*(1-sm(.62,1,w)));o.g=Math.max(1-sm(0,.3,w),sm(.76,1,w));o.an=mix(G.a1,G.a0,sm(.05,.6,w));o.kn=-1}
-  o.y=ft.y;o.z=ft.z;o.pt=ft.pt;return o;
+  o.z=ft.z;o.y=ft.y+(q<.5?G.fa:G.fa+G.fk)*arc(q);o.pt=ft.pt;return o;
 }
 /* 엉덩관절이 골반 뼈 원점에서 얼마나 떨어져 있는지 (골반의 회전을 반영) */
 function hipOff(s,pv,o){
@@ -182,8 +185,8 @@ function hipOff(s,pv,o){
 const hoT={x:0,y:0,z:0};
 function standY(p){
   const h=fr(p),s=h<.5?1:-1,q=h<.5?h:h-.5;pelvis(p,pv);leg(q,s,lg);hipOff(s,pv,hoT);
-  const dx=lg.x-pv.x-hoT.x,dz=lg.z-hoT.z,D2=G.l1*G.l1+G.l2*G.l2+2*G.l1*G.l2*Math.cos(lg.kn);
-  return lg.y+Math.sqrt(Math.max(.01,D2-dx*dx-dz*dz))-hoT.y;
+  const dx=lg.x-pv.x-hoT.x,dz=lg.z-G.sl*lg.y-hoT.z,D2=G.l1*G.l1+G.l2*G.l2+2*G.l1*G.l2*Math.cos(lg.kn);
+  return lg.y+G.sl*lg.z+Math.sqrt(Math.max(.01,D2-dx*dx-dz*dz))-hoT.y;
 }
 function hipY(p,fly){
   const q=fr(p*2)/2;if(q<G.D)return standY(p);
@@ -220,7 +223,7 @@ function armFit(B,s,f){
   for(let i=0;i<8;i++){const md=(lo+hi)/2;if(worst(md)>0)lo=md;else hi=md}
   return hi;
 }
-/* o: {p 주기(한 주기 = 두 걸음), amp 보폭 크기, lean 앞기울기(도), tired 0~1, hy 묵직한 체형, fly 더 떠오르는 높이, grade 경사(%), quick 잔발(-1 큰 보폭 ~ 1 잔발),
+/* o: {p 주기(한 주기 = 두 걸음), amp 보폭 크기, lean 앞기울기(도), tired 0~1, hy 묵직한 체형, fly 더 떠오르는 높이, grade 경사(%), quick 잔발(-1 큰 보폭 ~ 1 잔발), slope 발밑 길의 기울기(앞으로 1m에 오르는 높이. 발이 비탈면을 따라 놓인다), cyc 한 주기 동안 나아가는 거리(m, 주면 디딘 발이 땅에 붙는다),
    off 오른 다리가 왼 다리보다 앞선 정도(기본 .5 = 번갈아. 출발 자세처럼 두 발을 다 땅에 둘 때 쓴다), sit 무릎을 굽혀 골반을 낮추는 높이(m),
    sx·sr 골반을 옆으로 옮기고 기울이는 정도(서서 몸을 흔들 때. 발은 제자리에 붙어 있다)} */
 export function poseRun(B,o){
@@ -229,10 +232,11 @@ export function poseRun(B,o){
   const l1=N[0],l2=N[1],ls=(l1+l2)/.82,tp=B.thighL.position,hw=Math.abs(tp.x);
   /* ----- 걸음의 모양 ----- */
   G.S=B.sole||sole0(N[2]);const fh=G.S.fh;
-  G.run=run;G.l1=l1;G.l2=l2;G.fh=fh;G.hw=hw;G.hy=tp.y;
+  G.sl=(o.slope||0)*run;G.sa=Math.atan(G.sl);G.run=run; /* 비탈: 발 자리는 비탈면을 기준으로 정하고(lg.y·pt), 마지막에 길의 기울기만큼 돌려 놓는다 */
+  G.l1=l1;G.l2=l2;G.fh=fh;G.hw=hw;G.hy=tp.y;
   G.D=cl(.37+.035*hv+.05*ti+.04*up-.03*(A-1)+.012*qk,.3,.45)*run+.42*(1-run);     /* 한 발이 땅에 닿아 있는 비율 */
   G.L=A*ls*(1-.08*ti)*(1-.1*up)*(1+.05*dn);                                         /* 보폭 */
-  G.z0=(.17-.05*up+.03*dn-.02*ti-.015*hv)*G.L;G.tr=.7*G.L;                                /* 닿는 자리(골반보다 앞), 디디는 동안 뒤로 가는 거리(아래에서 다시 맞춘다) */
+  G.z0=(.19-.05*up+.03*dn-.02*ti-.015*hv)*G.L;G.tr=.7*G.L;                                /* 닿는 자리(골반보다 앞), 디디는 동안 뒤로 가는 거리(아래에서 다시 맞춘다) */
   G.p0=(-5+10*up-7*dn-3*ti+2*hv)*R*run;G.p1=(48-10*ti-4*hv)*R*run*cl(1.4*A-.4,.2,1.08);G.u0=.16;G.u1=.42; /* 닿을 때·뗄 때 발바닥 기울기 */
   /* 디딘 무릎 굽힘: 닿을 때(13° 아래로는 펴지 않는다), 가장 깊을 때, 뗄 때(뒤로 길게 뻗어 민다) */
   G.k0=mix(5,Math.max(13.5,15+10*up-5*dn+2*qk),run)*R;G.km=mix(7,41+8*(A-1)+3*dn+3*hv-2*qk-4*ti,run)*R;G.k1=mix(6,23-22*cl(A-1,-.2,.2)+5*ti+3*up+2*qk+2*hv,run)*R;G.um=.4;
@@ -245,27 +249,43 @@ export function poseRun(B,o){
   const L=o.lean+st.l*run+ti*3;G.px=L*.42*R;
   /* 발이 땅을 떠나는 자리: 그때 골반이 닿을 때보다 조금만 높도록(나머지는 공중에서 떠오른다) 뻗은 다리가 닿는 데까지 뒤로 보낸다 */
   {const yc=standY(0),pT=G.D-1e-5;pelvis(pT,pv);leg(pT,1,lg);hipOff(1,pv,hoT);
-    const dx=lg.x-pv.x-hoT.x,h=yc+ls*(.012+.012*cl((A-.86)/.3,0,1))*run*(1-.3*ti)+hoT.y-lg.y;
-    G.tr+=lg.z-hoT.z+Math.sqrt(Math.max(0,l1*l1+l2*l2+2*l1*l2*Math.cos(G.k1)-h*h-dx*dx))}
+    const dx=lg.x-pv.x-hoT.x,h=yc+ls*(.012+.012*cl((A-.86)/.3,0,1))*run*(1-.3*ti)+hoT.y-lg.y-G.sl*lg.z;
+    const C=G.tr+lg.z-hoT.z,rc=k=>Math.sqrt(Math.max(0,l1*l1+l2*l2+2*l1*l2*Math.cos(k)-h*h-dx*dx));let tr=C+rc(G.k1);
+    /* 나아가는 거리에 견주어 디디는 거리가 짧으면(오르막·지쳤을 때 걸음이 작아지는데 빠르기는 그만큼 줄지 않을 때) 껑충 뜨지 않도록, 뗄 때 다리를 조금 더 펴서 뒤로 길게 밀고 모자라면 조금 더 앞에 딛는다.
+       한 발이 땅에 닿아 있는 비율이 오르막이나 지쳤을 때 더 길어진다(실제 달리기와 같다) */
+    if(o.cyc>0&&run>0){const want=(.295+.03*up+.03*ti)*o.cyc;
+      if(tr<want){const kl=12*R*run;if(G.k1>kl){const q=want-C,ck=(q*q+h*h+dx*dx-l1*l1-l2*l2)/(2*l1*l2);G.k1=q>0&&ck<Math.cos(kl)?Math.min(G.k1,Math.acos(cl(ck,-1,1))):kl;tr=C+rc(G.k1)}
+        if(tr<want){const dz=Math.min(want-tr,.03*G.L);G.z0+=dz;tr+=dz}}}
+    G.tr=tr}
+  /* 발 미끄럼 없애기: cyc = 한 주기(두 걸음) 동안 몸이 실제로 나아가는 거리(m). 디딘 발이 뒤로 가는 빠르기(G.tr/G.D)를 몸이 나아가는 빠르기와 똑같이 맞춘다.
+     다리가 닿는 거리(G.tr)는 그대로 두고 땅에 닿아 있는 비율을 줄여 공중에 떠 있는 시간으로 나머지를 메운다. 너무 느려 두 발이 겹칠 때만 디디는 거리를 줄인다 */
+  if(o.cyc>0){let D=G.tr/o.cyc;if(D>DMAX){const k=DMAX*o.cyc/G.tr;G.tr*=k;G.z0*=k;D=DMAX}const D0=G.D;G.D=Math.max(D,DMIN);
+    /* 두 발이 다 떠 있는 동안 몸 전체가 포물선으로 조금 떠오른다(실제로 2~3cm): 발도 골반과 함께 올라갔다가 위에서 내려와 닿는다. 떠 있는 시간이 길수록(배속) 조금 더 */
+    G.fa=ls*FLY*run*sm(.1,.32,.5-G.D);G.fk=G.fa*1.2}else G.fa=G.fk=0; /* fk: 내디딜 다리는 무릎을 더 들어 올렸다가 내려 딛는다 */
   stance(1,fa);G.sz=fa.z;G.sy=fa.y;stance(.985,ft);const kd=(1-G.D)/G.D;G.svz=(fa.z-ft.z)/.015*kd;G.svy=(fa.y-ft.y)/.015*kd;
   stance(0,fa);G.cz=fa.z;G.cy=fa.y;stance(.015,ft);G.cvz=(ft.z-fa.z)/.015*kd;G.cvy=(ft.y-fa.y)/.015*kd-.55*run*ls; /* 발은 위에서 내려와 닿는다 */
   /* ----- 골반: 위아래 움직임은 다리 길이에 맞춰 6~9cm 안에 둔다(오르막과 잔발은 더 작게, 큰 보폭은 조금 더 크게) ----- */
   const fly=(cl(.07*(A-.86),0,.022)*st.b+(o.fly||0)*.2)*ls*run*(1-.6*ti)*(1-.8*up)*(1-.4*dn)*(1-.3*hv);
   let y=hipY(p0,fly);
   if(run>0){let lo=9,hi=-9;for(let i=0;i<16;i++){const v=hipY(i/32+.011,fly);if(v<lo)lo=v;if(v>hi)hi=v}
-    const cap=ls*(.08+.006*Math.max(0,-qk))*(1-.12*up)*(.9+.1*st.b);if(hi-lo>cap)y=lo+(Math.max(y,lo)-lo)*cap/(hi-lo)+Math.min(y-lo,0)}
-  y-=o.sit||0;
+    const cap=ls*(.08+.006*Math.max(0,-qk))*(1-.12*up)*(.9+.1*st.b)-G.fa*.3;if(hi-lo>cap)y=lo+(Math.max(y,lo)-lo)*cap/(hi-lo)+Math.min(y-lo,0)}
+  y+=G.fa*.3*arc(fr(p0));y-=o.sit||0;
   pelvis(p0,pv);if(o.sx){pv.x+=o.sx;pv.rz+=o.sr||0}const roll=pv.rz,yaw=pv.ry;
   B.hips.position.set(pv.x,y,0);B.hips.rotation.set(G.px,yaw,roll);
   const hm=B.hips.matrix;B.hips.updateMatrix();const he=hm.elements;
   /* ----- 다리 ----- */
   const dmax=Math.sqrt(l1*l1+l2*l2+2*l1*l2*Math.cos(mix(3,9,run)*R)),dmin=Math.sqrt(l1*l1+l2*l2+2*l1*l2*Math.cos(128*R));
   const loc=(ax,ay,az,i)=>he[i]*ax+he[i+1]*ay+he[i+2]*az;
+  /* 디딘 발을 땅에 못 박기: 보폭·경사·빠르기가 걸음 도중에 바뀌어도, 한번 디딘 발은 몸이 나아간 만큼만 뒤로 간다. 어긋난 만큼(K.e)은 발이 뜬 뒤 서서히 푼다 */
+  const lock=o.cyc>0&&run>0,dp=lock?p0-B._fp:0,K0=lock?B._fk||(B._fk={L:{g:0,e:0,on:0},R:{g:0,e:0,on:0}}):null,cont=dp>=0&&dp<.25;if(lock)B._fp=p0;
   for(const [S,off,s] of SIDES){
-    leg(fr(p0+(s<0&&o.off!=null?o.off:off)),s,lg);hipOff(s,pv,hoL);
+    const q=fr(p0+(s<0&&o.off!=null?o.off:off));leg(q,s,lg);hipOff(s,pv,hoL);
+    if(lock){const K=K0[S];
+      if(q<G.D){const gn=G.z0-G.tr*q/G.D;if(K.on&&cont){K.g-=dp*o.cyc;K.e=cl(K.g-gn,-.05,.05);K.g=gn+K.e}else{K.g=gn;K.e=0}K.on=1;lg.z+=K.e}
+      else{if(!cont)K.e=0;K.on=0;lg.z+=K.e*(1-sm(0,.3,(q-G.D)/(1-G.D)))}}
     let ty=lg.y,pt=lg.pt,Xx,Xy,Xz,Yx,Yy,Yz,Zx,Zy,Zz,Sx,Sy,Sz,Ux,Uy,Uz,kn;
     for(let it=0;;it++){
-      let dx=lg.x-pv.x-hoL.x,dy=ty-y-hoL.y,dz=lg.z-hoL.z,D=Math.sqrt(dx*dx+dy*dy+dz*dz);dx/=D;dy/=D;dz/=D;D=cl(D,dmin,dmax);
+      let dx=lg.x-pv.x-hoL.x,dy=ty+G.sl*lg.z-y-hoL.y,dz=lg.z-G.sl*ty-hoL.z,D=Math.sqrt(dx*dx+dy*dy+dz*dz);dx/=D;dy/=D;dz/=D;D=cl(D,dmin,dmax);
       /* 무릎 축 = 정면과 다리 방향에 수직. 무릎이 늘 정면으로 굽는다 */
       const kq=s*3*R*run,fx=Math.sin(kq),fz=Math.cos(kq);Xx=-fz*dy;Xy=fz*dx-fx*dz;Xz=fx*dy;const xl=Math.sqrt(Xx*Xx+Xy*Xy+Xz*Xz);Xx/=xl;Xy/=xl;Xz/=xl;
       const wx=dy*Xz-dz*Xy,wy=dz*Xx-dx*Xz,wz=dx*Xy-dy*Xx,ca=cl((l1*l1+D*D-l2*l2)/(2*l1*D),-1,1),sa=Math.sqrt(1-ca*ca);
@@ -274,14 +294,14 @@ export function poseRun(B,o){
       const ck=Math.cos(kn),sk=Math.sin(kn);Sx=Yx*ck+Zx*sk;Sy=Yy*ck+Zy*sk;Sz=Yz*ck+Zz*sk;Ux=-Yx*sk+Zx*ck;Uy=-Yy*sk+Zy*ck;Uz=-Yz*sk+Zz*ck;
       if(lg.g>=1)break;
       /* 뜬 발: 정강이를 따라 힘을 뺀 기울기. 그 기울기에서 발끝·뒤꿈치가 땅에서 떨어져 있도록 발목 높이를 부드럽게 올려 다시 푼다 */
-      pt=mix(Math.atan2(Sz,Sy)+lg.an,lg.pt,Math.max(lg.g,1-run));if(it===5)break;
+      pt=mix(Math.atan2(Sz,Sy)+G.sa+lg.an,lg.pt,Math.max(lg.g,1-run));if(it===5)break;
       const need=sup(pt)+lg.c,t2=.5*(lg.y+need+Math.sqrt((lg.y-need)*(lg.y-need)+lg.e*lg.e));if(Math.abs(t2-ty)<3e-4)break;ty=t2;
     }
     /* 골반 기준으로 바꿔 넓적다리에 적용 (he = 골반의 회전) */
     mA.set(loc(Xx,Xy,Xz,0),loc(Yx,Yy,Yz,0),loc(Zx,Zy,Zz,0),0,loc(Xx,Xy,Xz,4),loc(Yx,Yy,Yz,4),loc(Zx,Zy,Zz,4),0,loc(Xx,Xy,Xz,8),loc(Yx,Yy,Yz,8),loc(Zx,Zy,Zz,8),0,0,0,0,1);
     B['thigh'+S].quaternion.setFromRotationMatrix(mA);B['shin'+S].rotation.set(kn,0,0);
     /* 발: 발끝은 늘 6° 바깥. 땅에 닿아 있을 때는 땅 기준으로 구른다 */
-    const to=s*6*R,ct=Math.cos(to),sn=Math.sin(to),cp=Math.cos(pt),sp=Math.sin(pt),F=[ct,0,-sn,sp*sn,cp,sp*ct,cp*sn,-sp,cp*ct];
+    const to=s*6*R,ct=Math.cos(to),sn=Math.sin(to),cp=Math.cos(pt-G.sa),sp=Math.sin(pt-G.sa),F=[ct,0,-sn,sp*sn,cp,sp*ct,cp*sn,-sp,cp*ct];
     const dt=(ax,ay,az,j)=>ax*F[j]+ay*F[j+1]+az*F[j+2];
     mA.set(dt(Xx,Xy,Xz,0),dt(Xx,Xy,Xz,3),dt(Xx,Xy,Xz,6),0,dt(Sx,Sy,Sz,0),dt(Sx,Sy,Sz,3),dt(Sx,Sy,Sz,6),0,dt(Ux,Uy,Uz,0),dt(Ux,Uy,Uz,3),dt(Ux,Uy,Uz,6),0,0,0,0,1);
     B['foot'+S].quaternion.setFromRotationMatrix(mA);
@@ -353,6 +373,49 @@ export function blend(B,key,dt,dur=.32){
     for(let i=0;i<BL.length;i++){const b=B[BL[i]];tq.copy(b.quaternion);b.quaternion.copy(P.s[i]).slerp(tq,e)}
     B.hips.position.y=mix(P.sy,B.hips.position.y,e);B.hips.position.x=mix(P.sx,B.hips.position.x,e)}
   for(let i=0;i<BL.length;i++)P.q[i].copy(B[BL[i]].quaternion);P.y=B.hips.position.y;P.x=B.hips.position.x;
+}
+/* 디딘 발을 길 위에 못 박기 (자세를 잡고 blend까지 끝난 뒤에 부른다). 밑창이 땅에 닿아 있는 동안에는 그 닿은 자리를 길 위의 한 점에 묶어 두고,
+   몸이 움직이거나 자세가 바뀌어도(달리기 ↔ 서기·응원·준비, 보폭이 바뀔 때) 다리를 다시 풀어 발이 그 자리에 있게 한다. 발이 뜨면 풀고, 어긋나 있던 만큼은 공중에서 서서히 없앤다.
+   다리가 닿지 않을 만큼 멀어지면(순간 이동, 아주 느린 화면의 배속) 발을 땅에서 살짝 떼어 끌리지 않게 한다. slope = 발밑 길의 기울기 */
+const pH=new T.Vector3(),pV=new T.Vector3(),pU=new T.Vector3(),pC=new T.Vector3(),pW=new T.Vector3(),qH=new T.Quaternion(),qT=new T.Quaternion(),qF=new T.Quaternion(),qA=new T.Quaternion();
+export function pinFeet(B,dt,slope=0){
+  const S=B.sole||sole0((B.len||LEN)[2]),r=B.root,sc=r.scale.x,h=r.rotation.y,ch=Math.cos(h),sh=Math.sin(h),rp=r.position;
+  const P=B._pin||(B._pin={L:{m:0,gx:0,gz:0,ex:0,ez:0,t:0},R:{m:0,gx:0,gz:0,ex:0,ez:0,t:0}}),hin=.016/sc,hout=.024/sc,cap=.12/sc,dec=Math.exp(-dt*14);
+  qH.copy(B.hips.quaternion);
+  for(const [L] of SIDES){
+    const K=P[L],th=B['thigh'+L],sn=B['shin'+L],ft=B['foot'+L],k1=sn.position,k2=ft.position;
+    pH.copy(th.position).applyQuaternion(qH).add(B.hips.position);qT.copy(qH).multiply(th.quaternion);
+    pU.copy(k2).applyQuaternion(sn.quaternion).add(k1);pV.copy(pU).applyQuaternion(qT);
+    qF.copy(qT).multiply(sn.quaternion).multiply(ft.quaternion);
+    /* 지금 땅에 가장 가까운 밑창 점 */
+    let lo=0,hm=9,cx=0,cz=0;
+    for(let i=0;i<S.n;i++){pC.set(0,S.y[i],S.z[i]).applyQuaternion(qF);const z=pH.z+pV.z+pC.z,hh=pH.y+pV.y+pC.y-slope*z;if(hh<hm){hm=hh;lo=i;cx=pH.x+pV.x+pC.x;cz=z}}
+    pC.set(0,0,1).applyQuaternion(qF);let fx=pC.x,fz=pC.z;const fl=Math.hypot(fx,fz)||1,a=S.a[lo];fx/=fl;fz/=fl;
+    let dx=0,dz=0,lift=0;
+    if(K.m===1){
+      /* 묶어 둔 자리(길 위의 점)를 지금의 몸 기준으로 옮겨, 밑창이 굴러간 길이만큼 더한다 */
+      const wx=K.gx-rp.x,wz=K.gz-rp.z;dx=(wx*ch-wz*sh)/sc+fx*a-cx;dz=(wx*sh+wz*ch)/sc+fz*a-cz;
+      if(dx*dx+dz*dz>cap*cap){K.m=hm>hout?0:2;K.t=0;K.ex=K.ez=0;dx=dz=0}
+      else if(hm>hout){K.m=0;K.ex=dx;K.ez=dz}
+    }
+    if(K.m===0){K.ex*=dec;K.ez*=dec;dx=K.ex;dz=K.ez;
+      if(hm<hin){K.m=1;const lx=cx+dx-fx*a,lz=cz+dz-fz*a;K.gx=rp.x+(lx*ch+lz*sh)*sc;K.gz=rp.z+(-lx*sh+lz*ch)*sc}}
+    else if(K.m===2){K.t+=dt;if(hm>hout||K.t>.15)K.m=0;else lift=hout-hm+.003}
+    if(hm+lift<0)lift=-hm; /* 어떤 자세에서도 밑창이 땅을 파고들지 않는다 */
+    if(dx*dx+dz*dz+lift*lift<1e-10)continue;
+    /* 발목을 (dx, dz)만큼 옮기도록 무릎 각도와 넓적다리 방향을 다시 푼다. 발의 방향은 그대로 둔다 */
+    const Pc=k1.y*k2.y+k1.z*k2.z,Qc=k1.z*k2.y-k1.y*k2.z,R0=Math.hypot(Pc,Qc),M0=(k1.lengthSq()+k2.lengthSq())/2+k1.x*k2.x;
+    pW.set(pV.x+dx,pV.y+slope*dz+lift,pV.z+dz);
+    /* 다리를 다 펴도 닿지 않으면 묶은 것을 풀고 발을 뗀다 */
+    if(K.m===1&&pW.lengthSq()/2-M0>R0*.9995){K.m=2;K.t=0;K.ex=K.ez=0;lift=Math.max(lift,hout-hm+.003);pW.set(pV.x,pV.y+lift,pV.z)}
+    const M=cl(pW.lengthSq()/2-M0,-R0*.95,R0*.9995);
+    const kn=2*Math.atan2(sn.quaternion.x,sn.quaternion.w),t0=Math.atan2(Qc,Pc),td=Math.acos(M/R0),w1=t0+td,w2=t0-td,df=x=>{x-=kn;x-=PI2*Math.round(x/PI2);return Math.abs(x)},k3=df(w1)<df(w2)?w1:w2,ck=Math.cos(k3),sk=Math.sin(k3);
+    sn.quaternion.set(Math.sin(k3/2),0,0,Math.cos(k3/2));
+    pU.set(k1.x+k2.x,k1.y+k2.y*ck-k2.z*sk,k1.z+k2.y*sk+k2.z*ck).applyQuaternion(qT).normalize();pW.normalize();
+    qA.setFromUnitVectors(pU,pW);qT.premultiply(qA);
+    th.quaternion.copy(qH).invert().multiply(qT);
+    ft.quaternion.copy(qT).multiply(sn.quaternion).invert().multiply(qF);
+  }
 }
 /* 물 마시기·젤 먹기: 오른손을 입으로 가져가고 고개를 젖힌다. k = 0~1 */
 export function poseSip(B,k){

@@ -1,7 +1,7 @@
 /* 춘천 3D 시험판. 달리기 계산(페이스·에너지·수분·근육 부담)은 원래 게임의 sim.js를 그대로 쓴다 */
 import SIM from '../sim.js';
-import {build,at,gy,lat,DAMS,elev,RS,VS,LAKE,label,FONT,THEMES,loadProps} from './world.js?v=5';
-import {makeHero,makeModel,loadHero,Crowd,poseRun,poseCheer,poseIdle,poseReady,poseSip,blend} from './runner.js?v=8';
+import {build,at,gy,lat,DAMS,elev,RS,VS,LAKE,label,FONT,THEMES,loadProps} from './world.js?v=6';
+import {makeHero,makeModel,loadHero,Crowd,poseRun,poseCheer,poseIdle,poseReady,poseSip,blend,pinFeet,GAIT} from './runner.js?v=11';
 const T=window.THREE,$=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s),clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),PI=Math.PI;
 const ease=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)},mix=(a,b,t)=>a+(b-a)*t;
 const fmt=t=>{t=Math.max(0,Math.round(t));const h=t/3600|0,m=(t%3600)/60|0,s=String(t%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+s:m+':'+s};
@@ -38,7 +38,7 @@ addEventListener('resize',size);
 /* ---------- 상태 ---------- */
 let ch=QS.get('c')==='hy'?'hy':'mj',hero=null,S=null,mode='menu',vMode='auto',rate=1,acc=0,ph=0,clock=0,cdT=0,lastCd='',prof=0,camS=null,dragY=0,dragP=0,dragT=0,frames=0,fTime=0,fN=0,fT=0,endT=0,shown={};
 /* dVis = 화면에 그리는 거리(실제 m). 계산은 1초 단위로 뛰므로 두 걸음 사이를 이어서 매끄럽게 움직인다. vC = 멈춘 뒤 미끄러지듯 줄어드는 속도 */
-let dVis=0,prevD=0,vC=0,v0C=1,runT=0,lastS=0,sipT=0,sipC='w',crK=0,popT=9,NRV=14,qT=0,qF=0,qStop=false;
+let dVis=0,prevD=0,vC=0,v0C=1,runT=0,stV=0,stT=0,lastS=0,sipT=0,sipC='w',crK=0,popT=9,NRV=14,qT=0,qF=0,qStop=false;
 const RN=[];
 const BIB=label('27','#ffffff','#1f5fae',200,144,84);
 const MD={},FB={},TRY={};
@@ -65,8 +65,8 @@ function thumb(c){try{
 const HILL=[];for(let k=0;k<5;k+=.1){const g=(elev(k+.1)-elev(k))/100*100;HILL.push([+k.toFixed(1),+(k+.1).toFixed(1),Math.round(g*10)/10])}
 function reset(){
   S=SIM.create({m:'t5',c:'std',r:'l2',w:'cool',shoe:'cush',bag:['normal'],v:6,ch,st:{}});
-  S.E.hills=HILL;S.E.ST=[2.5];acc=0;ph=0;shown={};endT=0;frames=0;fTime=0;lastStep=0;dVis=prevD=0;vC=0;runT=0;lastS=0;sipT=0;crK=0;
-  RN.length=0;for(let i=0;i<NR;i++)RN.push({s:-1.5-((i/3)|0)*2.1+(i%2)*.7,off:[-.5,-1.9,-3.3][i%3]+((i*7)%5)*.1,v:.93+((i*5)%14)/14*.13,p:(i*.37)%1,st:0,dg:0,k:1,stop:0,ls:0});
+  S.E.hills=HILL;S.E.ST=[2.5];acc=0;ph=0;shown={};endT=0;frames=0;fTime=0;lastStep=0;dVis=prevD=0;vC=0;stG=0;vS=0;runT=0;lastS=0;sipT=0;crK=0;
+  RN.length=0;for(let i=0;i<NR;i++)RN.push({s:-1.5-((i/3)|0)*2.1+(i%2)*.7,off:[-.5,-1.9,-3.3][i%3]+((i*7)%5)*.1,v:.93+((i*5)%14)/14*.13,p:(i*.37)%1,st:0,dg:0,tg:0,k:1,stop:0,ls:0,c:2.1+((i*3)%7)*.05,cy:0});
   setHero();
 }
 /* ---------- 카메라 ---------- : yaw 0 = 앞에서, π/2 = 왼쪽 옆에서, π = 뒤에서 */
@@ -115,7 +115,7 @@ function camera(dt){
   ckS+=(ckT-ckS)*(1-Math.exp(-dt*5));const f=Math.min(84,2*Math.atan(Math.tan((camS.f+fovK)*PI/360)/Math.max(.55,ckS))*180/PI);if(Math.abs(cam.fov-f)>.03){cam.fov=f;cam.updateProjectionMatrix()}
 }
 /* ---------- 효과: 속도선, 눈 위 발자국, 발먼지·땀·입김·물보라, 완주 꽃종이, 발밑 그림자 ---------- */
-const fx=$('#fx'),fg=fx.getContext('2d'),dm=new T.Object3D(),col=new T.Color();let boost=0,fxOn=false,lastStep=0,fpN=0,spK=0,hG=0,hQ=0,hL=6,hA=-1;
+const fx=$('#fx'),fg=fx.getContext('2d'),dm=new T.Object3D(),col=new T.Color();let boost=0,fxOn=false,lastStep=0,fpN=0,spK=0,hG=0,hQ=0,hL=6,hA=-1,hC=-1,hCr=2.3,hSl=0,stG=0,vS=0,v0S=1;
 function speedLines(dt){
   boost=Math.max(0,boost-dt*.75);const vw=view(),tg=mode==='run'&&(vw==='back'||vw==='front')?clamp(Math.max(boost,(S.v*S.E.goal/1000-1.03)*7),0,1):0;
   spK+=(tg-spK)*(1-Math.exp(-dt*6));const k=spK;
@@ -132,7 +132,7 @@ function speedLines(dt){
 const soft=(n,f)=>{const c=document.createElement('canvas');c.width=c.height=n;f(c.getContext('2d'),n);return new T.CanvasTexture(c)};
 const FP=TH.snow?new T.InstancedMesh(new T.PlaneGeometry(.15,.34).rotateX(-PI/2),new T.MeshBasicMaterial({map:(()=>{const c=document.createElement('canvas');c.width=32;c.height=64;const g=c.getContext('2d');g.fillStyle='rgba(120,150,185,.6)';g.beginPath();g.ellipse(16,22,11,19,0,0,7);g.fill();g.beginPath();g.ellipse(16,50,9,10,0,0,7);g.fill();return new T.CanvasTexture(c)})(),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}),48):null;
 if(FP){FP.frustumCulled=false;FP.count=0;scene.add(FP)}
-function footprint(s,st){if(!FP)return;at(s-.1,HOFF+(st%2?.035:-.035),tmp);dm.scale.set(1,1,1);dm.position.set(tmp.x,tmp.y+.04,tmp.z);dm.rotation.set(0,tmp.h+PI,0);dm.updateMatrix();FP.setMatrixAt(fpN%48,dm.matrix);fpN++;FP.count=Math.min(48,fpN);FP.instanceMatrix.needsUpdate=true}
+function footprint(s,st){if(!FP)return;at(s+.22,HOFF+(st%2?-.035:.035),tmp);dm.scale.set(1,1,1);dm.position.set(tmp.x,tmp.y+.04,tmp.z);dm.rotation.set(0,tmp.h+PI,0);dm.updateMatrix();FP.setMatrixAt(fpN%48,dm.matrix);fpN++;FP.count=Math.min(48,fpN);FP.instanceMatrix.needsUpdate=true}
 /* 발밑의 둥글고 흐린 그림자. 그림자 지도를 끈 화질에서는 이것만으로 땅에 붙어 보이게 한다 */
 const BN=NR+W.spec.length+1,blob=new T.InstancedMesh(new T.PlaneGeometry(1,1).rotateX(-PI/2),new T.MeshBasicMaterial({map:soft(64,(g,n)=>{const r=g.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2);r.addColorStop(0,'rgba(26,32,52,.5)');r.addColorStop(.45,'rgba(26,32,52,.3)');r.addColorStop(1,'rgba(26,32,52,0)');g.fillStyle=r;g.fillRect(0,0,n,n)}),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3,opacity:.6}),BN);
 blob.frustumCulled=false;blob.count=0;blob.renderOrder=1;scene.add(blob);let bN=0;
@@ -163,7 +163,7 @@ function splash(){const p=headPos(),h=hp.h;for(let i=0;i<34;i++){const a=Math.ra
   for(let i=0;i<5;i++)puff(p.x+rn()*.2,p.y,p.z+rn()*.2,rn()*.6,.5,rn()*.6,.6,.2,.75,C_WAT2,.3,0,1.5,.9)}
 function sparkle(){const p=headPos();for(let i=0;i<16;i++){const a=i/16*6.283;puff(p.x+Math.sin(a)*.25,p.y-.5+Math.random()*.5,p.z+Math.cos(a)*.25,Math.sin(a)*.5,1.1+Math.random()*.9,Math.cos(a)*.5,.7+Math.random()*.3,.1,.03,C_GEL,2.4,-.4,1.2,1)}}
 function heroStep(s,st){
-  footprint(s,st);if(!FXL)return;at(s-.15,HOFF+(st%2?.035:-.035),tmp);dust(tmp,boost>.3?3:2,boost>.3?1.3:1);if(FXL<2)return;
+  footprint(s,st);if(!FXL)return;at(s+.1,HOFF+(st%2?-.035:.035),tmp);dust(tmp,boost>.3?3:2,boost>.3?1.3:1);if(FXL<2)return;
   const tired=clamp((S.M-55)/45+(30-S.store)/60,0,1),p=headPos(),fxx=Math.sin(hp.h),fz=Math.cos(hp.h);
   /* 지치면 땀방울이 뒤로 흩날리고, 겨울이거나 숨이 차면 입김이 보인다 */
   if(tired>.25&&Math.random()<tired+.2)for(let i=0;i<2;i++)puff(p.x+rn()*.14,p.y+.05,p.z+rn()*.14,-fxx*(1.2+Math.random())+rn()*.8,.9+Math.random()*.8,-fz*(1.2+Math.random())+rn()*.8,.5,.045,.04,C_SWT,2.2,6,.4,.9);
@@ -188,26 +188,36 @@ function confetti(dt){
   conf.instanceMatrix.needsUpdate=true;
 }
 /* ---------- 화면 갱신 ---------- */
-const HOFF=1.35;
-function place(B,s,off,o){at(s,off,o);B.root.position.set(o.x,o.y+.02,o.z);B.root.rotation.y=o.h}
+const HOFF=1.35,legL=()=>{const N=hero.len;return N?(N[0]+N[1])/.82:1};
+/* 발밑 길의 기울기 (앞으로 1m에 오르는 높이) */
+const slT={},slopeAt=(s,off)=>{const a=at(s-.4,off,slT).y;return (at(s+.4,off,slT).y-a)/.8};
+/* 자리에 놓고, 지난 프레임부터 달리는 쪽으로 실제로 나아간 거리를 돌려준다 (순간 이동은 0) */
+function place(B,s,off,o){at(s,off,o);const p=B.root.position,d=(o.x-p.x)*Math.sin(o.h)+(o.z-p.z)*Math.cos(o.h);p.set(o.x,o.y+.02,o.z);B.root.rotation.y=o.h;return d>0&&d<1.5?d:0}
 /* 물컵·젤: 마실 때만 오른손에 잠깐 보인다 */
 function cupOf(B){if(B.cup)return B.cup;const m=new T.Mesh(new T.CylinderGeometry(.036,.027,.09,12),new T.MeshLambertMaterial({color:0xffffff}));m.position.set(0,-(B.fa||.25)-.07,.045);m.visible=false;B.foreR.add(m);return B.cup=m}
-const stepP=(r,ds,dt)=>{r.p+=Math.min(ds/5.9,dt*1.9)};
 function draw(dt){
   const run=mode==='run',fin=mode==='end'&&S&&S.end==='finish',s=S?dVis*RS:MENU_S;bN=0;
-  hp.s=s;hp.off=HOFF;at(s,HOFF,hp);place(hero,s,HOFF,tmp);lastS=s;
+  hp.s=s;hp.off=HOFF;at(s,HOFF,hp);const dsH=place(hero,s,HOFF,tmp),dsR=s-lastS;lastS=s;
   const cad=S&&S.v>0?SIM.cadOf(S):170,tired=S?clamp((S.M-55)/45+(30-S.store)/60,0,1):0,ck=mode==='end'?clamp(vC/v0C,0,1):0,hy=ch==='hy';
   crK+=((mode==='count'&&cdT<1.25?1:0)-crK)*(1-Math.exp(-dt*7));popT+=dt;const pop=popT<.34?Math.sin(popT/.34*PI):0;
   let key='idle';
-  if(run||ck>.1){
-    /* 출발 직후에는 몸을 숙이고 짧은 걸음으로 밀고 나가고, 멈출 때는 걸음이 점점 작아진다. 화면 속 속도가 빠르므로 보폭은 크게, 뜨는 시간은 길게 */
-    const up=run?ease(0,.65,runT):1,k=run?1:ck,ampT=clamp(.92+(S.stride-100)/105+(S.v-2.6)*.1,.72,1.18),gc=clamp(S.grade,-3,5);
-    ph+=dt*cad/120*1.15*(rate>1?1.12:1)*(run?.8+.2*up:.5+.5*k);
+  if(run?!(stG&&!(vS>0)):mode==='end'&&vC>0){
+    /* 출발 직후에는 몸을 숙이고 밀고 나가고, 멈출 때는 걸음이 점점 작아진다 */
+    if(run&&!stG&&S.v>0)hCr=S.v*TS*RS*rate/(cad/120*Math.pow(rate,.5))*(.5+.5*stF());
+    /* 보폭 크기는 한 주기에 나아가는 거리를 다리 길이에 견준 값에서 나온다 (잔발이면 작게, 큰 보폭·배속이면 크게) */
+    const up=run?ease(0,.9,runT):1,k=run?(stG?clamp(vS/v0S,0,1):1):ck,ampT=clamp(hCr/(2.35*legL()),.72,1.18),gc=clamp(S.grade,-3,5);
+    /* 발이 땅에서 미끄러지지 않게: 걸음 수는 화면의 케이던스 숫자 그대로 두고, 한 주기(두 걸음) 동안 나아가는 거리(hC = 화면 속 빠르기 ÷ 걸음 수)를 구해
+       걸음은 실제로 나아간 거리만큼만 넘기고(ph), 같은 거리를 자세에 알려 디딘 발이 길과 똑같은 빠르기로 뒤로 가게 한다.
+       2배속에서는 걸음 수를 √2배만 올리고 나머지는 보폭으로 메운다. 출발 직후에는 잔걸음으로 시작해 보폭이 늘어난다 */
+    const e4=1-Math.exp(-dt*4),e7=1-Math.exp(-dt*7),cT=hCr*Math.max(k,.04);if(hA<0)hA=ampT;if(hC<0)hC=cT;
+    hC+=(cT-hC)*(1-Math.exp(-dt*12));
+    /* 굽은 길 안쪽에서는 몸이 덜 나아간다: 걸음 수는 그대로 두고 그만큼 보폭이 줄어든다 */
+    const kc=dsR>1e-4&&dsR<1.5?clamp(dsH/dsR,.5,1.5):1,dp=kc<1.5&&dsR>0&&dsR<1.5?dsR/hC:0;ph+=dp;
     /* 잔발(걸음 수가 많다)과 큰 보폭, 오르막·내리막에 따라 달리는 모양이 달라진다. 경사·보폭·걸음 수는 계단처럼 바뀌므로 자세에는 부드럽게 따라가게 넣는다.
        오르막에서는 발목부터 더 숙이고, 내리막에서도 몸을 뒤로 젖히지 않는다 */
-    const e4=1-Math.exp(-dt*4),e7=1-Math.exp(-dt*7);if(hA<0)hA=ampT;
     hG+=(S.grade-hG)*e4;hQ+=(clamp((cad-165)/15,-1,1)-hQ)*e4;hA+=(ampT-hA)*e7;hL+=(6+gc*(gc>0?1.4:.8)+boost*3-hL)*e7;
-    poseRun(hero,{p:ph,amp:mix(.36,hA,up)*(.34+.66*k),lean:hL*k+13*(1-up)+2*(1-k),tired,hy,fly:.022*k*up,grade:hG*k,quick:hQ*k});key='run'}
+    poseRun(hero,{p:ph,amp:mix(.62,hA,up)*(.34+.66*k),lean:hL*k+13*(1-up)+2*(1-k),tired,hy,fly:.022*k*up,grade:hG*k,quick:hQ*k,cyc:hC*kc/hero.root.scale.x,slope:slopeAt(s,HOFF)});key='run'}
+  else if(run){poseIdle(hero,clock,0,.6);key='tired'}
   else if(fin){poseCheer(hero,clock,1);key='cheer'}
   else if(mode==='count'){poseReady(hero,clock,0,crK,pop);key='ready'}
   else if(mode==='end'){poseIdle(hero,clock,0,1);key='tired'}
@@ -215,33 +225,45 @@ function draw(dt){
   if(sipT>0){const u=1-sipT/.9,k=ease(0,.3,u)*(1-ease(.72,1,u)),cup=cupOf(hero),w=sipC==='w';poseSip(hero,k);cup.visible=k>.15;cup.material.color.set(w?0xffffff:0xffd84a);cup.scale.set(w?1:.62,w?1:1.15,w?1:.4);
     const b=sipT;sipT-=dt;if(b>.9*.55&&sipT<=.9*.55)(w?splash:sparkle)();if(sipT<=0)cup.visible=false}
   else if(hero.cup)hero.cup.visible=false;
-  blend(hero,key,dt,key==='cheer'?.42:key==='run'?.26:.34);
+  blend(hero,key,dt,key==='cheer'?.42:key==='run'?.26:.34);hSl=slopeAt(s,HOFF);pinFeet(hero,dt,hSl);
   if(run){const st=Math.floor(ph*2);if(st!==lastStep){lastStep=st;heroStep(s,st)}}
   blobAt(hp,.62+Math.abs(Math.sin(ph*2*PI))*(run?.08:0),.95);
   /* 다른 러너: 앞사람에게 붙으면 옆으로 비켜 지나간다. 카메라 코앞의 사람은 그리지 않는다 */
   const cp=cam.position,vw=lastV,nr2=(vw==='front'||vw==='end'?2.7:1.5)**2,vb=S?TS*RS*(1000/S.E.goal)*(S.grade>0?1-.03*S.grade:1):0;
-  if(run||(mode==='end'&&S.end==='finish'))for(let i=0;i<NR;i++){const r=RN[i],e=r.off+r.dg;let tg=0;
-    for(let j=0;j<NR;j++){if(j===i)continue;const o2=RN[j],g=o2.s-r.s;if(g>-.3&&g<2.1&&Math.abs(o2.off+o2.dg-e)<.66){tg=r.dg>.05?.78:r.dg<-.05?-.78:(r.off<-1.9?.78:-.78);if(g<.95)r.s-=(.95-g)*Math.min(1,dt*5);break}}
-    r.dg+=(tg-r.dg)*(1-Math.exp(-dt*(tg?3.2:1.3)))}
+  /* 비켜 가기: 제 줄 앞이 막히면 빈 쪽으로만 옆으로 나오고(양쪽이 다 막혔으면 뒤따라간다), 다 지나칠 때까지 그 줄을 지킨다.
+     나란히 겹친 두 사람은 서로 옆으로 밀어내 한 몸처럼 붙어 달리지 않게 한다. 결승 뒤 멈춘 사람에게 막힌 러너는 그 뒤에서 걸음을 줄이며 선다 */
+  if(run||fin)for(let i=0;i<NR;i++){const r=RN[i],e=r.off+r.dg;r.br=0;r.bs=0;if(!r.k)continue;let st=0,hold=0,push=0;
+    for(let j=0;j<NR;j++){if(j===i)continue;const o2=RN[j],g=o2.s-r.s;if(g<-1.3||g>2.6)continue;const eo=o2.off+o2.dg,dl=eo-e,ah=g>0||(g===0&&j<i);
+      if(g>-1.1&&g<2.1&&Math.abs(eo-r.off)<.66){hold=1;if(ah)st=1}
+      if(ah&&g<.95&&Math.abs(dl)<.5){r.br=Math.max(r.br,(.95-g)*Math.min(1,dt*5));if(fin&&o2.k<.3)r.bs=1}
+      if(Math.abs(g)<.9&&Math.abs(dl)<.6)push+=(dl>0||(dl===0&&j>i)?-1:1)*(.6-Math.abs(dl))*(1-Math.abs(g)/.9)}
+    if(r.tg){if(!hold)r.tg=0}
+    else if(st){const a=r.off<-2.6?1:r.off>-1?-1:i%2?1:-1;for(const sd of [a,-a]){const et=r.off+sd*.78;if(et<-4.1||et>.5)continue;let ok=true;
+        for(let j=0;j<NR;j++){if(j===i)continue;const o2=RN[j],g=o2.s-r.s;if(g>-1.5&&g<2.8&&(Math.abs(o2.off+o2.dg-et)<.62||Math.abs(o2.off+(o2.tg||0)-et)<.62)){ok=false;break}}
+        if(ok){r.tg=sd*.78;break}}}
+    r.dg+=(r.tg-r.dg)*(1-Math.exp(-dt*(r.tg?3.2:1.3)));
+    if(push)r.dg=clamp(r.dg+clamp(push*4,-1.2,1.2)*dt,-4.1-r.off,.4-r.off)}
   for(let i=0;i<NR;i++){
     const r=RN[i],B=crowd.rigs[i],on=!!r&&mode!=='menu'&&i<NRV;let show=false;
     if(on){
       let rk='ready';
       if(run||mode==='end'){
-        if(fin){if(r.s>r.stop-3.2)r.k*=Math.exp(-dt*2.1)}
-        r.s+=dt*(run?rate:1)*vb*r.v*r.k;const g=r.s-s;
-        if(run){let w=0;if(g>60){r.s=s-22-i;r.v=1.0+Math.random()*.1;w=-1}else if(g<-26){r.s=s+45+i;r.v=.9+Math.random()*.07;w=1}
+        if(fin&&(r.s>r.stop-3.2||r.bs)){r.k*=Math.exp(-dt*2.1);if(r.k<.03)r.k=0}
+        const adv=Math.max(0,dt*(run?rate*stF():1)*vb*r.v*r.k-(r.br||0));if(fin&&r.k>0&&adv<dt*.05){r.k*=Math.exp(-dt*2.1);if(r.k<.03)r.k=0}r.s+=adv;const g=r.s-s; /* 앞사람에게 붙으면 늦출 뿐, 뒤로 밀려나지는 않는다 */
+        if(run){let w=0;if(g>48){r.s=s-22-i;r.v=1.07+Math.random()*.08;w=-1}else if(g<-26){r.s=s+45+i;r.v=.84+Math.random()*.08;w=1}
           /* 새로 들어올 때 같은 줄의 다른 러너와 겹치지 않게 한다 */
-          if(w){r.dg=0;for(let n=0;n<4;n++){let hit=false;for(let j=0;j<NR;j++)if(j!==i&&Math.abs(RN[j].s-r.s)<2&&Math.abs(RN[j].off-r.off)<.7){hit=true;break}if(!hit)break;r.s+=w*2.3}r.ls=r.s}
-          r.s=Math.min(r.s,5080*RS)}
+          if(w){r.dg=r.tg=0;for(let n=0;n<4;n++){let hit=false;for(let j=0;j<NR;j++)if(j!==i&&Math.abs(RN[j].s-r.s)<2&&Math.abs(RN[j].off-r.off)<.7){hit=true;break}if(!hit)break;r.s+=w*2.3}r.ls=r.s}
+          r.s=Math.min(r.s,5000*RS+24)}
         /* 주인공 곁에 너무 붙어 서지 않게 옆으로 민다 */
-        if(fin&&g>-2.4&&g<5&&HOFF-(r.off+r.dg)<2.3)r.dg-=dt*1.6;
-        stepP(r,Math.max(0,r.s-r.ls),dt);r.ls=r.s}
-      place(B,r.s,clamp(r.off+r.dg,-4.1,.4),tmp);
-      if(run||(mode==='end'&&r.k>.14)){poseRun(B,{p:r.p,amp:(1.0+(i%3)*.05)*(.35+.65*r.k),lean:(6+hG*(hG>0?1.4:.8))*r.k+2,tired:0,fly:.02*r.k,grade:hG*r.k});rk='run'}
+        if(fin&&r.k>0&&g>-2.4&&g<5&&HOFF-(r.off+r.dg)<2.3)r.dg-=dt*1.6;
+        r.ls=r.s}
+      const ro=clamp(r.off+r.dg,-4.1,.4),ds=place(B,r.s,ro,tmp);
+      /* 다른 러너도 저마다의 빠르기로 나아간 거리만큼만 걸음을 넘긴다 (한 주기에 나아가는 거리 r.c는 사람마다 조금 다르다) */
+      if(run||(mode==='end'&&r.k>0)){const cT=r.c*(run?Math.pow(rate,.5)*(.5+.5*stF()):1)*Math.max(r.k,.04);r.cy=r.cy?r.cy+(cT-r.cy)*(1-Math.exp(-dt*12)):cT;r.p+=ds/r.cy;
+        poseRun(B,{p:r.p,amp:(1.0+(i%3)*.05)*(.35+.65*r.k),lean:(6+hG*(hG>0?1.4:.8))*r.k+2,tired:0,fly:.02*r.k,grade:hG*r.k,cyc:r.cy/B.root.scale.x,slope:slopeAt(r.s,ro)});rk='run'}
       else if(mode==='end'){if(fin&&i%3!==1){poseCheer(B,clock,i+2,true);rk='cheer'}else{poseIdle(B,clock,i,fin?0:.0);rk='idle'}}
       else poseReady(B,clock,i+1,crK*.8,pop*.7);
-      blend(B,rk,dt,.3);
+      blend(B,rk,dt,.3);pinFeet(B,dt,slopeAt(r.s,clamp(r.off+r.dg,-4.1,.4)));
       const g=Math.abs(r.s-s),dx=tmp.x-cp.x,dz=tmp.z-cp.z;show=g<75&&dx*dx+dz*dz>nr2;if(show&&g<48)blobAt(tmp,.58,.9);
       if(run&&FXL>1){const st=Math.floor(r.p*2);if(st!==r.st){r.st=st;if(g<16)dust(tmp,1,.8)}}
     }
@@ -255,7 +277,15 @@ function draw(dt){
   {const dx=hp.x-cam.position.x,dz=hp.z-cam.position.z,l=Math.hypot(dx,dz)||1,k=camS.d>10?0:SHR*.42;sunAt(hp.x+dx/l*k,hp.y,hp.z+dz/l*k)}
   particles(dt);W.tick(dt,clock,cam,hp);rd.render(scene,cam);speedLines(dt);
 }
-const TS=10.5; /* 화면 1초 = 실제 약 10초 */
+/* 화면 1초 = 실제 TS초. 화면 속 빠르기 = 실제 빠르기 × TS × RS 이고, TS×RS(= 1.1)는 주인공의 몸 크기(다리 길이 약 0.9m)에 맞춘 값이다:
+   6분/km(2.78m/s)가 화면에서 초속 3.1m쯤이라, 걸음 수를 화면 숫자 그대로 두어도 디딘 발이 미끄러지지 않고 한 걸음에 0.2~0.28초쯤 땅을 딛는다.
+   더 크게 잡으면 다리가 닿지 않는 거리를 공중에 떠서 메워야 해서 껑충껑충 뛰는 것처럼 보인다 (예전 값 10.5×0.3 = 3.15에서는 한 주기의 80%를 떠 있었다).
+   5km는 6분/km·1배속으로 약 5분 반 */
+const TS=5.5;
+/* 출발: 선 자리에서 갑자기 제 속도가 되지 않게, 화면 속 위치가 처음에만 조금 늦게 따라간다 (ST_TAU초에 걸쳐 속도가 붙고, 벌어진 거리는 몇 초 동안 조금씩 따라잡는다) */
+const ST_TAU=.5,stF=()=>1-Math.exp(-stT/ST_TAU),stLag=()=>stT<45?stV*ST_TAU*stF()*Math.exp(-stT/6):0;
+/* 멈출 때 줄어드는 속도 (실제 m/화면 초): v' = -a·v - b. coast = 멈출 때까지 더 나아가는 거리 */
+const CO={fin:[.9,1.2],stop:[2.4,2.5]},coDec=(v,dt,[a,b])=>Math.max(0,v*Math.exp(-dt*a)-dt*b),coast=(v,[a,b])=>v>0?(v-b*Math.log(1+a*v/b)/a)/a:0;
 function msg(t){const m=$('#msg');m.textContent=t;m.classList.remove('on');void m.offsetWidth;m.classList.add('on');clearTimeout(msg.k);msg.k=setTimeout(()=>m.classList.remove('on'),2100)}
 function once(k,c,t){if(c&&!shown[k]){shown[k]=1;msg(t)}}
 /* 숫자는 바뀔 때만 쓰고, 고도 그림은 1초에 몇 번만 다시 그린다 */
@@ -275,7 +305,11 @@ function hud(force){
 }
 function tick(dt){
   acc+=dt*rate*TS;while(acc>=1&&!S.over){acc--;prevD=S.d;S.ev.length=0;SIM.step(S)}
-  dVis=prevD+(S.d-prevD)*Math.min(1,acc);runT+=dt;
+  /* 달리다 멈춰 설 때(구토): 그 자리에서 뚝 서지 않고 걸음을 줄이며 느려져 선다. 그만큼 조금 더 나아간 거리는 다시 출발할 때 기다려서 맞춘다 */
+  const dT=prevD+(S.d-prevD)*Math.min(1,acc);if(stV)stT+=dt;else stV=Math.max(0,S.d-prevD)*TS*rate;runT+=dt;
+  if(S.stopT>0&&!S.over){if(!stG){stG=1;vS=Math.max(0,S.d-prevD)*TS*rate;v0S=Math.max(vS,1)}vS=coDec(vS,dt,CO.stop);dVis+=vS*dt}
+  else if(stG){vS=0;if(dT>=dVis){stG=0;dVis=dT}}
+  else dVis=Math.max(dVis,dT-stLag());
   const km=S.d/1000;
   once('a',km>.02,'의암댐을 건넙니다');once('h1',km>.27,'오르막 진입! 속도를 늦추고 잔발로');once('h2',km>.83,'오르막 끝. 호수 길을 따라 달립니다');once('h3',km>1.85,'완만한 오르막이 1km 이어집니다');
   once('w',km>2.36,'급수대입니다. 💧 물을 누르세요');once('d',km>2.85,'내리막입니다. 과속하면 근육이 다칩니다');once('l',km>4.5,'마지막 500m!');once('m',S.M>75,'근육 부담이 높습니다! 속도를 늦추세요');
@@ -286,7 +320,7 @@ function finish(){
   /* 순간 이동 없이, 달리던 속도 그대로 결승선을 지나 천천히 멈춘다. 다른 러너들도 저마다 다른 자리까지 뛰어 들어와 멈춘다 */
   vC=Math.max(0,S.d-prevD)*TS*rate;v0C=Math.max(vC,1);
   /* 주인공이 멈출 자리 앞(카메라 쪽)과 바로 곁은 비워 둔다: 뒤따라온 러너는 주인공 뒤 배경에, 앞선 러너는 카메라 너머에 선다 */
-  const hs=(dVis+vC/1.7)*RS;
+  const hs=(dVis+coast(vC,ok?CO.fin:CO.stop))*RS-.5;
   RN.forEach((r,i)=>{r.k=1;let c=5000*RS+2.2+((i*5)%NR)*1.15;if(c>hs-2.6&&c<hs+8){const b=hs-2.8-(i%5)*1.25;c=b>r.s+1.2?b:hs+8+(i%5)*1.3}r.stop=Math.max(r.s+1.5,c)});
   $('#hud').classList.add('hide');
   $('#eT').textContent=ok?'완주했습니다!':S.end==='injury'?'부상으로 멈췄습니다':'완주하지 못했습니다';
@@ -294,7 +328,7 @@ function finish(){
   $('#eR').innerHTML=[['기록',ok?fmt(S.T):(S.d/1000).toFixed(2)+' km'],['평균 페이스',fmt(S.t/Math.min(5,S.d/1000))+' /km'],['최대 근육 부담',Math.round(S.maxM)+' / 100'],['화면 속도',n.toFixed(0)+' fps · 화질 '+['최상','상','중','하'][q]]].map(r=>`<div><small>${r[0]}</small><b>${r[1]}</b></div>`).join('');
   setTimeout(()=>{if(mode==='end'){$('#end').classList.remove('hide');frK=-1}},ok?3200:1600);
 }
-function begin(){fpN=0;if(FP)FP.count=0;for(const k in HC)delete HC[k];reset();$('#start').classList.add('hide');$('#end').classList.add('hide');$('#hud').classList.remove('hide');hud(1);mode='count';cdT=3.2;lastCd='';boost=0;hG=0;hQ=0;hL=6;hA=-1;camS=null;qT=0;qStop=false}
+function begin(){fpN=0;if(FP)FP.count=0;for(const k in HC)delete HC[k];reset();$('#start').classList.add('hide');$('#end').classList.add('hide');$('#hud').classList.remove('hide');hud(1);mode='count';cdT=3.2;lastCd='';boost=0;hG=0;hQ=0;hL=6;hA=-1;hC=-1;camS=null;qT=0;qStop=false}
 /* ---------- 조작 ---------- */
 const FAIL={u:'지금은 이 속도가 한계입니다',d:'더 늦출 수 없습니다',c:'케이던스 상한입니다',k:'보폭을 더 늘릴 수 없습니다'};
 function act(c){if(mode!=='run')return;
@@ -317,11 +351,13 @@ addEventListener('keydown',e=>{const c={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'c',
 let last=0;
 function countdown(dt){cdT-=dt;const c=cdT>.2?String(Math.min(3,Math.ceil(cdT-.2))):'출발!';
   if(c!==lastCd){lastCd=c;popT=0;const e=$('#cd');e.textContent=c;e.className='';void e.offsetWidth;e.className=c==='출발!'?'gogo':'pop'}
-  if(cdT<=0){mode='run';boost=.6;runT=0;ph=.035;setTimeout(()=>{if(lastCd==='출발!')$('#cd').textContent=''},900)}}
-function loop(t){
-  requestAnimationFrame(loop);const raw=(t-last)/1000;last=t;if(document.hidden||raw>1)return;const dt=Math.min(.05,raw);clock+=dt;
+  if(cdT<=0){mode='run';boost=.6;runT=0;stV=0;stT=0;ph=.035;setTimeout(()=>{if(lastCd==='출발!')$('#cd').textContent=''},900)}}
+function loop(t){requestAnimationFrame(loop);const raw=(t-last)/1000;last=t;if(document.hidden||raw>1||window.__hold)return;oneFrame(Math.min(.05,raw),raw)}
+function oneFrame(dt,raw){
+  clock+=dt;
   if(mode==='count')countdown(dt);
-  if(mode==='run'){tick(dt);frames++;fTime+=raw}if(mode==='end'){endT+=dt;dVis+=vC*dt;vC*=Math.exp(-dt*(S.end==='finish'?1.7:4.5))}
+  if(mode==='run'){tick(dt);frames++;fTime+=raw}/* 멈출 때: 걸음을 줄이며 느려지다가, 거의 멈추면 그 자리에 선다 (서서 미끄러지지 않게) */
+  if(mode==='end'){endT+=dt;dVis+=vC*dt;vC=coDec(vC,dt,S.end==='finish'?CO.fin:CO.stop)}
   draw(dt);
   /* 화질 자동 조절: 확실히 느릴 때만 낮춘다 (30fps로 고정된 화면은 느린 것이 아니다). 낮춘 뒤 4초 지켜보고, 효과가 없으면 더 낮추지 않는다 */
   fN++;fT+=raw;if(fT>2){const f=fN/fT;$('#fps').textContent=Math.round(f)+' fps';
@@ -334,5 +370,7 @@ setHero();quality(0);
 {const o=ch==='hy'?'mj':'hy';loadHero(o).then(g=>model(o,g)).catch(()=>{})}
 {const g=$('#go');g.disabled=false;g.textContent='달리기 시작'}
 window.__g3={TK,get model(){return hero===MD[ch]},get hero(){return hero},poseRun,get S(){return S},get mode(){return mode},get q(){return q},act,setV,begin,rd,cam,scene,quality,fx:{part,conf,blob,sun,PD},
-  jump(km,v){while(S.d<km*1000&&!S.over){S.ev.length=0;SIM.step(S)}if(v)setV(v);dVis=prevD=S.d;acc=0;hG=S.grade;hA=-1;RN.forEach((r,i)=>{r.s=S.d*RS+(i-6)*2.6;r.dg=0;r.ls=r.s});camS=null},get dVis(){return dVis},RN};
+  jump(km,v){while(S.d<km*1000&&!S.over){S.ev.length=0;SIM.step(S)}if(v)setV(v);dVis=prevD=S.d;acc=0;stG=0;vS=0;runT=stT=99;hG=S.grade;hA=-1;hC=-1;RN.forEach((r,i)=>{r.s=S.d*RS+(i-6)*2.6;r.dg=r.tg=0;r.ls=r.s});camS=null},get dVis(){return dVis},RN,
+  /* 시험용: window.__hold=1 로 멈춘 뒤 frame(dt)로 한 장씩 넘긴다 */
+  frame:dt=>oneFrame(dt,dt),at,get hp(){return hp},HOFF,RS,TS,GAIT,crowd,get ph(){return ph},get rate(){return rate},set rate(v){rate=v}};
 requestAnimationFrame(t=>{last=t;loop(t)});

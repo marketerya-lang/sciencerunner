@@ -1,7 +1,12 @@
-/* 춘천 8~13km 구간의 지형·호수·나무·시설. 가로 거리는 실제의 RS배로 줄이고, 높이는 VS배로 조금 과장한다 */
+/* 춘천 8~13km 구간의 지형·호수·나무·시설. 가로 거리는 실제의 RS배로 줄이고, 높이는 VS배로 조금 과장한다.
+   RS는 주인공의 몸 크기에 맞춘 값이다: main.js의 TS(화면 1초 = 실제 TS초)와 곱한 값(TS×RS ≈ 1.2)이 화면 속 달리는 빠르기를 정하고,
+   이 값이 사람 몸에 견주어 너무 크면 발이 미끄러지거나 껑충껑충 뛰는 것처럼 보인다. RS를 바꾸면 TS도 함께 바꿔야 한다.
+   VS는 RS에 묶여 있어 길의 기울기(실제의 5/3배)는 RS와 상관없이 같게 보인다. 소품의 크기·간격은 화면 단위(m)라 RS를 바꿔도 그대로이고,
+   코스 전체에 흩뿌리는 개수만 코스 길이에 비례해(LK) 달라진다 */
 import {STEP,PRE,PTS,ELEV} from './route.js?v=1';
 const T=window.THREE;
-export const RS=.3,VS=.5,LAKE=-1.6;
+export const RS=.2,VS=RS*5/3,LAKE=-1.6;
+const LK=RS/.3,Y0=2*(.5-VS); /* LK = 코스 길이 비(개수를 정한 기준은 RS .3). Y0 = 출발선(해발 72m)의 높이를 그대로 두는 보정 */
 const c01=x=>Math.min(1,Math.max(0,x)),sm=(a,b,x)=>{const t=c01((x-a)/(b-a));return t*t*(3-2*t)};
 let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
 export function elev(km){for(let i=1;i<ELEV.length;i++)if(km<=ELEV[i][0]||i===ELEV.length-1){const a=ELEV[i-1],b=ELEV[i];return a[1]+(b[1]-a[1])*Math.min(1,Math.max(0,(km-a[0])/(b[0]-a[0])))}}
@@ -11,7 +16,7 @@ const DS=.5,S0=-PRE*RS,S1=((PTS.length-1)*STEP-PRE)*RS,N=Math.floor((S1-S0)/DS);
 const X=new Float32Array(N+1),Z=new Float32Array(N+1),Y=new Float32Array(N+1),H=new Float32Array(N+1);
 let YM=0;
 {const g=(k,j)=>PTS[Math.min(PTS.length-1,Math.max(0,k))][j]*RS,L=STEP*RS;
- for(let i=0;i<=N;i++){const q=i*DS/L,k=Math.floor(q),u=q-k,c=j=>{const a=g(k-1,j),b=g(k,j),d=g(k+1,j),e=g(k+2,j);return b+.5*u*(d-a+u*(2*a-5*b+4*d-e+u*(3*(b-d)+e-a)))};X[i]=c(0);Z[i]=c(1);Y[i]=(elevS((S0+i*DS)/RS/1000)-70)*VS;YM+=Y[i]/(N+1)}
+ for(let i=0;i<=N;i++){const q=i*DS/L,k=Math.floor(q),u=q-k,c=j=>{const a=g(k-1,j),b=g(k,j),d=g(k+1,j),e=g(k+2,j);return b+.5*u*(d-a+u*(2*a-5*b+4*d-e+u*(3*(b-d)+e-a)))};X[i]=c(0);Z[i]=c(1);Y[i]=(elevS((S0+i*DS)/RS/1000)-70)*VS+Y0;YM+=Y[i]/(N+1)}
  for(let i=0;i<=N;i++){const a=Math.max(0,i-3),b=Math.min(N,i+3);H[i]=Math.atan2(X[b]-X[a],Z[b]-Z[a])}
  for(let i=1;i<=N;i++){while(H[i]-H[i-1]>Math.PI)H[i]-=2*Math.PI;while(H[i]-H[i-1]<-Math.PI)H[i]+=2*Math.PI}}
 /* 경로 위 위치. off = 왼쪽(+)으로 떨어진 거리 */
@@ -122,13 +127,13 @@ const OPT=[
  {n:'bunting',tile:{off:7.7,ranges:[[2.5*KM-20,2.5*KM+16],[5*KM-58,5*KM-4]]},far:150,sway:.03},
  {n:'bunting',tile:{off:-5.42,ranges:[[5,71]]},far:150,sway:.03},
  {n:'fence',tile:{off:4.85,ranges:[[5*KM-44,5*KM+6]]},far:150,tint:['#ffffff','#4aa8ea','#ffffff','#ff8a3d']},
- {n:'wall',tile:{off:7.25,ranges:[[.74*KM,.82*KM],[2.92*KM,3.0*KM],[4.08*KM,4.16*KM]]},far:90,small:1},
+ {n:'wall',tile:{off:7.25,ranges:[[.74*KM,.74*KM+24],[2.92*KM,2.92*KM+24],[4.08*KM,4.08*KM+24]]},far:90,small:1},
  {n:'pavilion',spots:[[1.15*KM,15],[3.35*KM,16]],ry:-HP,far:400,cast:1,hold:5,shade:9,dy:-.25},
  {n:'boat',lake:[[.62*KM,20,1],[3.1*KM,26,1],[4.55*KM,34,1]],far:400},
  {n:'duckboat',lake:[[1.05*KM,16,1],[1.72*KM,30,2],[2.6*KM,22,1],[3.8*KM,18,2]],far:400},
  {n:'duck',lake:[[.8*KM,3,3],[1.5*KM,4,2],[2.2*KM,3,3],[2.9*KM,5,2],[3.6*KM,3,3],[4.4*KM,4,3]],far:30},
- {n:'snowdrift',th:'winter',scatter:{n:130,off:[6.9,13],both:1},k:[.7,1.6],far:80},
- {n:'leafpile',th:'autumn',scatter:{n:90,off:[6.8,11],both:1},k:[.7,1.4],far:72}];
+ {n:'snowdrift',th:'winter',scatter:{n:130*LK|0,off:[6.9,13],both:1},k:[.7,1.6],far:80},
+ {n:'leafpile',th:'autumn',scatter:{n:90*LK|0,off:[6.8,11],both:1},k:[.7,1.4],far:72}];
 export function build(scene,TH,PR){
   const W={th:TH},sky=TH.sky,dum=new T.Object3D(),col=new T.Color(),o={},UT={value:0},NT=noiseTex(),C=c=>({value:new T.Color(c)}),pick=a=>a[rnd()*a.length|0];
   const TK=Object.keys(THEMES).find(k=>THEMES[k]===TH),FOG={value:new T.Vector2(TH.fog[0],TH.fog[1])};
@@ -289,7 +294,7 @@ void main(){float n=texture2D(tN,w.xz*.09+vec2(t*.012,0.)).r,x=max(0.,(u.x-.27)/
   const inst=(g,m,n)=>{const q=new T.InstancedMesh(g,m,n);q.frustumCulled=false;scene.add(q);return q},put=(m,i,x,y,z,ry,sx=1,sy=1,sz=1)=>{dum.position.set(x,y,z);dum.rotation.set(0,ry,0);dum.scale.set(sx,sy,sz);dum.updateMatrix();m.setMatrixAt(i,dum.matrix)};
   const VCm=L({vertexColors:true});
   /* 수문 기둥과 조작실: 둥근 모서리, 창문 띠, 살짝 내민 둥근 지붕. 아래로 갈수록 물때로 어둡다 */
-  {const n=9,pc=TH.snow?'#dbe1e9':'#d8d3c8',rf=TH.snow?'#f6f9fd':'#5b7fa6',wc=new T.Color(),g=merge([
+  {const n=Math.max(4,Math.round(9*LK)),pc=TH.snow?'#dbe1e9':'#d8d3c8',rf=TH.snow?'#f6f9fd':'#5b7fa6',wc=new T.Color(),g=merge([
      paint(rbox(3.4,17,2.3,.6),pc,(q,x,y)=>{q.multiplyScalar(.74+.26*sm(-8.5,1.5,y));if(Math.abs((y+8.5)%2.4-1.2)>1.15)q.multiplyScalar(.93)}),
      paint(rbox(4.3,2.5,3.5,.6).translate(0,9.35,0),TH.snow?'#eef2f7':'#efe9dc',(q,x,y)=>{q.multiplyScalar(.9+.1*sm(8.1,10.6,y))}),
      paint(rbox(4.36,.8,3.56,.22).translate(0,9.55,0),'#7fb4dc',(q,x,y,z)=>{q.lerp(wc.set('#d8f0ff'),.5*sm(9.3,9.9,y)*(.5+.5*Math.sin(x*2.1+z*1.7)))}),
@@ -387,32 +392,32 @@ void main(){float n=texture2D(tN,w.xz*.09+vec2(t*.012,0.)).r,x=max(0.,(u.x-.27)/
   for(const sd of [1,-1])for(let s=DAM+20+rnd()*6;s<S1-8;s+=5.2+rnd()*4.2){const dn=vn(s*.016+sd*11,sd*3.7);if(dn<(sd>0?.3:.56))continue;
     const d=sd>0?8.9+rnd()*2.8:-(7.3+rnd()*1.1),g=spot(s,d,sd>0?8.6:7.1);if(!g||!free(o.x,o.z,1.7))continue;tree(s,g,.82+rnd()*.5,rnd()*6.3,3.4,1)}
   /* 2) 산기슭 숲: 무리 지어 서고, 소나무는 소나무끼리 모인다 */
-  for(let t=0;t<2600;t++){const s=DAM+18+rnd()*(S1-DAM-24),d=12+Math.pow(rnd(),1.35)*74,g=spot(s,d,11.5);if(!g)continue;const x=o.x,z=o.z;
+  for(let t=0,nt=2600*LK|0;t<nt;t++){const s=DAM+18+rnd()*(S1-DAM-24),d=12+Math.pow(rnd(),1.35)*74,g=spot(s,d,11.5);if(!g)continue;const x=o.x,z=o.z;
     if(vn(x*.034,z*.034)*.75+vn(x*.09+5,z*.09)*.25<.34+rnd()*.22)continue;const k=1+rnd()*.55+Math.min(.5,g[1]/110);if(!free(x,z,1.5*k))continue;
     if(rnd()<(vn(x*.019+9,z*.019+4)>.56?.8:.07)+(TH.snow?.3:0))pine(s,g,k);else tree(s,g,k,rnd()*6.3,3.6)}
   /* 3) 먼 숲: 큼직하고 둥근 덩어리로 산등성이와 호수 건너편을 덮는다 */
-  {const pal=TH.mass;for(let t=0;t<2400;t++){const fs=rnd()<.24,s=S0+20+rnd()*(S1-S0-40),d=fs?-(215+rnd()*190):46+Math.pow(rnd(),.8)*230;at(s,d,o);const x=o.x,z=o.z,g=ground(x,z,0,N,8);
+  {const pal=TH.mass;for(let t=0,nt=2400*LK|0;t<nt;t++){const fs=rnd()<.24,s=S0+20+rnd()*(S1-S0-40),d=fs?-(215+rnd()*190):46+Math.pow(rnd(),.8)*230;at(s,d,o);const x=o.x,z=o.z,g=ground(x,z,0,N,8);
      if(g[0]<LAKE+1.2||Math.abs(g[1])<42||(g[1]>0&&g[2]<DAM+30))continue;if(vn(x*.022+1,z*.022)<.3+rnd()*.25)continue;const k=3.2+rnd()*3.4+Math.abs(g[1])*.012;if(!free(x,z,k*.5))continue;
      emit('mass',s,x,g[0]-k*.16,z,rnd()*6.3,k,k*(1.25+rnd()*.7),k,crownC(x,z,pal))}}
   /* 4) 바위 무리: 길가와 물가. 큰 바위 곁에 작은 바위가 붙는다 */
   {const rock=(s,d,k)=>{at(s,d,o);const g=ground(o.x,o.z,0,N,8);if(s<DAM+16||Math.abs(g[1])<(d>0?7.9:6.7)||g[0]<LAKE-.5||!free(o.x,o.z,.75*k))return 0;
       if(emit(rnd()<.5?'rockA':'rockB',s,o.x,g[0]-.12*k,o.z,rnd()*6.3,k,k*(.7+rnd()*.5),k,col.set(TH.rock).offsetHSL(0,0,(rnd()-.5)*.08))&&g[0]>LAKE+.2)shade(s,o.x,g[0],o.z,1.9*k);return 1};
-    for(let t=0;t<230;t++){const s=DAM+18+rnd()*(S1-DAM-24),sh=rnd()<.45,d=sh?-(shoreE(s)-2.6+rnd()*3.2):(rnd()<.75?7.9+rnd()*rnd()*15:-(6.8+rnd()*2.5)),k=.55+rnd()*rnd()*1.5;
+    for(let t=0,nt=230*LK|0;t<nt;t++){const s=DAM+18+rnd()*(S1-DAM-24),sh=rnd()<.45,d=sh?-(shoreE(s)-2.6+rnd()*3.2):(rnd()<.75?7.9+rnd()*rnd()*15:-(6.8+rnd()*2.5)),k=.55+rnd()*rnd()*1.5;
       if(rock(s,d,k))for(let i=(rnd()*3.2)|0;i>0;i--)rock(s+(rnd()-.5)*3.4*k,d+(rnd()-.5)*2.6*k,.25+rnd()*.4)}}
   /* 5) 덤불: 숲 가장자리와 길가 */
   {const GRS=new T.Color(TH.snow?'#e9f0f9':TH.grass).lerp(new T.Color(TH.meadow),.4),pal=TH.snow?['#ffffff','#eef4fa','#e2ecf5']:TH.tuft.concat(TH.crown.slice(0,3));
-   for(let t=0;t<1500;t++){const s=DAM+18+rnd()*(S1-DAM-24),lf=rnd()<.72,d=lf?7.7+Math.pow(rnd(),1.6)*20:-(6.75+rnd()*5),g=spot(s,d,lf?7.6:6.7);if(!g)continue;const x=o.x,z=o.z;
+   for(let t=0,nt=1500*LK|0;t<nt;t++){const s=DAM+18+rnd()*(S1-DAM-24),lf=rnd()<.72,d=lf?7.7+Math.pow(rnd(),1.6)*20:-(6.75+rnd()*5),g=spot(s,d,lf?7.6:6.7);if(!g)continue;const x=o.x,z=o.z;
      if(vn(x*.07+2,z*.07)<.36+rnd()*.2)continue;const k=.7+rnd()*1.25;if(!free(x,z,.55*k))continue;if(emit('bush',s,x,g[0]-.06*k,z,rnd()*6.3,k,k*(.85+rnd()*.4),k,crownC(x,z,pal).lerp(GRS,.3+rnd()*.2)))shade(s,x,g[0],z,1.7*k)}}
   /* 6) 풀포기·꽃: 길섶에 촘촘히, 군데군데 꽃밭 */
-  if(KIND.tuft)for(let t=0;t<7000;t++){const s=DAM+17+rnd()*(S1-DAM-22),lf=rnd()<.64,d=lf?6.65+Math.pow(rnd(),1.7)*9:-(6.5+Math.pow(rnd(),1.5)*4.5),g=spot(s,d,6.45);if(!g)continue;
+  if(KIND.tuft)for(let t=0,nt=7000*LK|0;t<nt;t++){const s=DAM+17+rnd()*(S1-DAM-22),lf=rnd()<.64,d=lf?6.65+Math.pow(rnd(),1.7)*9:-(6.5+Math.pow(rnd(),1.5)*4.5),g=spot(s,d,6.45);if(!g)continue;
     if(vn(o.x*.16,o.z*.16)<.22+rnd()*.3)continue;const k=.8+rnd()*1.3;emit('tuft',s,o.x,g[0]-.02,o.z,rnd()*6.3,k,k*(.8+rnd()*.5),k,col.set(pick(TH.tuft)).offsetHSL(0,0,(rnd()-.5)*.1))}
-  if(KIND.flower)for(let t=0;t<230;t++){const s=DAM+18+rnd()*(S1-DAM-24),lf=rnd()<.66,d=lf?6.9+rnd()*rnd()*7:-(6.6+rnd()*2.6),c=pick(TH.flower);
+  if(KIND.flower)for(let t=0,nt=230*LK|0;t<nt;t++){const s=DAM+18+rnd()*(S1-DAM-24),lf=rnd()<.66,d=lf?6.9+rnd()*rnd()*7:-(6.6+rnd()*2.6),c=pick(TH.flower);
     for(let i=4+rnd()*9|0;i>0;i--){const g=spot(s+(rnd()-.5)*3.2,d+(rnd()-.5)*1.7,6.5);if(!g)continue;const k=.75+rnd()*.7;emit('flower',s,o.x,g[0]-.02,o.z,rnd()*6.3,k,k,k,col.set(rnd()<.8?c:pick(TH.flower)))}}
   /* 7) 물가 갈대 */
-  if(KIND.reed)for(let t=0;t<130;t++){const s=DAM+20+rnd()*(S1-DAM-26),e=shoreE(s);if(e>40)continue;for(let i=3+rnd()*6|0;i>0;i--){const s2=s+(rnd()-.5)*5;at(s2,-(e-1.1+rnd()*2.3),o);const h=gy(o.x,o.z,s2);if(h<LAKE-.45)continue;const k=.8+rnd()*.6;
+  if(KIND.reed)for(let t=0,nt=130*LK|0;t<nt;t++){const s=DAM+20+rnd()*(S1-DAM-26),e=shoreE(s);if(e>40)continue;for(let i=3+rnd()*6|0;i>0;i--){const s2=s+(rnd()-.5)*5;at(s2,-(e-1.1+rnd()*2.3),o);const h=gy(o.x,o.z,s2);if(h<LAKE-.45)continue;const k=.8+rnd()*.6;
      emit('reed',s2,o.x,Math.max(h,LAKE-.1)-.03,o.z,rnd()*6.3,k,k*(.85+rnd()*.4),k,col.set(pick(TH.reed)).offsetHSL(0,0,(rnd()-.5)*.08))}}
   /* 8) 눈사람 */
-  if(KIND.snowman)for(let t=0;t<18;t++){const s=DAM+30+t*(S1-DAM-60)/18+rnd()*8,g=spot(s,7.5+rnd()*1.5,7.3);if(!g||!free(o.x,o.z,.9))continue;const k=.9+rnd()*.4;add('snowman',s,o.x,g[0]-.05,o.z,o.h-HP+.6,k,k,k);shade(s,o.x,g[0],o.z,2*k)}
+  if(KIND.snowman)for(let t=0,nt=18*LK|0;t<nt;t++){const s=DAM+30+t*(S1-DAM-60)/nt+rnd()*8,g=spot(s,7.5+rnd()*1.5,7.3);if(!g||!free(o.x,o.z,.9))continue;const k=.9+rnd()*.4;add('snowman',s,o.x,g[0]-.05,o.z,o.h-HP+.6,k,k,k);shade(s,o.x,g[0],o.z,2*k)}
   /* 9) 덧붙이는 소품 (표 참고) */
   for(const q of OPT){const g0=PR&&PR[q.n];if(!g0||(q.th&&q.th!==TK))continue;const g=prep([[g0,q.tint?1:0]],q.sway||0);g.computeBoundingBox();const bb=g.boundingBox,ry=q.ry||0,kr=()=>q.k?q.k[0]+rnd()*(q.k[1]-q.k[0]):1,tc=()=>q.tint?col.set(pick(q.tint)):null;
     kind(q.n,g,1,1e9,{far:q.far||FAR,cast:q.cast,mat:VM2,big:!(q.scatter||q.small)}).p=1;
