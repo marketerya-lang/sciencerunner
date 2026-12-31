@@ -22,7 +22,7 @@ class Obj:
         v,f=vf;v=v*np.array(sc)+np.array(pos);t=v[f];c=np.tile(H(col) if isinstance(col,str) else col,(len(f),1))
         if fn is not None:c=fn(t.mean(1),c)
         s.V.append(t);s.C.append(c);return s
-    def make(s,name,light=1.0,jit=.045,ao=.3):
+    def make(s,name,light=1.0,jit=.0,ao=.3):
         t=np.concatenate(s.V);c=np.concatenate(s.C);n=np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]);n/=np.maximum(1e-9,np.linalg.norm(n,axis=1,keepdims=True))
         L=np.array([.35,.82,.45]);L/=np.linalg.norm(L);y=t[:,:,1];y0,y1=y.min(),y.max()
         sh=.66+.34*np.clip(n@L,0,1)+.07*n[:,1];hg=(1-ao)+ao*np.clip((y.mean(1)-y0)/max(1e-6,y1-y0),0,1)**.7          # 위는 밝게, 아래·안쪽은 어둡게
@@ -34,10 +34,10 @@ class Obj:
 W='#ffffff'
 # 활엽수: 줄기 + 가지, 잎 뭉치(흰색 바탕 → 게임에서 계절 색을 입힌다)
 o=Obj();o.add(cyl(6,.22,.12,2.6),'#6b4a34');o.add((rot(cyl(5,.09,.05,1.3)[0],2,-.8),cyl(5,.09,.05,1.3)[1]),'#6b4a34',(0,1.7,0));o.add((rot(cyl(5,.08,.04,1.1)[0],2,.9),cyl(5,.08,.04,1.1)[1]),'#6b4a34',(0,2.0,0));o.make('trunk',ao=.25)
-for nm,blobs in (('crownA',[(0,3.3,0,1.6,1.35),(1.0,3.0,.3,1.0,.9),(-.9,3.1,-.4,1.05,.9),(.2,4.2,-.2,1.05,.95),(-.2,3.0,1.0,.95,.8)]),('crownB',[(0,3.6,0,1.25,1.7),(.6,3.0,.5,.95,1.0),(-.7,3.2,-.3,.9,1.1),(0,4.9,0,.8,.9)])):
+for nm,blobs in (('crownA',[(0,3.4,0,1.7,1.45),(1.0,3.0,.4,1.05,.95),(-.9,3.2,-.5,1.1,1.0)]),('crownB',[(0,3.7,0,1.3,1.8),(.5,3.0,.5,1.0,1.0),(0,4.9,0,.85,.95)])):
     o=Obj()
     for i,(x,y,z,r,h) in enumerate(blobs):
-        v,f=ico(1);v=bump(v,1.3,.24,i*3.1);o.add((v,f),W,(x,y,z),(r,h,r))
+        v,f=ico(2);v=bump(v,1.1,.1,i*3.1);o.add((v,f),W,(x,y,z),(r,h,r))
     o.make(nm,ao=.42)
 # 소나무: 층층이 쌓은 들쭉날쭉한 원뿔, 눈 덮개는 따로
 def tier(r,h,seg=9,jag=.2,seed=0):
@@ -60,7 +60,7 @@ def branch(o,p,d,L,r,depth):
 branch(o,(0,0,0),(0,1,0),2.1,.2,2);o.make('bare',ao=.2)
 # 바위
 for nm,sd,sc in (('rockA',1.3,(1.2,.8,1.0)),('rockB',7.7,(.9,1.1,1.3))):
-    v,f=ico(2);v=bump(v,1.1,.38,sd);v=bump(v,3.1,.1,sd);v=v*np.array(sc);v[:,1]=np.maximum(v[:,1],-.25)+.25;Obj().add((v,f),'#b8b0a2').make(nm,ao=.5,jit=.07)
+    v,f=ico(2);v=bump(v,.9,.28,sd);v=v*np.array(sc);v[:,1]=np.maximum(v[:,1],-.25)+.25;Obj().add((v,f),'#b8b0a2').make(nm,ao=.5,jit=0)
 # 눈사람
 o=Obj().add(ico(2,.62),'#f9fcff',(0,.5,0),(1,.92,1)).add(ico(2,.44),'#f9fcff',(0,1.28,0)).add(ico(2,.3),'#f9fcff',(0,1.86,0))
 o.add(cyl(6,.055,0,.34),'#f08a2c',(0,1.86,.26),fn=None);o.V[-1]=rot(o.V[-1].reshape(-1,3)-[0,1.86,.26],0,math.pi/2).reshape(-1,3,3)+[0,1.86,.26]
@@ -73,7 +73,7 @@ o.make('snowman',ao=.22,jit=.02)
 # 구름
 o=Obj()
 for i,(x,y,z,r) in enumerate([(0,0,0,1.5),(1.6,-.1,.2,1.1),(-1.7,-.15,-.1,1.15),(.6,.6,-.2,1.0),(-.7,.5,.2,.9),(2.7,-.3,0,.7)]):
-    v,f=ico(1);v=bump(v,1.3,.15,i);v[:,1]=np.maximum(v[:,1],-.35);o.add((v,f),W,(x,y,z),(r,r*.62,r*.8))
+    v,f=ico(2);v=bump(v,1.0,.08,i);v[:,1]=np.maximum(v[:,1],-.35);o.add((v,f),W,(x,y,z),(r,r*.62,r*.8))
 o.make('cloud',1.0,.02,.28)
 # 먼 산봉우리 (눈 덮인 정상)
 def peak(seed):
@@ -97,7 +97,7 @@ o=Obj()
 for i in range(7):
     a=i*.9;r=.05+.1*rng.random();hh=.28+.3*rng.random();b=np.array([[-.035,0,0],[.035,0,0],[rng.normal(0,.08),hh,rng.normal(0,.05)]]);b=rot(b,1,a)+[math.cos(a)*r,0,math.sin(a)*r]
     o.V.append(b[None]);o.C.append(np.ones((1,3)));o.V.append(b[None,::-1]);o.C.append(np.ones((1,3)))
-o.make('tuft',ao=.55,jit=.1)
+o.make('tuft',ao=.55,jit=0)
 o=Obj().add(cyl(8,.17,.03,.6),'#f2662b',(0,.05,0),fn=lambda c,cl:np.where(((c[:,1]>.28)&(c[:,1]<.42))[:,None],H('#ffffff'),cl)).add(cyl(4,.26,.26,.05),'#f2662b');o.make('cone',ao=.1,jit=.02)
 for q in bpy.data.objects:q.select_set(True)
 bpy.ops.export_scene.gltf(filepath=OUT,export_format='GLB',export_yup=True,export_vertex_color='ACTIVE',export_active_vertex_color_when_no_material=True,export_animations=False,export_materials='NONE')

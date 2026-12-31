@@ -91,7 +91,7 @@ export function poseCheer(B,t,k){
   B.hips.position.y=(B.len?B.len[0]+B.len[1]+B.len[2]+.025:.93)+j*.07;B.hips.rotation.set(0,0,0);B.spine.rotation.set(0,Math.sin(t*2+k)*.12,0);B.head.rotation.set(0,Math.sin(t*1.3+k)*.3,0);
 }
 let grad;
-export function toonGrad(){if(grad)return grad;grad=new T.DataTexture(new Uint8Array([150,150,150,212,212,212,255,255,255]),3,1,T.RGBFormat);grad.minFilter=grad.magFilter=T.NearestFilter;grad.needsUpdate=true;return grad}
+export function toonGrad(){if(grad)return grad;{const N=32,d=new Uint8Array(N*3);for(let i=0;i<N;i++){const x=i/(N-1),k=x*x*(3-2*x),e=k<.5?.5*Math.pow(2*k,1.6):1-.5*Math.pow(2-2*k,1.6);d[i*3]=178+72*e;d[i*3+1]=182+70*e;d[i*3+2]=205+50*e}grad=new T.DataTexture(d,N,1,T.RGBFormat)}grad.minFilter=grad.magFilter=T.LinearFilter;grad.needsUpdate=true;return grad}
 /* 외곽선: 같은 모양을 법선 방향으로 부풀려 뒷면만 검게 그린다 */
 function puff(g,w){const o=g.clone(),p=o.attributes.position,n=o.attributes.normal;for(let i=0;i<p.count;i++)p.setXYZ(i,p.getX(i)+n.getX(i)*w,p.getY(i)+n.getY(i)*w,p.getZ(i)+n.getZ(i)*w);return o}
 const INK=()=>new T.MeshBasicMaterial({color:0x14110f,side:T.BackSide});
@@ -102,7 +102,7 @@ export function makeHero(ch,bib){
   const B=makeRig(),C=LOOK[ch],hy=ch==='hy',mats={},ink=INK();
   for(const q of parts(hy)){
     const m=new T.Mesh(q.g,mats[q.c]||(mats[q.c]=new T.MeshToonMaterial({color:C[q.c],gradientMap:toonGrad()})));m.castShadow=true;B[q.b].add(m);
-    if(q.c!=='ink'){const o=new T.Mesh(puff(q.g,.0075),ink);B[q.b].add(o)}
+    if(q.c!=='ink'){const o=new T.Mesh(puff(q.g,.005),ink);B[q.b].add(o)}
   }
   for(const f of [1,-1]){
     const b=new T.Mesh(new T.PlaneGeometry(.2,.145),new T.MeshBasicMaterial({map:bib}));
@@ -116,14 +116,10 @@ export function makeHero(ch,bib){
 const HATCH=s=>{s.fragmentShader=s.fragmentShader.replace('#include <dithering_fragment>',`#include <dithering_fragment>
   float ao=diffuseColor.a,lu=dot(diffuseColor.rgb,vec3(.333));
   float lm=dot(outgoingLight,vec3(.333))/max(.04,lu);
-  vec2 fc=gl_FragCoord.xy;
-  float h1=smoothstep(.5,.95,sin((fc.x+fc.y)*1.15)),h2=smoothstep(.6,.95,sin((fc.x-fc.y)*1.15));
-  float sh=1.-smoothstep(.80,.86,lm),cav=1.-smoothstep(.38,.66,ao),deep=1.-smoothstep(.18,.42,ao);
-  float lite=step(.42,lu);
-  gl_FragColor.rgb*=1.-lite*(.36*h1*max(sh,cav)+.3*h2*max(deep,sh*cav));
-  gl_FragColor.rgb*=mix(.74,1.,smoothstep(.08,.5,ao));
-  float rim=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),3.);
-  gl_FragColor.rgb+=(1.-lite)*(.2*h1*smoothstep(.9,1.,lm)*smoothstep(.5,.8,ao)+.34*rim)+lite*.1*rim*smoothstep(.86,1.,lm);
+  /* 펜 빗금 대신 부드러운 그늘: 패인 곳은 살짝 따뜻하게 어둡히고, 가장자리에 은은한 빛 */
+  gl_FragColor.rgb*=mix(vec3(.80,.76,.80),vec3(1.),smoothstep(.1,.6,ao));
+  float rim=pow(1.-clamp(dot(normalize(vViewPosition),normal),0.,1.),2.5);
+  gl_FragColor.rgb+=mix(.2,.09,step(.42,lu))*rim*smoothstep(.75,1.,lm);
   gl_FragColor.a=1.;`)};
 const gl={};
 export function loadHero(ch){
@@ -140,7 +136,7 @@ export function makeModel([g,{P,J},tc,tn]){
   root.updateMatrixWorld(true);
   const inv={};for(const n in B)if(B[n].isBone)inv[n]=B[n].matrixWorld.clone().invert();
   const ms=[];g.scene.traverse(o=>{if(o.isSkinnedMesh)ms.push(o)});
-  const ink=new T.MeshBasicMaterial({color:0x14110f,side:T.BackSide,skinning:true});ink.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position+normal*.0042;')};
+  const ink=new T.MeshBasicMaterial({color:0x4a3328,side:T.BackSide,skinning:true});ink.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position+normal*.0028;')};
   B.lines=[];
   for(const o of ms){
     const c=o.material,n=c.name,m=n==='main'?new T.MeshToonMaterial({map:tc,normalMap:tn,normalScale:new T.Vector2(1,-1),gradientMap:toonGrad(),skinning:true})
@@ -163,7 +159,7 @@ export class Crowd{
       const m=new T.InstancedMesh(q.g,mat,n);m.castShadow=true;m.frustumCulled=false;
       for(let i=0;i<n;i++){const o={top:TOP[(i*4+1)%9],short:SH[i%3],skin:SK[(i*2)%3],hair:HAIR[i%3],ink:'#17130f',sock:'#f4f4f4',shoe:FT[(i*3)%5],sole:'#ffffff'}[q.c];m.setColorAt(i,c.set(o))}
       scene.add(m);this.M.push(m);
-      if(outline&&q.c!=='ink'){const l=new T.InstancedMesh(puff(q.g,.0075),ink,n);l.instanceMatrix=m.instanceMatrix;l.frustumCulled=false;scene.add(l);this.O.push(l)}
+      if(outline&&q.c!=='ink'){const l=new T.InstancedMesh(puff(q.g,.005),ink,n);l.instanceMatrix=m.instanceMatrix;l.frustumCulled=false;scene.add(l);this.O.push(l)}
     }
     this.zero=new T.Matrix4().makeScale(0,0,0);
   }
