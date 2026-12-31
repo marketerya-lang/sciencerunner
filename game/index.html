@@ -407,7 +407,15 @@ button.hgoal{width:100%;font:inherit;font-size:1.15rem;color:inherit;text-align:
 #bxMsg{margin:.6rem 0 0;font-size:1.2rem;min-height:3.2rem}#bxMsg b{display:block;font-size:1.9rem;margin:.2rem 0}#bxMsg small{display:block;opacity:.75;font-size:1.05rem}
 .bxb{display:flex;gap:.6rem;justify-content:center;flex-wrap:wrap;margin-top:.8rem}.bxb .pri{min-width:16rem}
 .bxo{text-align:left;background:rgba(255,255,255,.05);border-radius:1rem;padding:.8rem 1rem;margin-top:.8rem;font-size:1.15rem}.bxo p{display:flex;justify-content:space-between;margin:.25rem 0}.bxo i{font-style:normal;opacity:.85}.bxo small{display:block;opacity:.7;margin-top:.5rem;font-size:1rem}
-.bxgo{background:linear-gradient(135deg,#f43f5e,#fb923c)!important;color:#fff!important;border:0!important;font-weight:800;white-space:nowrap}.bxf{white-space:nowrap}.bxe{border-color:rgba(244,114,182,.7)!important}.bxe.on{background:linear-gradient(135deg,#f43f5e,#fb923c)!important;color:#fff!important;animation:bxw 1.4s ease-in-out infinite}
+.bxgo{background:linear-gradient(135deg,#f43f5e,#fb923c)!important;color:#fff!important;border:0!important;font-weight:800;white-space:nowrap}.bxf{white-space:nowrap}.rbx{border-color:rgba(52,211,153,.7)!important;background:linear-gradient(135deg,rgba(52,211,153,.2),rgba(96,165,250,.14))!important;margin-top:1rem!important}
+.crw{border-color:rgba(96,165,250,.6)!important;background:linear-gradient(135deg,rgba(96,165,250,.16),rgba(52,211,153,.10))!important}
+.crT{font-size:1.5rem}.crH{display:flex;justify-content:space-between;align-items:baseline;gap:.6rem}.crH small{opacity:.8;font-size:1.05rem;white-space:nowrap}
+.crF{display:flex;gap:.5rem;margin:.4rem 0}.crF input{flex:1;min-width:0;min-height:3.6rem;border-radius:.8rem;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.3);color:inherit;padding:0 .9rem;font-size:1.3rem}.crF .btn{white-space:nowrap}
+.crP{margin:.6rem 0 .3rem;font-size:1.35rem}.crS{margin:.4rem 0;font-size:1.1rem;opacity:.9}
+.crM{background:rgba(0,0,0,.22);border-radius:.9rem;padding:.5rem .9rem;margin:.6rem 0;font-size:1.15rem}.crM p{display:flex;justify-content:space-between;margin:.25rem 0}.crM i{font-style:normal;opacity:.9}.crM .me{color:#fbbf24;font-weight:700}
+.crB{display:flex;flex-wrap:wrap;gap:.5rem}.crB .btn{font-size:1.1rem;min-height:3.2rem;padding:0 .9rem}
+.bxw.prem{border-color:#34d399;box-shadow:0 0 3rem rgba(52,211,153,.35),0 1.5rem 5rem rgba(0,0,0,.6)}
+.bxe{border-color:rgba(244,114,182,.7)!important}.bxe.on{background:linear-gradient(135deg,#f43f5e,#fb923c)!important;color:#fff!important;animation:bxw 1.4s ease-in-out infinite}
 </style>
 </head>
 <body>
@@ -2685,7 +2693,7 @@ function realBind(){
   f.onchange=()=>{const file=f.files&&f.files[0];f.value='';if(!file)return;say(tx('rlBusy'));
     realRead(file).then(r=>{if(!r)return say(tx('rl_bad_file'),false);
       if(r.hr){SV.hrReal=r.hr;save()}
-      return api('real',{t0:r.t0,pts:r.pts}).then(j=>{const lv0=lvNow();SV.realLog=[{t0:r.t0,km:j.km,sec:j.sec}].concat(SV.realLog||[]).slice(0,20);setPlayer(j.player);hubBind();homeBind();$('#rlMsg').textContent=tx('rlOk',j.km.toFixed(2),fmtT(j.sec),j.got,j.xp);$('#rlMsg').className='rlM ok';rewardPop(tx('rlPop'),j.got);if(j.wkBonus)setTimeout(()=>rewardPop(tx('wkPop'),j.wkBonus.coins),1700);(j.plq||[]).forEach((q,i)=>setTimeout(()=>{rewardPop(tx('pqPop',tx('pd_'+q.d)+' '+tx('pt_'+q.tier)),q.coins);sfx('lvl')},(i+(j.wkBonus?2:1))*1700));if((j.plq||[]).length)setTimeout(()=>openPlq(j.plq[j.plq.length-1].d),((j.plq.length+(j.wkBonus?2:1))*1700));if(lvNow()>lv0)sfx('lvl');lvBuild()},
+      return api('real',{t0:r.t0,pts:r.pts}).then(j=>{BOX=null;const lv0=lvNow();SV.realLog=[{t0:r.t0,km:j.km,sec:j.sec}].concat(SV.realLog||[]).slice(0,20);setPlayer(j.player);hubBind();homeBind();$('#rlMsg').textContent=tx('rlOk',j.km.toFixed(2),fmtT(j.sec),j.got,j.xp);$('#rlMsg').className='rlM ok';rewardPop(tx('rlPop'),j.got);if(j.wkBonus)setTimeout(()=>rewardPop(tx('wkPop'),j.wkBonus.coins),1700);(j.plq||[]).forEach((q,i)=>setTimeout(()=>{rewardPop(tx('pqPop',tx('pd_'+q.d)+' '+tx('pt_'+q.tier)),q.coins);sfx('lvl')},(i+(j.wkBonus?2:1))*1700));if((j.plq||[]).length)setTimeout(()=>openPlq(j.plq[j.plq.length-1].d),((j.plq.length+(j.wkBonus?2:1))*1700));if(lvNow()>lv0)sfx('lvl');lvBuild()},
         e=>(realBind(),say)(tx(TXK['rl_'+(e&&e.error)]||TXE['rl_'+(e&&e.error)]?'rl_'+e.error:'rl_err'),false))})};
 }
 /* ---------- 첫 화면 구성: 실제 러닝이 중심, 게임은 배우는 곳 ---------- */
@@ -2716,7 +2724,8 @@ function homeHtml(){
 }
 /* 준비 화면을 거치지 않고 지금 고른 종목으로 바로 출발한다 */
 function goNow(){cfg.lock=0;uiTab='run';buildStart();$('#goBtn').click()}
-function homeBind(){
+function homeBind(){homeBind0();crewCard()}
+function homeBind0(){
   const e=$('#homeBox');if(!e)return;e.innerHTML=homeHtml();realBind();plqBind();recBind();
   $('#lsGo').onclick=()=>{cfg.m=$('#lsGo').dataset.m;if(cfg.m==='10k')SV.met=1;goNow()};
   if($('#lsRest'))$('#lsRest').onclick=()=>openRest();
@@ -2931,24 +2940,26 @@ const BXT=EN_?{t:'🎁 Lucky box',free:'{0} free',cost:'{0} coins',open:'Open',a
  :{t:'🎁 럭키 박스',free:'무료 {0}개',cost:'{0} 코인',open:'열기',again:'한 번 더 열기',close:'닫기',odds:'확률 보기',pity:'희귀 이상 장비 확정까지 {0}번',how:'매일 무료 1개 · 오늘 완주할 때마다 1개 더 (최대 3개)',poor:'코인 {0}개 더 필요해요',opening:'여는 중…',coin:'코인 {0}개',gel:'{0} {1}개',dup:'{0} 장비를 모두 가져서 코인 {1}개로 받았어요',kit:'{0} 장비',wear:'상점에서 착용하기',sure:'희귀 이상 확정!',kd:'오늘의 무료 상자',kr:'완주 상자',err:'상자를 열지 못했어요. 다시 시도해 주세요.',oT:'확률',oC:'코인',oG:'에너지젤',oK:'장비',oN:'10번째 상자마다 희귀 이상 장비가 확정으로 나옵니다. 그 등급 장비를 모두 가졌으면 코인으로 받습니다.',end:'🎁 럭키 박스',tier:{'고급':'고급','희귀':'희귀','영웅':'영웅','전설':'전설'},jack:'대박'};
 const bxt=(k,...a)=>String(BXT[k]).replace(/\{(\d)\}/g,(m,i)=>a[i]);
 const BXC={'고급':'#4ade80','희귀':'#60a5fa','영웅':'#c084fc','전설':'#fbbf24'};
-let BOX=null,bxBusy=false;
-function boxApi(a){return fetch(SUPA.url.replace(/\/$/,'')+'/functions/v1/marathon-box',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({a,pid:SV.pid,tok:SV.tok})}).then(r=>r.json().catch(()=>({})).then(j=>r.ok?j:Promise.reject(Object.assign({status:r.status},j))))}
+let BOX=null,bxBusy=false,bxKind='';
+const bxAvail=()=>!!BOX&&(bxKind==='real'?BOX.real>0:bxKind==='crew'?BOX.crewBox>0:false);
+function boxApi(a,x){return fetch(SUPA.url.replace(/\/$/,'')+'/functions/v1/marathon-box',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({a,pid:SV.pid,tok:SV.tok},x||{}))}).then(r=>r.json().catch(()=>({})).then(j=>r.ok?j:Promise.reject(Object.assign({status:r.status},j))))}
 function boxLoad(){if(!srvMode()||!NET.on)return Promise.resolve(null);return boxApi('info').then(j=>{BOX=j.box;boxCard();return BOX},()=>null)}
-function boxBtnTxt(){return BOX&&BOX.free>0?bxt('open')+' · '+bxt('free',BOX.free):bxt('open')+' · '+bxt('cost',BOX?BOX.cost:150)}
+function boxBtnTxt(){if(bxAvail())return bxKind==='real'?bxt('rbOpen',BOX.real):bxt('cbOpen');return BOX&&BOX.free>0?bxt('open')+' · '+bxt('free',BOX.free):bxt('open')+' · '+bxt('cost',BOX?BOX.cost:150)}
 function boxCard(){
   const h=$('#hub');if(!h||!srvMode()||!NET.on)return;let c=$('#boxCard');
   if(!c){c=document.createElement('div');c.id='boxCard';c.className='hub bxc';h.prepend(c)}
   const free=BOX&&BOX.free>0;
   c.innerHTML=`<div class="bxh"><span class="bxi${free?' on':''}">🎁</span><div><b>${bxt('t').replace('🎁 ','')}</b>${free?` <i class="bxf">${bxt('free',BOX.free)}</i>`:''}<small>${BOX?bxt('pity',BOX.pity):bxt('how')}</small></div><button type="button" class="btn bxgo" id="bxOpen">${free?bxt('open'):bxt('cost',BOX?BOX.cost:150)}</button></div><p class="disc" style="margin:.5rem 0 0">${bxt('how')} · <a href="#" id="bxOdds">${bxt('odds')}</a></p>`;
-  $('#bxOpen').onclick=()=>boxShow();$('#bxOdds').onclick=e=>{e.preventDefault();boxShow(true)};
+  $('#bxOpen').onclick=()=>boxShow();$('#bxOdds').onclick=e=>{e.preventDefault();boxShow(true)};crewCard();
 }
 function boxOdds(){
-  if(!BOX)return '';const nm=r=>r[0]==='coin'?bxt('coin',r[1]):r[0]==='gel'?bxt('gel',GELS[r[1]]?GELS[r[1]].name:r[1],({normal:2,prem:1,caf:1})[r[1]]):bxt('kit',BXT.tier[r[1]]||r[1]);
-  return `<div class="bxo"><b>${bxt('oT')}</b>${BOX.table.map(r=>`<p><span style="color:${r[0]==='kit'?BXC[r[1]]:r[0]==='coin'&&r[1]>=1000?'#fbbf24':'inherit'}">${nm(r)}</span><i>${r[2]}%</i></p>`).join('')}<small>${bxt('oN')}</small></div>`;
+  if(!BOX)return '';const pm=bxAvail(),nm=r=>r[0]==='coin'?bxt('coin',r[1]):r[0]==='gel'?bxt('gel',GELS[r[1]]?GELS[r[1]].name:r[1],pm?2:({normal:2,prem:1,caf:1})[r[1]]):bxt('kit',BXT.tier[r[1]]||r[1]);
+  return `<div class="bxo"><b>${pm?bxt('premT'):bxt('oT')}</b>${(pm?BOX.table2:BOX.table).map(r=>`<p><span style="color:${r[0]==='kit'?BXC[r[1]]:r[0]==='coin'&&r[1]>=1000?'#fbbf24':'inherit'}">${nm(r)}</span><i>${r[2]}%</i></p>`).join('')}<small>${bxt('oN')}</small></div>`;
 }
-function boxShow(odds){
+function boxShow(odds,kind){
+  bxKind=kind||'';if(!bxAvail())bxKind='';
   let o=$('#boxOv');if(!o){o=document.createElement('div');o.id='boxOv';document.body.appendChild(o)}
-  o.className='';o.innerHTML=`<div class="bxw"><button type="button" class="bxx" id="bxX">✕</button><h2>${bxt('t')}</h2><div id="bxStage"><div class="bxbig" id="bxBig">🎁</div><p id="bxMsg">${BOX?bxt('pity',BOX.pity):''}</p></div><div id="bxOddsBox" class="${odds?'':'hide'}">${boxOdds()}</div><div class="bxb"><button type="button" class="btn pri" id="bxGo">${boxBtnTxt()}</button><button type="button" class="btn" id="bxO2">${bxt('odds')}</button></div><p class="disc" id="bxCoin" style="text-align:center;margin:.6rem 0 0">🪙 ${SV.coins}</p></div>`;
+  o.className='';o.innerHTML=`<div class="bxw${bxKind?' prem':''}"><button type="button" class="bxx" id="bxX">✕</button><h2 id="bxH">${bxKind==='real'?bxt('rbT'):bxKind==='crew'?'🤝 '+bxt('kcrew'):bxt('t')}</h2><div id="bxStage"><div class="bxbig" id="bxBig">🎁</div><p id="bxMsg">${BOX?bxt('pity',BOX.pity):''}</p></div><div id="bxOddsBox" class="${odds?'':'hide'}">${boxOdds()}</div><div class="bxb"><button type="button" class="btn pri" id="bxGo">${boxBtnTxt()}</button><button type="button" class="btn" id="bxO2">${bxt('odds')}</button></div><p class="disc" id="bxCoin" style="text-align:center;margin:.6rem 0 0">🪙 ${SV.coins}</p></div>`;
   $('#bxX').onclick=()=>{if(!bxBusy)o.className='hide'};o.onclick=e=>{if(e.target===o&&!bxBusy)o.className='hide'};
   $('#bxO2').onclick=()=>{const b=$('#bxOddsBox');b.innerHTML=boxOdds();b.classList.toggle('hide')};
   $('#bxGo').onclick=boxOpen;
@@ -2956,23 +2967,59 @@ function boxShow(odds){
 }
 function boxOpen(){
   if(bxBusy)return;const go=$('#bxGo'),big=$('#bxBig'),msg=$('#bxMsg');
-  if(BOX&&BOX.free<=0&&SV.coins<BOX.cost){msg.textContent=bxt('poor',BOX.cost-SV.coins);big.className='bxbig no';setTimeout(()=>big.className='bxbig',400);sfx('bad');return}
+  const pk=bxAvail()?bxKind:'';
+  if(!pk&&BOX&&BOX.free<=0&&SV.coins<BOX.cost){msg.textContent=bxt('poor',BOX.cost-SV.coins);big.className='bxbig no';setTimeout(()=>big.className='bxbig',400);sfx('bad');return}
   bxBusy=true;go.disabled=true;big.textContent='🎁';big.className='bxbig shake';big.style.removeProperty('--c');msg.textContent=bxt('opening');sfx('cd');
   const t0=Date.now();
-  boxApi('open').then(j=>new Promise(r=>setTimeout(()=>r(j),Math.max(0,1100-(Date.now()-t0))))).then(j=>{
+  boxApi('open',pk?{k:pk}:null).then(j=>new Promise(r=>setTimeout(()=>r(j),Math.max(0,1100-(Date.now()-t0))))).then(j=>{
     BOX=j.box;const w=j.reward;let ic='🪙',txt='',col='#fbbf24',big2=false;
     if(w.t==='coin'){txt=bxt('coin',w.n);if(w.n>=1000){txt=BXT.jack+'! '+txt;big2=true}else if(w.n>=300)big2=true;else col='#e2e8f0'}
     else if(w.t==='gel'){ic='⚡';col='#4ade80';txt=bxt('gel',GELS[w.id]?GELS[w.id].name:w.id,w.n)}
     else if(w.t==='dup'){col=BXC[w.tier];txt=bxt('dup',BXT.tier[w.tier],w.n)}
     else{const k=KITS[w.id]||{};ic=k.k==='cap'?'🧢':k.k==='sun'?'🕶️':'🎽';col=BXC[w.tier]||'#fbbf24';txt=`[${BXT.tier[w.tier]}] ${k.name||w.id}`;big2=w.tier!=='고급'}
     big.textContent=ic;big.style.setProperty('--c',col);big.className='bxbig pop'+(big2?' glow':'');
-    msg.innerHTML=(w.kind==='daily'?`<small>${bxt('kd')}</small>`:w.kind==='run'?`<small>${bxt('kr')}</small>`:'')+(w.sure?`<small style="color:#fbbf24">${bxt('sure')}</small>`:'')+`<b style="color:${col}">${txt}</b>`+(w.t==='kit'?`<button type="button" class="btn" id="bxWear" style="margin-top:.6rem">${bxt('wear')}</button>`:'')+`<small>${bxt('pity',BOX.pity)}</small>`;
+    msg.innerHTML=(w.kind==='daily'?`<small>${bxt('kd')}</small>`:w.kind==='run'?`<small>${bxt('kr')}</small>`:w.kind==='real'?`<small style="color:#34d399">${bxt('kreal')}</small>`:w.kind==='crew'?`<small style="color:#34d399">${bxt('kcrew')}</small>`:'')+(w.sure?`<small style="color:#fbbf24">${bxt('sure')}</small>`:'')+`<b style="color:${col}">${txt}</b>`+(w.t==='kit'?`<button type="button" class="btn" id="bxWear" style="margin-top:.6rem">${bxt('wear')}</button>`:'')+`<small>${bxt('pity',BOX.pity)}</small>`;
     sfx(big2?'pod':w.t==='coin'?'coin':'buy');
     const wb=$('#bxWear');if(wb)wb.onclick=()=>{$('#boxOv').className='hide';shopTab=(KITS[w.id]||{}).k==='belt'?'gear':(KITS[w.id]||{}).k;openShop()};
     return api('state').then(s=>{setPlayer(s.player);if(typeof hubBind==='function')hubBind()},()=>{});
   },e=>{big.className='bxbig';msg.textContent=e&&e.error==='poor'?bxt('poor',BOX?Math.max(1,BOX.cost-SV.coins):150):bxt('err')}).then(()=>{
-    bxBusy=false;const g=$('#bxGo');if(g){g.disabled=false;g.textContent=BOX&&BOX.free>0?boxBtnTxt():bxt('again')+' · '+bxt('cost',BOX?BOX.cost:150)}
+    bxBusy=false;const g=$('#bxGo');if(g){g.disabled=false;if(!bxAvail()&&bxKind){bxKind='';const w=$('.bxw');if(w)w.classList.remove('prem');const hh=$('#bxH');if(hh)hh.textContent=bxt('t');const ob=$('#bxOddsBox');if(ob)ob.innerHTML=boxOdds()}g.textContent=bxAvail()||(BOX&&BOX.free>0)?boxBtnTxt():bxt('again')+' · '+bxt('cost',BOX?BOX.cost:150)}
     const c=$('#bxCoin');if(c)c.textContent='🪙 '+SV.coins;boxCard()});
+}
+/* ---------- 실제 러닝 상자 · 크루: 실제로 달린 사람과 크루가 더 좋은 상자를 받는다 (서버 marathon-box가 결정) ---------- */
+Object.assign(BXT,EN_?{rbT:'⌚ Real-run box',rbD:'Verify a real run to get a premium box (up to 2 a day). No small prizes, 40% gear.',rbOpen:'Open real-run box · {0}',cbOpen:'Open crew box',kreal:'Real-run box',kcrew:'Crew box',premT:'Premium odds (real-run and crew boxes)',
+  cT:'🤝 Running crew',cD:'Run for real together. When the crew reaches its weekly distance, every member who verified 5 km or more gets a crew box.',cName:'Crew name (2–16 characters)',cMake:'Create crew',cCode:'Invite code',cJoin:'Join',cOr:'or',
+  cProg:'This week {0} / {1} km',cMine:'My share {0} km',cNeed:' · verify {0} km more to qualify',cLeft:'{0} days left',cInv:'Invite code {0}',cCopy:'Copy invite',cCopied:'Copied!',cShare:'Join my running crew "{0}" in Marathon Challenge. Invite code: {1}\n{2}',cRank:'Crew ranking',cLeave:'Leave',cLeaveQ:'Leave this crew?',cDone:'Crew box received this week ✔',cGoal:'Goal reached! ',cMem:'{0} members',cRankT:'This week\'s crew ranking (verified km)',cNone:'No crew has verified a run this week yet.',
+  e_bad_name:'Enter a crew name of 2 to 16 characters.',e_name_taken:'That crew name is already taken.',e_in_crew:'You are already in a crew.',e_bad_code:'The invite code is 6 characters.',e_no_crew:'No crew has that code.',e_crew_full:'That crew is full (30 members).',e_x:'Something went wrong. Try again.'}
+ :{rbT:'⌚ 실제 러닝 상자',rbD:'실제 러닝을 인증하면 고급 상자를 받습니다 (하루 2개). 작은 보상이 없고 장비 확률이 40%입니다.',rbOpen:'실제 러닝 상자 열기 · {0}개',cbOpen:'크루 상자 열기',kreal:'실제 러닝 상자',kcrew:'크루 상자',premT:'고급 확률 (실제 러닝 상자 · 크루 상자)',
+  cT:'🤝 러닝 크루',cD:'크루원과 함께 실제로 달리세요. 크루가 주간 거리를 채우면, 그 주에 5km 이상 인증한 크루원 모두가 크루 상자를 받습니다.',cName:'크루 이름 (2~16자)',cMake:'크루 만들기',cCode:'초대 코드',cJoin:'가입',cOr:'또는',
+  cProg:'이번 주 {0} / {1} km',cMine:'내 기여 {0} km',cNeed:' · {0} km 더 인증하면 자격',cLeft:'{0}일 남음',cInv:'초대 코드 {0}',cCopy:'초대 복사',cCopied:'복사했어요!',cShare:'마라톤 완주 챌린지에서 러닝 크루 "{0}"에 들어오세요. 초대 코드: {1}\n{2}',cRank:'크루 랭킹',cLeave:'탈퇴',cLeaveQ:'이 크루에서 나갈까요?',cDone:'이번 주 크루 상자를 받았어요 ✔',cGoal:'목표 달성! ',cMem:'{0}명',cRankT:'이번 주 크루 랭킹 (인증 거리)',cNone:'이번 주에 인증한 크루가 아직 없어요.',
+  e_bad_name:'크루 이름을 2~16자로 입력해 주세요.',e_name_taken:'이미 있는 크루 이름이에요.',e_in_crew:'이미 크루에 들어가 있어요.',e_bad_code:'초대 코드는 6자리예요.',e_no_crew:'그 코드의 크루가 없어요.',e_crew_full:'그 크루는 정원(30명)이 찼어요.',e_x:'문제가 생겼어요. 다시 시도해 주세요.'});
+const bxEsc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+function crewCard(){
+  const rb=$('#realBox');if(!rb||!srvMode()||!NET.on)return;let c=$('#crewCard');
+  if(!c){c=document.createElement('div');c.id='crewCard';rb.after(c)}
+  if(!BOX){c.innerHTML='';return}
+  const cr=BOX.crew,real=BOX.real|0;
+  let h=`<div class="hub bxc rbx"><div class="bxh"><span class="bxi${real?' on':''}">🎁</span><div><b>${bxt('rbT')}</b>${real?` <i class="bxf">${real}</i>`:''}<small>${bxt('rbD')}</small></div>${real?`<button type="button" class="btn bxgo" id="rbOpen">${bxt('open')}</button>`:''}</div></div>`;
+  if(!cr)h+=`<div class="hub crw"><b class="crT">${bxt('cT')}</b><p class="disc" style="margin:.3rem 0 .7rem;display:block!important">${bxt('cD')}</p><div class="crF"><input id="crName" maxlength="16" placeholder="${bxt('cName')}"><button type="button" class="btn" id="crMake">${bxt('cMake')}</button></div><div class="crF"><input id="crCode" maxlength="6" placeholder="${bxt('cCode')}" style="text-transform:uppercase"><button type="button" class="btn" id="crJoin">${bxt('cJoin')}</button></div><p class="rlM" id="crMsg"></p></div>`;
+  else{const pct=Math.min(100,cr.total/cr.goal*100),ok=cr.total>=cr.goal,lack=Math.max(0,cr.need-cr.mine);
+    h+=`<div class="hub crw"><div class="crH"><b class="crT">🤝 ${bxEsc(cr.name)}</b><small>${bxt('cMem',cr.n)} · ${bxt('cLeft',BOX.left)}</small></div>
+    <p class="crP"><b>${ok?bxt('cGoal'):''}${bxt('cProg',cr.total,cr.goal)}</b></p><i class="fbar"><i style="width:${pct.toFixed(0)}%;background:linear-gradient(90deg,#34d399,#60a5fa)"></i></i>
+    <p class="crS">${bxt('cMine',cr.mine)}${lack>0?bxt('cNeed',(Math.ceil(lack*10)/10)):''}</p>
+    ${BOX.crewBox?`<button type="button" class="btn bxgo" id="cbOpen" style="width:100%;min-height:4rem;font-size:1.4rem">🎁 ${bxt('cbOpen')}</button>`:BOX.crewDone?`<p class="crS" style="color:var(--ok)">${bxt('cDone')}</p>`:''}
+    <div class="crM">${cr.members.slice(0,6).map((m,i)=>`<p${m.me?' class="me"':''}><span>${i+1}. ${bxEsc(m.nick)}</span><i>${m.km} km</i></p>`).join('')}</div>
+    <div class="crB"><button type="button" class="btn" id="crCopy">${bxt('cInv',cr.code)} · ${bxt('cCopy')}</button><button type="button" class="btn" id="crRank">${bxt('cRank')}</button><button type="button" class="btn" id="crLeave">${bxt('cLeave')}</button></div><div id="crRankBox"></div><p class="rlM" id="crMsg"></p></div>`}
+  c.innerHTML=h;
+  const say=(t,ok)=>{const m=$('#crMsg');if(m){m.textContent=t;m.className='rlM '+(ok?'ok':'bad')}},
+    call=(a,x)=>boxApi(a,x).then(j=>{BOX=j.box;boxCard()},e=>say(BXT['e_'+(e&&e.error)]||bxt('e_x')));
+  {const b=$('#rbOpen');if(b)b.onclick=()=>boxShow(false,'real')}
+  {const b=$('#cbOpen');if(b)b.onclick=()=>boxShow(false,'crew')}
+  {const b=$('#crMake');if(b)b.onclick=()=>call('crew_create',{name:$('#crName').value})}
+  {const b=$('#crJoin');if(b)b.onclick=()=>call('crew_join',{code:$('#crCode').value})}
+  {const b=$('#crLeave');if(b)b.onclick=()=>{if(confirm(bxt('cLeaveQ')))call('crew_leave')}}
+  {const b=$('#crCopy');if(b)b.onclick=()=>{const t=bxt('cShare',cr.name,cr.code,location.origin+location.pathname);(navigator.share?navigator.share({text:t}):navigator.clipboard.writeText(t)).then(()=>say(bxt('cCopied'),true),()=>{})}}
+  {const b=$('#crRank');if(b)b.onclick=()=>boxApi('crew_rank').then(j=>{$('#crRankBox').innerHTML=`<div class="crM" style="margin-top:.6rem"><b>${bxt('cRankT')}</b>${j.rank.length?j.rank.map((r,i)=>`<p${r.name===cr.name?' class="me"':''}><span>${i+1}. ${bxEsc(r.name)} <small>(${bxt('cMem',r.n)})</small></span><i>${r.km} km</i></p>`).join(''):`<p>${bxt('cNone')}</p>`}</div>`},()=>{})}
 }
 /* 결과 화면: 완주 상자가 생겼으면 바로 열 수 있게 */
 function boxEnd(){
