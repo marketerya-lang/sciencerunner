@@ -8,10 +8,11 @@
         (same formats as the game's fitBody); a soft blob shadow is added in the tuple form.
    update(B, dt, state) : call once per frame AFTER the game's pose call and blend(). Blinking, eye darts, expression, breathing,
         spring bones, the character's own idle stance, outline LOD. It never touches the running form.
-        state = { mode: 'run'|'cheer'|'idle'|'ready'|'tired'|'sip'|'rest', tired: 0..1, speed: m/s, camera }   (all optional)
+        state = { mode: 'run'|'cheer'|'idle'|'ready'|'tired'|'sip'|'rest'|'pain', tired: 0..1, speed: m/s, camera }   (all optional)
         also: hands: 0..1 | {L, R} (0 relaxed open hand .. 1 fist; automatic per mode), thumbs: 0..1 | {L, R} (thumbs-up; automatic for 형님 in idle and cheer),
         stand: false (keep the game's idle), snap: true (no easing)
-   setFace(B, {blink, squint, close, open, effort, browUp}) : manual override of the morph weights (null = automatic again)
+   setFace(B, {blink, squint, open, grin, grit, effort, frown, browUp, joy, wide}) : manual override of the morph weights named (null = automatic again);
+        setFace(B, 'neutral'|'closed'|'breath'|'grimace'|'laugh'|'pain') or setFace(B, FACES.x) holds one of the design-sheet expressions (exported FACES)
    setOutline(B, on), warm(renderer, scene, camera) (pre-compiles the shaders), dispose(B). */
 const T = THREE, R = Math.PI / 180;
 const ramps = {};
@@ -305,29 +306,39 @@ function cheerLayer(B, dt, st) {
   nudge(a, 'nHx', B.head.rotation, 'x', .2 * w); nudge(a, 'nHz', B.head.rotation, 'z', .09 * w * Math.sin(a.t * 5.2)); nudge(a, 'nSx', B.spine.rotation, 'x', -.05 * w);
   nudge(a, 'nFL', B.foreL.rotation, 'x', -(.42 + .3 * Math.sin(p)) * w); nudge(a, 'nFR', B.foreR.rotation, 'x', -(.3 + .3 * Math.sin(p + 2.1)) * w);
 }
+/* Expressions after the six faces of the design sheets (mj_expr.png / hy_expr.png), as weights of the morph targets.
+   The rest shape of the mesh (all weights 0) is the sheet's neutral closed-mouth smile.  setFace(B, 'pain') or setFace(B, FACES.laugh) holds one. */
+export const FACES = {
+  neutral: {},
+  closed: { blink: 1 },                                              /* eyes closed */
+  breath: { open: 1, effort: 1, squint: .3, browUp: .25 },           /* out of breath: mouth wide open, brows pinched up */
+  grimace: { grit: 1, frown: 1, squint: .65 },                       /* tired: clenched teeth, brows down */
+  laugh: { grin: 1, joy: 1, browUp: .8 },                            /* the finish: big open laugh, eyes shut into arcs */
+  pain: { open: .62, wide: 1, effort: .9, browUp: 1 } };             /* pain / surprise: eyes wide, brows up, mouth open */
 function faceLayer(B, dt, st) {
   if (!B.infl) return;
-  const a = B.anim, f = B.face, mode = st.mode || 'run', tired = st.tired || 0, k = 1 - Math.exp(-dt * 11);
-  const hy = B.hy, run = { squint: (hy ? .22 : .3) * (1 - tired), close: hy ? .12 * (1 - tired) : 0, open: .25 * tired + .12 * (1 - tired) * (.5 + .5 * Math.sin(a.breath * 2)), effort: tired, browUp: 0, joy: 0 };
-  /* joy = eyes closed into happy arcs (형님 laughs with his whole face) */
-  const tg = mode === 'cheer' ? { squint: hy ? 0 : .7, close: 0, open: 1, effort: 0, browUp: hy ? .9 : .7, joy: hy ? .96 : 0 }
-    : mode === 'idle' ? { squint: hy ? .15 : .16, close: hy ? .5 : 0, open: 0, effort: 0, browUp: hy ? 0 : .15, joy: 0 }
-      : mode === 'rest' ? { squint: 0, close: 0, open: 0, effort: 0, browUp: 0, joy: 0 }
-        : mode === 'ready' ? { squint: .25, close: hy ? .35 : .2, open: 0, effort: 0, browUp: 0, joy: 0 }
-          : mode === 'sip' ? { squint: 0, close: .9, open: 0, effort: 0, browUp: .4, joy: 0 }
-            : mode === 'tired' ? { squint: hy ? 0 : .35, close: hy ? .5 : 0, open: hy ? .75 + .25 * Math.sin(a.breath) : .5 + .12 * Math.sin(a.breath), effort: hy ? 1 : .3, browUp: .5, joy: 0 } : run;
-  if (!hy) { run.effort = .3 * tired; run.open = .12 * (1 - tired) * (.5 + .5 * Math.sin(a.breath * 2)) + tired * (.45 + .12 * Math.sin(a.breath)); run.browUp = .5 * tired; if (mode === 'tired') tg.squint = .1; }      /* 민재: 'effort' is capped at .3 (the full target is lopsided at three-quarter view); open mouth + raised brows carry the tired face */
-  if (hy && mode !== 'tired' && tired > 0) { run.close = .12 + .38 * tired; run.open = .12 + .5 * tired * (.6 + .4 * Math.sin(a.breath)); run.browUp = .5 * tired; }      /* 형님 puffs: the grin goes, the mouth hangs open */
-  if (f.joy == null) f.joy = 0;
-  for (const n in tg) if (n in f) f[n] += (tg[n] - f[n]) * (st.snap ? 1 : k);
+  const a = B.anim, f = B.face, mode = st.mode || 'run', tired = Math.min(1, Math.max(0, st.tired || 0)), k = st.snap ? 1 : 1 - Math.exp(-dt * 11), pant = .5 + .5 * Math.sin(a.breath);
+  let tg;
+  if (mode === 'cheer') tg = FACES.laugh;
+  else if (mode === 'pain') tg = FACES.pain;
+  else if (mode === 'tired') tg = { grit: .82 + .18 * pant, frown: 1, squint: .65 };
+  else if (mode === 'sip') tg = { blink: .25, browUp: .3 };
+  else if (mode === 'run') tg = { open: (.06 + .1 * pant) * (1 - tired) + tired * (.72 + .28 * pant), effort: tired, squint: .1 + .22 * tired, browUp: .25 * tired };      /* fresh: the calm smile, breathing through a slightly open mouth; worn out: the out-of-breath face */
+  else if (mode === 'ready') tg = { squint: .2, frown: .25 };
+  else tg = FACES.neutral;
+  for (const n in f) f[n] += ((tg[n] || 0) - f[n]) * k;
   /* blink: every 2-5 s, 60 ms down, 90 ms up, sometimes twice; heavier lids when tired */
   a.blinkAt -= dt;
   if (a.blinkAt <= 0 && a.blinkT < 0 && st.blink !== false) { a.blinkT = 0; a.blinkAt = (a.dbl = !a.dbl && Math.random() < .22) ? .22 : 2 + Math.random() * 3; }
   let bl = 0;
   if (a.blinkT >= 0) { a.blinkT += dt; const t = a.blinkT; bl = t < .06 ? t / .06 : t < .15 ? 1 - (t - .06) / .09 : 0; if (t >= .15) a.blinkT = -1; }
-  f.blink = Math.max(bl, .4 * (mode === 'tired' ? Math.max(.8, tired) : tired), f.joy);
-  const o = B.faceOver || {}, I = B.infl, M = B.morph;
-  for (const n in f) if (M[n] != null) I[M[n]] = o[n] != null ? o[n] : n === 'squint' ? f[n] * (1 - f.blink) : f[n];
+  const o = typeof B.faceOver === 'string' ? FACES[B.faceOver] : B.faceOver, I = B.infl, M = B.morph, held = o && (o === FACES[B.faceOver] || Object.values(FACES).includes(o));
+  const joy = f.joy || 0, blink = Math.max(f.blink || 0, bl * (1 - joy), mode === 'run' ? .3 * tired * (1 - bl) : 0);
+  for (const n in f) if (M[n] != null) {
+    let v = n === 'blink' ? blink : n === 'squint' || n === 'wide' ? f[n] * (1 - blink) * (1 - joy) : f[n];
+    if (o) v = o[n] != null ? o[n] : held ? (n === 'blink' ? bl * (1 - (o.joy || 0)) : 0) : v;      /* a preset replaces the whole face (it still blinks); a plain object overrides only the targets it names */
+    I[M[n]] = v;
+  }
   /* eye darts: small quick gaze shifts, the iris texture slides under the lids */
   if (B.eyeMap) {
     a.gazeAt -= dt;

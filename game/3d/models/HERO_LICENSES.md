@@ -16,3 +16,5 @@ Round 3: no third-party assets, fonts, textures or code were added; everything n
 Round 3, 형님 pass: again nothing third-party. The towel stripes, terry noise and the painted face detail (wrinkles, stubble) are drawn by paint.py with numpy / Pillow.
 
 Final pass (after round 4): nothing third-party added. `before_after.png` contains crops of the project's own earlier previews (`/home/user/marathon-game/preview_3dmodels_v2.png`, `chars/final/preview.png`); its labels use Pillow's built-in default font (Aileron, CC0, bundled with Pillow) and it is not a shipped asset.
+
+v5 (design-sheet rebuild): nothing third-party added. The owner's design sheets (`sheets/art/sheets/*.png`) appear in `sheet_compare.png` and in `shots/cmp_*`, `shots/expr_*` for comparison only; they are not embedded in the glb / json / hero.js. Labels in `sheet_compare.png` use Pillow's built-in default font. Bib font unchanged (Inter ExtraBold, SIL OFL 1.1).
