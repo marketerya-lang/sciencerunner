@@ -1,7 +1,7 @@
 /* 춘천 3D 시험판. 달리기 계산(페이스·에너지·수분·근육 부담)은 원래 게임의 sim.js를 그대로 쓴다 */
 import SIM from '../sim.js';
 import {build,at,gy,lat,DAMS,elev,RS,VS,LAKE,label,FONT,THEMES,loadProps} from './world.js?v=5';
-import {makeHero,makeModel,loadHero,Crowd,poseRun,poseCheer,poseIdle,poseReady,poseSip,blend} from './runner.js?v=6';
+import {makeHero,makeModel,loadHero,Crowd,poseRun,poseCheer,poseIdle,poseReady,poseSip,blend} from './runner.js?v=8';
 const T=window.THREE,$=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s),clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),PI=Math.PI;
 const ease=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)},mix=(a,b,t)=>a+(b-a)*t;
 const fmt=t=>{t=Math.max(0,Math.round(t));const h=t/3600|0,m=(t%3600)/60|0,s=String(t%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+s:m+':'+s};
@@ -115,7 +115,7 @@ function camera(dt){
   ckS+=(ckT-ckS)*(1-Math.exp(-dt*5));const f=Math.min(84,2*Math.atan(Math.tan((camS.f+fovK)*PI/360)/Math.max(.55,ckS))*180/PI);if(Math.abs(cam.fov-f)>.03){cam.fov=f;cam.updateProjectionMatrix()}
 }
 /* ---------- 효과: 속도선, 눈 위 발자국, 발먼지·땀·입김·물보라, 완주 꽃종이, 발밑 그림자 ---------- */
-const fx=$('#fx'),fg=fx.getContext('2d'),dm=new T.Object3D(),col=new T.Color();let boost=0,fxOn=false,lastStep=0,fpN=0,spK=0;
+const fx=$('#fx'),fg=fx.getContext('2d'),dm=new T.Object3D(),col=new T.Color();let boost=0,fxOn=false,lastStep=0,fpN=0,spK=0,hG=0,hQ=0,hL=6,hA=-1;
 function speedLines(dt){
   boost=Math.max(0,boost-dt*.75);const vw=view(),tg=mode==='run'&&(vw==='back'||vw==='front')?clamp(Math.max(boost,(S.v*S.E.goal/1000-1.03)*7),0,1):0;
   spK+=(tg-spK)*(1-Math.exp(-dt*6));const k=spK;
@@ -132,7 +132,7 @@ function speedLines(dt){
 const soft=(n,f)=>{const c=document.createElement('canvas');c.width=c.height=n;f(c.getContext('2d'),n);return new T.CanvasTexture(c)};
 const FP=TH.snow?new T.InstancedMesh(new T.PlaneGeometry(.15,.34).rotateX(-PI/2),new T.MeshBasicMaterial({map:(()=>{const c=document.createElement('canvas');c.width=32;c.height=64;const g=c.getContext('2d');g.fillStyle='rgba(120,150,185,.6)';g.beginPath();g.ellipse(16,22,11,19,0,0,7);g.fill();g.beginPath();g.ellipse(16,50,9,10,0,0,7);g.fill();return new T.CanvasTexture(c)})(),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}),48):null;
 if(FP){FP.frustumCulled=false;FP.count=0;scene.add(FP)}
-function footprint(s,st){if(!FP)return;at(s-.1,HOFF+(st%2?.1:-.1),tmp);dm.scale.set(1,1,1);dm.position.set(tmp.x,tmp.y+.04,tmp.z);dm.rotation.set(0,tmp.h+PI,0);dm.updateMatrix();FP.setMatrixAt(fpN%48,dm.matrix);fpN++;FP.count=Math.min(48,fpN);FP.instanceMatrix.needsUpdate=true}
+function footprint(s,st){if(!FP)return;at(s-.1,HOFF+(st%2?.035:-.035),tmp);dm.scale.set(1,1,1);dm.position.set(tmp.x,tmp.y+.04,tmp.z);dm.rotation.set(0,tmp.h+PI,0);dm.updateMatrix();FP.setMatrixAt(fpN%48,dm.matrix);fpN++;FP.count=Math.min(48,fpN);FP.instanceMatrix.needsUpdate=true}
 /* 발밑의 둥글고 흐린 그림자. 그림자 지도를 끈 화질에서는 이것만으로 땅에 붙어 보이게 한다 */
 const BN=NR+W.spec.length+1,blob=new T.InstancedMesh(new T.PlaneGeometry(1,1).rotateX(-PI/2),new T.MeshBasicMaterial({map:soft(64,(g,n)=>{const r=g.createRadialGradient(n/2,n/2,0,n/2,n/2,n/2);r.addColorStop(0,'rgba(26,32,52,.5)');r.addColorStop(.45,'rgba(26,32,52,.3)');r.addColorStop(1,'rgba(26,32,52,0)');g.fillStyle=r;g.fillRect(0,0,n,n)}),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3,opacity:.6}),BN);
 blob.frustumCulled=false;blob.count=0;blob.renderOrder=1;scene.add(blob);let bN=0;
@@ -163,7 +163,7 @@ function splash(){const p=headPos(),h=hp.h;for(let i=0;i<34;i++){const a=Math.ra
   for(let i=0;i<5;i++)puff(p.x+rn()*.2,p.y,p.z+rn()*.2,rn()*.6,.5,rn()*.6,.6,.2,.75,C_WAT2,.3,0,1.5,.9)}
 function sparkle(){const p=headPos();for(let i=0;i<16;i++){const a=i/16*6.283;puff(p.x+Math.sin(a)*.25,p.y-.5+Math.random()*.5,p.z+Math.cos(a)*.25,Math.sin(a)*.5,1.1+Math.random()*.9,Math.cos(a)*.5,.7+Math.random()*.3,.1,.03,C_GEL,2.4,-.4,1.2,1)}}
 function heroStep(s,st){
-  footprint(s,st);if(!FXL)return;at(s-.15,HOFF+(st%2?.1:-.1),tmp);dust(tmp,boost>.3?3:2,boost>.3?1.3:1);if(FXL<2)return;
+  footprint(s,st);if(!FXL)return;at(s-.15,HOFF+(st%2?.035:-.035),tmp);dust(tmp,boost>.3?3:2,boost>.3?1.3:1);if(FXL<2)return;
   const tired=clamp((S.M-55)/45+(30-S.store)/60,0,1),p=headPos(),fxx=Math.sin(hp.h),fz=Math.cos(hp.h);
   /* 지치면 땀방울이 뒤로 흩날리고, 겨울이거나 숨이 차면 입김이 보인다 */
   if(tired>.25&&Math.random()<tired+.2)for(let i=0;i<2;i++)puff(p.x+rn()*.14,p.y+.05,p.z+rn()*.14,-fxx*(1.2+Math.random())+rn()*.8,.9+Math.random()*.8,-fz*(1.2+Math.random())+rn()*.8,.5,.045,.04,C_SWT,2.2,6,.4,.9);
@@ -201,9 +201,13 @@ function draw(dt){
   let key='idle';
   if(run||ck>.1){
     /* 출발 직후에는 몸을 숙이고 짧은 걸음으로 밀고 나가고, 멈출 때는 걸음이 점점 작아진다. 화면 속 속도가 빠르므로 보폭은 크게, 뜨는 시간은 길게 */
-    const up=run?ease(0,.65,runT):1,k=run?1:ck,ampT=clamp(.86+(S.stride-90)/150+(S.v-2.6)*.08,.72,1.18);
+    const up=run?ease(0,.65,runT):1,k=run?1:ck,ampT=clamp(.92+(S.stride-100)/105+(S.v-2.6)*.1,.72,1.18),gc=clamp(S.grade,-3,5);
     ph+=dt*cad/120*1.15*(rate>1?1.12:1)*(run?.8+.2*up:.5+.5*k);
-    poseRun(hero,{p:ph,amp:mix(.36,ampT,up)*(.34+.66*k),lean:(6+clamp(S.grade,-3,5)*1.4+boost*3)*k+13*(1-up)+2*(1-k),tired,hy,fly:.022*k*up});key='run'}
+    /* 잔발(걸음 수가 많다)과 큰 보폭, 오르막·내리막에 따라 달리는 모양이 달라진다. 경사·보폭·걸음 수는 계단처럼 바뀌므로 자세에는 부드럽게 따라가게 넣는다.
+       오르막에서는 발목부터 더 숙이고, 내리막에서도 몸을 뒤로 젖히지 않는다 */
+    const e4=1-Math.exp(-dt*4),e7=1-Math.exp(-dt*7);if(hA<0)hA=ampT;
+    hG+=(S.grade-hG)*e4;hQ+=(clamp((cad-165)/15,-1,1)-hQ)*e4;hA+=(ampT-hA)*e7;hL+=(6+gc*(gc>0?1.4:.8)+boost*3-hL)*e7;
+    poseRun(hero,{p:ph,amp:mix(.36,hA,up)*(.34+.66*k),lean:hL*k+13*(1-up)+2*(1-k),tired,hy,fly:.022*k*up,grade:hG*k,quick:hQ*k});key='run'}
   else if(fin){poseCheer(hero,clock,1);key='cheer'}
   else if(mode==='count'){poseReady(hero,clock,0,crK,pop);key='ready'}
   else if(mode==='end'){poseIdle(hero,clock,0,1);key='tired'}
@@ -234,7 +238,7 @@ function draw(dt){
         if(fin&&g>-2.4&&g<5&&HOFF-(r.off+r.dg)<2.3)r.dg-=dt*1.6;
         stepP(r,Math.max(0,r.s-r.ls),dt);r.ls=r.s}
       place(B,r.s,clamp(r.off+r.dg,-4.1,.4),tmp);
-      if(run||(mode==='end'&&r.k>.14)){poseRun(B,{p:r.p,amp:(1.0+(i%3)*.05)*(.35+.65*r.k),lean:6*r.k+2,tired:0,fly:.02*r.k});rk='run'}
+      if(run||(mode==='end'&&r.k>.14)){poseRun(B,{p:r.p,amp:(1.0+(i%3)*.05)*(.35+.65*r.k),lean:(6+hG*(hG>0?1.4:.8))*r.k+2,tired:0,fly:.02*r.k,grade:hG*r.k});rk='run'}
       else if(mode==='end'){if(fin&&i%3!==1){poseCheer(B,clock,i+2,true);rk='cheer'}else{poseIdle(B,clock,i,fin?0:.0);rk='idle'}}
       else poseReady(B,clock,i+1,crK*.8,pop*.7);
       blend(B,rk,dt,.3);
@@ -290,7 +294,7 @@ function finish(){
   $('#eR').innerHTML=[['기록',ok?fmt(S.T):(S.d/1000).toFixed(2)+' km'],['평균 페이스',fmt(S.t/Math.min(5,S.d/1000))+' /km'],['최대 근육 부담',Math.round(S.maxM)+' / 100'],['화면 속도',n.toFixed(0)+' fps · 화질 '+['최상','상','중','하'][q]]].map(r=>`<div><small>${r[0]}</small><b>${r[1]}</b></div>`).join('');
   setTimeout(()=>{if(mode==='end'){$('#end').classList.remove('hide');frK=-1}},ok?3200:1600);
 }
-function begin(){fpN=0;if(FP)FP.count=0;for(const k in HC)delete HC[k];reset();$('#start').classList.add('hide');$('#end').classList.add('hide');$('#hud').classList.remove('hide');hud(1);mode='count';cdT=3.2;lastCd='';boost=0;camS=null;qT=0;qStop=false}
+function begin(){fpN=0;if(FP)FP.count=0;for(const k in HC)delete HC[k];reset();$('#start').classList.add('hide');$('#end').classList.add('hide');$('#hud').classList.remove('hide');hud(1);mode='count';cdT=3.2;lastCd='';boost=0;hG=0;hQ=0;hL=6;hA=-1;camS=null;qT=0;qStop=false}
 /* ---------- 조작 ---------- */
 const FAIL={u:'지금은 이 속도가 한계입니다',d:'더 늦출 수 없습니다',c:'케이던스 상한입니다',k:'보폭을 더 늘릴 수 없습니다'};
 function act(c){if(mode!=='run')return;
@@ -329,6 +333,6 @@ function loop(t){
 setHero();quality(0);
 {const o=ch==='hy'?'mj':'hy';loadHero(o).then(g=>model(o,g)).catch(()=>{})}
 {const g=$('#go');g.disabled=false;g.textContent='달리기 시작'}
-window.__g3={TK,get model(){return hero===MD[ch]},get S(){return S},get mode(){return mode},get q(){return q},act,setV,begin,rd,cam,scene,quality,fx:{part,conf,blob,sun,PD},
-  jump(km,v){while(S.d<km*1000&&!S.over){S.ev.length=0;SIM.step(S)}if(v)setV(v);dVis=prevD=S.d;acc=0;RN.forEach((r,i)=>{r.s=S.d*RS+(i-6)*2.6;r.dg=0;r.ls=r.s});camS=null},get dVis(){return dVis},RN};
+window.__g3={TK,get model(){return hero===MD[ch]},get hero(){return hero},poseRun,get S(){return S},get mode(){return mode},get q(){return q},act,setV,begin,rd,cam,scene,quality,fx:{part,conf,blob,sun,PD},
+  jump(km,v){while(S.d<km*1000&&!S.over){S.ev.length=0;SIM.step(S)}if(v)setV(v);dVis=prevD=S.d;acc=0;hG=S.grade;hA=-1;RN.forEach((r,i)=>{r.s=S.d*RS+(i-6)*2.6;r.dg=0;r.ls=r.s});camS=null},get dVis(){return dVis},RN};
 requestAnimationFrame(t=>{last=t;loop(t)});

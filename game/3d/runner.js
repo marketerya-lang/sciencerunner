@@ -119,52 +119,193 @@ export function makeRig(w=1,hw=1){
   return B;
 }
 /* ---------- 움직임 ---------- */
-/* 한 걸음 주기(0 = 발 닿음)의 관절 각도. 앞으로 = +, 단위 도 */
-const KT=[0,.1,.2,.33,.45,.57,.7,.82,.92],K={
-  th:[22,15,2,-23,-20,8,38,41,32],kn:[10,31,34,16,48,94,92,52,22],an:[3,-13,-20,24,24,10,0,-6,-2]};
-function cyc(a,p){
-  p=((p%1)+1)%1;const n=KT.length;let i=n-1;for(let k=0;k<n-1;k++)if(p<KT[k+1]){i=k;break}
-  const t0=KT[i],t1=i===n-1?1:KT[i+1],u=(p-t0)/(t1-t0),g=j=>a[((j%n)+n)%n],y0=g(i-1),y1=g(i),y2=g(i+1),y3=g(i+2);
-  return y1+.5*u*(y2-y0+u*(2*y0-5*y1+4*y2-y3+u*(3*(y1-y2)+y3-y0)));
-}
 /* 사람마다 조금씩 다른 달리기 버릇: a 팔 흔들기, e 팔꿈치 각, w 팔 벌림, b 튀어 오름, k 뒤꿈치 차기, l 기울기, r 골반 흔들림 */
 const ST0={a:1,e:0,w:0,b:1,k:1,l:0,r:1},SIDES=[['L',0,1],['R',.5,-1]];
 const rnd=(i,n)=>{const x=Math.sin(i*127.1+n*311.7+1.3)*43758.5453;return x-Math.floor(x)};
-/* 두 다리의 각도를 구하고(B를 주면 뼈에 적용), 더 낮은 발이 땅에 닿을 때의 골반 높이를 돌려준다 */
-function legs(p0,A,st,ti,run,N,B){
-  let low=9;
-  for(const [S,off] of SIDES){
-    const p=p0+off,th=cyc(K.th,p)*A*(1-.1*ti),kn=cyc(K.kn,p)*(.35+.65*A)*(1-.14*ti)*st.k,an=cyc(K.an,p)*(.4+.6*run);
-    if(B){B['thigh'+S].rotation.x=-th*R;B['shin'+S].rotation.x=kn*R;B['foot'+S].rotation.x=an*R;
-      /* 주인공: 디디는 동안 다리를 살짝 벌려 두 발이 한 줄에 겹치지 않게 한다 */
-      if(B.hero){const q=((p%1)+1)%1,w=(S==='L'?1:-1)*((B.tz||0)+.062*run*(1-sm(.26,.42,q)+sm(.86,1,q)));B['thigh'+S].rotation.z=w;B['foot'+S].rotation.z=-w+(B.tz?(S==='L'?1:-1)*B.tz:0)}}
-    const a=-th*R,b=a+kn*R,c=b+an*R;
-    /* 발꿈치와 발끝 중 더 낮은 쪽이 땅에 닿는 높이 */
-    low=Math.min(low,-.03-N[0]*Math.cos(a)-N[1]*Math.cos(b)-N[2]*Math.cos(c)-Math.max(-.07*Math.sin(c),.185*Math.sin(c)));
-  }
-  return -low;
+const fr=x=>x-Math.floor(x),cl=(x,a,b)=>Math.min(b,Math.max(a,x));
+/* 달리기 자세는 발이 놓일 자리를 먼저 정하고 다리를 거기에 맞춘다(역운동학).
+   - 디딘 발: 몸 한가운데 선 가까이(두 발 사이 4~6cm)에 놓이고, 땅에 붙은 채 일정한 빠르기로 뒤로 간다. 뒤꿈치가 들리며 발끝으로 민다
+   - 뜬 발: 뒤꿈치를 엉덩이 쪽으로 접어 올렸다가 무릎을 앞으로 끌고 나와, 몸 바로 앞에 살짝 굽힌 무릎으로 내려놓는다
+   - 무릎은 언제나 정면을 향한다. 골반 높이는 디딘 다리의 무릎 굽힘이 정하고, 두 발이 다 뜬 동안은 부드럽게 떠올랐다 내려온다
+   뼈의 회전을 통째로 정하므로 모델의 기본 자세(다리를 벌려 만든 각도)가 달라져도 결과가 같다 */
+const TZ=.185,HZ=.07; /* 코드로 만든 신발: 발목에서 발끝·뒤꿈치까지 */
+/* 신발 밑창의 옆모습: 발목을 기준으로 뒤꿈치에서 발끝까지 아래쪽 윤곽을 볼록하게 이은 점들(z 앞뒤, y 높이).
+   발이 기울면 이 윤곽이 땅 위를 구르므로 어떤 신발이든 밑창이 땅에 꼭 닿고 파고들지 않는다. 모델에서는 makeModel이 재어 둔다(B.sole) */
+function soleOf(z,y){
+  const n=z.length,a=new Float32Array(n);let lo=0;
+  for(let i=1;i<n;i++){a[i]=a[i-1]+Math.hypot(z[i]-z[i-1],y[i]-y[i-1]);if(y[i]<y[lo]-1e-5)lo=i}
+  return {z,y,a,n,ar:a[lo]-z[lo],fh:-y[lo]};
 }
-/* o: {p 주기, amp 보폭 크기, lean 앞기울기(도), tired 0~1, hy} */
-const TOE=.33; /* 발이 땅을 떠나는 때 */
-export function poseRun(B,o){
-  const A=o.amp,st=B.st||ST0,ti=o.tired||0,N=B.len||LEN,run=sm(.15,.55,A),p0=o.p;
-  if(B.st)B.kind=0;
-  /* 골반 높이: 디딜 때는 디딘 다리가 정하고, 두 발이 다 뜬 동안은 포물선으로 떠올랐다 내려온다 */
-  let y=legs(p0,A,st,ti,run,N,B);const q=(((p0*2)%1)+1)%1/2;
-  if(q>TOE&&run>0){const t=(q-TOE)/(.5-TOE),y0=legs(TOE,A,st,ti,run,N),y1=legs(0,A,st,ti,run,N);y=Math.max(y,mix(y,mix(y0,y1,t)+(.022+.016*A+(o.fly||0))*st.b*4*t*(1-t),run))}
-  for(const [S,off,s] of SIDES){
-    /* 팔: 반대쪽 다리와 함께 앞으로. 팔꿈치는 조금 늦게 따라오며 앞에서 접히고 뒤에서 펴진다 */
-    const w=PI2*(p0+off-.3),u=Math.cos(w),ul=Math.cos(w-.5);
-    const ax=mix(3,-13+31*A*st.a*(1-.2*ti)*u,run),fl=mix(16,88+st.e+15*ul-16*ti,run);
-    B['arm'+S].rotation.set(-ax*R,0,s*((o.hy?15:9)+st.w+5*ti-3*u*run)*R);
-    B['fore'+S].rotation.set(-fl*R,0,-s*mix(4,15+9*u,run)*R);
+const SOLE0={};
+const sole0=fh=>SOLE0[fh]||(SOLE0[fh]=soleOf([-HZ,TZ],[-fh,-fh]));
+/* 발바닥이 pt만큼 기울었을 때(+ = 발끝이 아래) 발목이 땅에서 떠 있어야 하는 높이. SKI = 그때 땅에 닿는 윤곽 점 */
+let SKI=0;
+function sup(pt){const S=G.S,c=Math.cos(pt),s=Math.sin(pt);let m=-9;for(let i=0;i<S.n;i++){const h=S.z[i]*s-S.y[i]*c;if(h>m){m=h;SKI=i}}return m}
+/* 뜬 발의 길: [때(0 = 땅을 떠남, 1 = 닿음), 앞뒤(보폭 1 기준 m), 높이(m)] */
+const SWK=[[0,0,0],[.1,-.41,.17],[.21,-.435,.27],[.33,-.37,.33],[.46,-.26,.31],[.61,-.09,.2],[.78,.11,.105],[.9,.185,.066],[1,0,0]],SWN=SWK.length;
+const G={},ft={z:0,y:0,pt:0},fa={z:0,y:0,pt:0},pv={x:0,ry:0,rz:0},lg={x:0,y:0,z:0,pt:0,g:0,an:0,kn:0};
+/* 디딘 발: u = 0(닿음)~1(떠남). 발목 자리와 발바닥 기울기(+ = 발끝이 아래) */
+function stance(u,o){
+  const g=G.z0-G.tr*u,pt=u<G.u0?G.p0*(1-u/G.u0)*(1-u/G.u0):u>G.u1?G.p1*Math.pow((u-G.u1)/(1-G.u1),1.7):0,S=G.S;
+  o.pt=pt;o.y=sup(pt);o.z=g+S.a[SKI]-S.ar-(S.z[SKI]*Math.cos(pt)+S.y[SKI]*Math.sin(pt));return o;
+}
+/* 뜬 발: 정해 둔 점들을 매끄럽게 잇는다. 양 끝은 디딘 발의 자리와 빠르기에 맞춘다 */
+function swing(w,o){
+  let i=0;while(i<SWN-2&&w>=SWK[i+1][0])i++;
+  const t0=SWK[i][0],t1=SWK[i+1][0],h=t1-t0,t=(w-t0)/h,t2=t*t,t3=t2*t,a=2*t3-3*t2+1,b=(t3-2*t2+t)*h,c=-2*t3+3*t2,d=(t3-t2)*h;
+  for(let k=1;k<3;k++){
+    const v=j=>j<=0?(k===1?G.sz:G.sy):j>=SWN-1?(k===1?G.cz:G.cy):k===1?SWK[j][1]*G.L:G.fh+SWK[j][2]*G.kh,
+      m=j=>j<=0?(k===1?G.svz:G.svy):j>=SWN-1?(k===1?G.cvz:G.cvy):(v(j+1)-v(j-1))/(SWK[j+1][0]-SWK[j-1][0]);
+    const r=a*v(i)+b*m(i)+c*v(i+1)+d*m(i+1);if(k===1)o.z=r;else o.y=Math.max(r,G.fh);
   }
-  const cy=Math.cos(PI2*(p0-.3)),cs=Math.cos(PI2*(p0-.17)),bob=Math.cos(PI2*(2*p0-.16))*run;
-  const roll=.05*run*cs*st.r*(1+.6*ti),yaw=A*run,L=o.lean+st.l*run+ti*7;
-  B.hips.position.set((B.hero?.026:.014)*run*cs*(1+ti),y,0);
-  B.hips.rotation.set(0,.13*yaw*cy,roll);
-  B.spine.rotation.set((L+1.8*bob)*R,-.3*yaw*cy,-roll*1.35);
-  B.head.rotation.set((-L*.7-1.4*bob+ti*10)*R,.15*yaw*cy,roll*.35);
+  return o;
+}
+/* 골반: 디딘 쪽으로 조금 실리고, 뜬 쪽 골반이 살짝 내려가며, 앞으로 나가는 다리 쪽이 앞으로 돈다 */
+function pelvis(p,o){const cs=Math.cos(PI2*(p-G.D*.42)),cy=Math.cos(PI2*(p-.3));o.x=G.sx*cs;o.rz=G.rl*cs;o.ry=G.yw*cy;o.cy=cy;return o}
+/* 한 다리(s = 1 왼쪽, -1 오른쪽)의 발목 목표 */
+function leg(q,s,o){
+  if(q<G.D){const u=q/G.D;stance(u,ft);o.x=s*G.sw;o.g=1;o.an=0;
+    o.kn=u<G.um?mix(G.k0,G.km,Math.sin(u/G.um*Math.PI/2)):mix(G.km,G.k1,sm(G.um,1,u))}
+  else{const w=(q-G.D)/(1-G.D),e=sm(0,.14,w)*(1-sm(.86,1,w));swing(w,ft);
+    /* 뜬 발의 기울기는 정강이를 따라 스스로 부드럽게 변하고(양 끝에서만 디딘 발의 기울기와 이어진다), 땅과의 틈(2cm)은 기울기를 꺾지 않고 발목을 들어 지킨다 */
+    ft.pt=mix(G.p1,G.p0,sm(.1,.7,w));o.c=.02*e*G.run;o.e=.03*e*G.run;
+    o.x=s*mix(G.sw,G.so,sm(0,.3,w)*(1-sm(.62,1,w)));o.g=Math.max(1-sm(0,.3,w),sm(.76,1,w));o.an=mix(G.a1,G.a0,sm(.05,.6,w));o.kn=-1}
+  o.y=ft.y;o.z=ft.z;o.pt=ft.pt;return o;
+}
+/* 엉덩관절이 골반 뼈 원점에서 얼마나 떨어져 있는지 (골반의 회전을 반영) */
+function hipOff(s,pv,o){
+  const cz=Math.cos(pv.rz),sz=Math.sin(pv.rz),cy=Math.cos(pv.ry),sy=Math.sin(pv.ry),cx=Math.cos(G.px),sx=Math.sin(G.px);
+  const x1=s*G.hw*cz-G.hy*sz,y1=s*G.hw*sz+G.hy*cz,z2=-x1*sy;
+  o.x=x1*cy;o.y=y1*cx-z2*sx;o.z=y1*sx+z2*cx;return o;
+}
+/* 디딘 다리의 무릎 굽힘에 맞는 골반 높이 */
+const hoT={x:0,y:0,z:0};
+function standY(p){
+  const h=fr(p),s=h<.5?1:-1,q=h<.5?h:h-.5;pelvis(p,pv);leg(q,s,lg);hipOff(s,pv,hoT);
+  const dx=lg.x-pv.x-hoT.x,dz=lg.z-hoT.z,D2=G.l1*G.l1+G.l2*G.l2+2*G.l1*G.l2*Math.cos(lg.kn);
+  return lg.y+Math.sqrt(Math.max(.01,D2-dx*dx-dz*dz))-hoT.y;
+}
+function hipY(p,fly){
+  const q=fr(p*2)/2;if(q<G.D)return standY(p);
+  const e=.004,pa=p-(q-G.D),pb=p+(.5-q),h=.5-G.D,ya=standY(pa-1e-6),yb=standY(pb),ma=(ya-standY(pa-e))/e,mb=(standY(pb+e)-yb)/e,t=(q-G.D)/h,t2=t*t,t3=t2*t;
+  return (2*t3-3*t2+1)*ya+(t3-2*t2+t)*h*ma+(-2*t3+3*t2)*yb+(t3-t2)*h*mb+fly*4*t*(1-t);
+}
+const mA=new T.Matrix4(),hoL={x:0,y:0,z:0};
+/* ----- 팔 ----- */
+/* 반대쪽 다리와 함께 앞으로. 어깨에서 흔들고, 팔꿈치는 90° 안팎으로 접어 조금 늦게 따라온다(앞에서 접히고 뒤에서 펴진다). 손은 몸 한가운데 선을 넘지 않는다.
+   w = 팔의 주기 각. 결과: ax 어깨 앞뒤, ab 옆으로 벌림, fl 팔꿈치, in 아래팔을 안으로 모으는 각 (라디안) */
+const AR={},AN=12,AS=[];for(let i=0;i<AN;i++)AS.push({});
+function armAng(w,o){
+  const u=Math.cos(w),ul=Math.cos(w-.45);o.u=u;
+  o.ax=-mix(3,-9+(u>0?28:32)*AR.am*u,AR.run)*R;o.fl=-mix(16,90+AR.e+13*ul,AR.run)*R;o.ab=(AR.ab-3*u*AR.run)*R;o.in=mix(4,AR.in+7*u,AR.run)*R;return o;
+}
+/* 아래팔이 몸통 겉에서 얼마나 모자라게 떨어져 있는지(m, + = 파고듦). 모델에서 잰 몸통 둘레(B.tp)와 아래팔 굵기(B.fr)를 쓴다. d = 더 벌리는 각 */
+function armGap(B,s,a,d){
+  const tp=B.tp,fr=B.fr,sp=B[s>0?'armL':'armR'].position,ua=-B[s>0?'foreL':'foreR'].position.y;
+  const ca=Math.cos(a.ax),sa=Math.sin(a.ax),g=s*(a.ab+d),cg=Math.cos(g),sg=Math.sin(g),cf=Math.cos(a.fl),sf=Math.sin(a.fl),h=-s*a.in,ch=Math.cos(h),sh=Math.sin(h);
+  let m=-9;
+  for(let i=0;i<fr.length;i+=2){
+    const dd=fr[i],x=dd*sh,y=-dd*ch*cf-ua,z=-dd*ch*sf,x1=x*cg-y*sg,y1=x*sg+y*cg,px=sp.x+x1,py=sp.y+y1*ca-z*sa,pz=sp.z+y1*sa+z*ca;
+    const fb=(py-tp.y0)/tp.dy;if(fb<0||fb>tp.nb-1)continue;
+    const b0=Math.min(tp.nb-2,Math.floor(fb)),tb=fb-b0,fk=(Math.atan2(pz,px)/PI2+1)%1*tp.na,k0=Math.floor(fk)%tp.na,k1=(k0+1)%tp.na,tk=fk-Math.floor(fk),q=tp.r,i0=b0*tp.na,i1=i0+tp.na;
+    const r=mix(mix(q[i0+k0],q[i0+k1],tk),mix(q[i1+k0],q[i1+k1],tk),tb);
+    m=Math.max(m,r+fr[i+1]+.004-Math.hypot(px,pz));
+  }
+  return m;
+}
+/* 팔 흔들기 한 바퀴를 훑어, 몸통에 닿지 않으려면 팔을 얼마나 더 벌려야 하는지 구한다. f = 1 앞쪽 절반, -1 뒤쪽 절반 */
+function armFit(B,s,f){
+  const worst=d=>{let m=-9;for(let i=0;i<AN;i++)if(AS[i].u*f>-.35)m=Math.max(m,armGap(B,s,AS[i],d));return m};
+  if(worst(0)<=0)return 0;let lo=0,hi=.3;
+  for(let i=0;i<8;i++){const md=(lo+hi)/2;if(worst(md)>0)lo=md;else hi=md}
+  return hi;
+}
+/* o: {p 주기(한 주기 = 두 걸음), amp 보폭 크기, lean 앞기울기(도), tired 0~1, hy 묵직한 체형, fly 더 떠오르는 높이, grade 경사(%), quick 잔발(-1 큰 보폭 ~ 1 잔발),
+   off 오른 다리가 왼 다리보다 앞선 정도(기본 .5 = 번갈아. 출발 자세처럼 두 발을 다 땅에 둘 때 쓴다), sit 무릎을 굽혀 골반을 낮추는 높이(m),
+   sx·sr 골반을 옆으로 옮기고 기울이는 정도(서서 몸을 흔들 때. 발은 제자리에 붙어 있다)} */
+export function poseRun(B,o){
+  const A=o.amp,st=B.st||ST0,ti=o.tired||0,N=B.len||LEN,run=sm(.15,.55,A),p0=o.p,hv=o.hy?1:0,gr=o.grade||0,up=cl(gr/4,0,1),dn=cl(-gr/4,0,1),qk=cl(o.quick||0,-1,1);
+  if(B.st)B.kind=0;
+  const l1=N[0],l2=N[1],ls=(l1+l2)/.82,tp=B.thighL.position,hw=Math.abs(tp.x);
+  /* ----- 걸음의 모양 ----- */
+  G.S=B.sole||sole0(N[2]);const fh=G.S.fh;
+  G.run=run;G.l1=l1;G.l2=l2;G.fh=fh;G.hw=hw;G.hy=tp.y;
+  G.D=cl(.37+.035*hv+.05*ti+.04*up-.03*(A-1)+.012*qk,.3,.45)*run+.42*(1-run);     /* 한 발이 땅에 닿아 있는 비율 */
+  G.L=A*ls*(1-.08*ti)*(1-.1*up)*(1+.05*dn);                                         /* 보폭 */
+  G.z0=(.17-.05*up+.03*dn-.02*ti-.015*hv)*G.L;G.tr=.7*G.L;                                /* 닿는 자리(골반보다 앞), 디디는 동안 뒤로 가는 거리(아래에서 다시 맞춘다) */
+  G.p0=(-5+10*up-7*dn-3*ti+2*hv)*R*run;G.p1=(48-10*ti-4*hv)*R*run*cl(1.4*A-.4,.2,1.08);G.u0=.16;G.u1=.42; /* 닿을 때·뗄 때 발바닥 기울기 */
+  /* 디딘 무릎 굽힘: 닿을 때(13° 아래로는 펴지 않는다), 가장 깊을 때, 뗄 때(뒤로 길게 뻗어 민다) */
+  G.k0=mix(5,Math.max(13.5,15+10*up-5*dn+2*qk),run)*R;G.km=mix(7,41+8*(A-1)+3*dn+3*hv-2*qk-4*ti,run)*R;G.k1=mix(6,23-22*cl(A-1,-.2,.2)+5*ti+3*up+2*qk+2*hv,run)*R;G.um=.4;
+  G.kh=run*Math.max(.6,cl(1.2*A-.2,.3,1.25)*st.k*(1-.34*ti)*(1-.16*hv)*(1+.1*up))*ls;                       /* 뜬 발을 접어 올리는 높이 */
+  /* 발이 놓이는 옆자리(한가운데 선에서), 뜬 발이 지나가는 옆자리(디딘 다리의 종아리·신발을 스치지 않을 만큼) */
+  G.sw=mix(hw*.92,(hv?.033:.028)+.004*ti*(1-hv),run);G.so=mix(hw*.92,Math.max(hw*.86,G.sw+.05,(B.lw||0)*.86-G.sw),run);
+  if(o.off!=null)G.sw=mix(G.sw,hw*.8,.7);
+  G.a0=-12*R*run;G.a1=4*R*run;
+  G.sx=(.011+.007*hv+.006*ti)*run*st.r;G.rl=Math.min(.1,(.055+.02*hv+.045*ti)*run*st.r);G.yw=.095*A*run*(1-.3*ti);
+  const L=o.lean+st.l*run+ti*3;G.px=L*.42*R;
+  /* 발이 땅을 떠나는 자리: 그때 골반이 닿을 때보다 조금만 높도록(나머지는 공중에서 떠오른다) 뻗은 다리가 닿는 데까지 뒤로 보낸다 */
+  {const yc=standY(0),pT=G.D-1e-5;pelvis(pT,pv);leg(pT,1,lg);hipOff(1,pv,hoT);
+    const dx=lg.x-pv.x-hoT.x,h=yc+ls*(.012+.012*cl((A-.86)/.3,0,1))*run*(1-.3*ti)+hoT.y-lg.y;
+    G.tr+=lg.z-hoT.z+Math.sqrt(Math.max(0,l1*l1+l2*l2+2*l1*l2*Math.cos(G.k1)-h*h-dx*dx))}
+  stance(1,fa);G.sz=fa.z;G.sy=fa.y;stance(.985,ft);const kd=(1-G.D)/G.D;G.svz=(fa.z-ft.z)/.015*kd;G.svy=(fa.y-ft.y)/.015*kd;
+  stance(0,fa);G.cz=fa.z;G.cy=fa.y;stance(.015,ft);G.cvz=(ft.z-fa.z)/.015*kd;G.cvy=(ft.y-fa.y)/.015*kd-.55*run*ls; /* 발은 위에서 내려와 닿는다 */
+  /* ----- 골반: 위아래 움직임은 다리 길이에 맞춰 6~9cm 안에 둔다(오르막과 잔발은 더 작게, 큰 보폭은 조금 더 크게) ----- */
+  const fly=(cl(.07*(A-.86),0,.022)*st.b+(o.fly||0)*.2)*ls*run*(1-.6*ti)*(1-.8*up)*(1-.4*dn)*(1-.3*hv);
+  let y=hipY(p0,fly);
+  if(run>0){let lo=9,hi=-9;for(let i=0;i<16;i++){const v=hipY(i/32+.011,fly);if(v<lo)lo=v;if(v>hi)hi=v}
+    const cap=ls*(.08+.006*Math.max(0,-qk))*(1-.12*up)*(.9+.1*st.b);if(hi-lo>cap)y=lo+(Math.max(y,lo)-lo)*cap/(hi-lo)+Math.min(y-lo,0)}
+  y-=o.sit||0;
+  pelvis(p0,pv);if(o.sx){pv.x+=o.sx;pv.rz+=o.sr||0}const roll=pv.rz,yaw=pv.ry;
+  B.hips.position.set(pv.x,y,0);B.hips.rotation.set(G.px,yaw,roll);
+  const hm=B.hips.matrix;B.hips.updateMatrix();const he=hm.elements;
+  /* ----- 다리 ----- */
+  const dmax=Math.sqrt(l1*l1+l2*l2+2*l1*l2*Math.cos(mix(3,9,run)*R)),dmin=Math.sqrt(l1*l1+l2*l2+2*l1*l2*Math.cos(128*R));
+  const loc=(ax,ay,az,i)=>he[i]*ax+he[i+1]*ay+he[i+2]*az;
+  for(const [S,off,s] of SIDES){
+    leg(fr(p0+(s<0&&o.off!=null?o.off:off)),s,lg);hipOff(s,pv,hoL);
+    let ty=lg.y,pt=lg.pt,Xx,Xy,Xz,Yx,Yy,Yz,Zx,Zy,Zz,Sx,Sy,Sz,Ux,Uy,Uz,kn;
+    for(let it=0;;it++){
+      let dx=lg.x-pv.x-hoL.x,dy=ty-y-hoL.y,dz=lg.z-hoL.z,D=Math.sqrt(dx*dx+dy*dy+dz*dz);dx/=D;dy/=D;dz/=D;D=cl(D,dmin,dmax);
+      /* 무릎 축 = 정면과 다리 방향에 수직. 무릎이 늘 정면으로 굽는다 */
+      const kq=s*3*R*run,fx=Math.sin(kq),fz=Math.cos(kq);Xx=-fz*dy;Xy=fz*dx-fx*dz;Xz=fx*dy;const xl=Math.sqrt(Xx*Xx+Xy*Xy+Xz*Xz);Xx/=xl;Xy/=xl;Xz/=xl;
+      const wx=dy*Xz-dz*Xy,wy=dz*Xx-dx*Xz,wz=dx*Xy-dy*Xx,ca=cl((l1*l1+D*D-l2*l2)/(2*l1*D),-1,1),sa=Math.sqrt(1-ca*ca);
+      Yx=-(ca*dx+sa*wx);Yy=-(ca*dy+sa*wy);Yz=-(ca*dz+sa*wz);Zx=Xy*Yz-Xz*Yy;Zy=Xz*Yx-Xx*Yz;Zz=Xx*Yy-Xy*Yx;
+      kn=Math.PI-Math.acos(cl((l1*l1+l2*l2-D*D)/(2*l1*l2),-1,1));
+      const ck=Math.cos(kn),sk=Math.sin(kn);Sx=Yx*ck+Zx*sk;Sy=Yy*ck+Zy*sk;Sz=Yz*ck+Zz*sk;Ux=-Yx*sk+Zx*ck;Uy=-Yy*sk+Zy*ck;Uz=-Yz*sk+Zz*ck;
+      if(lg.g>=1)break;
+      /* 뜬 발: 정강이를 따라 힘을 뺀 기울기. 그 기울기에서 발끝·뒤꿈치가 땅에서 떨어져 있도록 발목 높이를 부드럽게 올려 다시 푼다 */
+      pt=mix(Math.atan2(Sz,Sy)+lg.an,lg.pt,Math.max(lg.g,1-run));if(it===5)break;
+      const need=sup(pt)+lg.c,t2=.5*(lg.y+need+Math.sqrt((lg.y-need)*(lg.y-need)+lg.e*lg.e));if(Math.abs(t2-ty)<3e-4)break;ty=t2;
+    }
+    /* 골반 기준으로 바꿔 넓적다리에 적용 (he = 골반의 회전) */
+    mA.set(loc(Xx,Xy,Xz,0),loc(Yx,Yy,Yz,0),loc(Zx,Zy,Zz,0),0,loc(Xx,Xy,Xz,4),loc(Yx,Yy,Yz,4),loc(Zx,Zy,Zz,4),0,loc(Xx,Xy,Xz,8),loc(Yx,Yy,Yz,8),loc(Zx,Zy,Zz,8),0,0,0,0,1);
+    B['thigh'+S].quaternion.setFromRotationMatrix(mA);B['shin'+S].rotation.set(kn,0,0);
+    /* 발: 발끝은 늘 6° 바깥. 땅에 닿아 있을 때는 땅 기준으로 구른다 */
+    const to=s*6*R,ct=Math.cos(to),sn=Math.sin(to),cp=Math.cos(pt),sp=Math.sin(pt),F=[ct,0,-sn,sp*sn,cp,sp*ct,cp*sn,-sp,cp*ct];
+    const dt=(ax,ay,az,j)=>ax*F[j]+ay*F[j+1]+az*F[j+2];
+    mA.set(dt(Xx,Xy,Xz,0),dt(Xx,Xy,Xz,3),dt(Xx,Xy,Xz,6),0,dt(Sx,Sy,Sz,0),dt(Sx,Sy,Sz,3),dt(Sx,Sy,Sz,6),0,dt(Ux,Uy,Uz,0),dt(Ux,Uy,Uz,3),dt(Ux,Uy,Uz,6),0,0,0,0,1);
+    B['foot'+S].quaternion.setFromRotationMatrix(mA);
+  }
+  /* ----- 팔 ----- */
+  AR.run=run;AR.am=cl(.25+.75*A,0,1.15)*st.a*(1-.22*ti)*(1+.2*up)*(1-.1*qk);AR.e=st.e-14*ti+4*qk;AR.ab=(o.hy?17:8)+st.w+4*ti+4*dn;AR.in=o.hy?9:13;
+  const fit=B.tp&&B.fr&&run>0;if(fit)for(let i=0;i<AN;i++)armAng(PI2*i/AN,AS[i]);
+  for(const [S,off,s] of SIDES){
+    const a=armAng(PI2*(p0+off-.3),fa),d=fit?mix(armFit(B,s,-1),armFit(B,s,1),sm(-.35,.35,a.u)):0;
+    B['arm'+S].rotation.set(a.ax,0,s*(a.ab+d));B['fore'+S].rotation.set(a.fl,0,-s*a.in);
+  }
+  /* ----- 몸통과 머리: 발목에서부터 곧게 기울고, 어깨는 골반과 반대로 돈다. 머리는 정면을 본 채 흔들리지 않는다 ----- */
+  const bob=Math.cos(PI2*(2*p0-.16))*run,sl=ti*5;
+  B.spine.rotation.set((L*.58+sl+1.4*bob)*R,-2.6*yaw,-roll*1.3);
+  B.head.rotation.set((-L*.8-sl*.25-1.1*bob+ti*5)*R,1.6*yaw,roll*.3);
+}
+/* 두 발의 밑창에서 가장 낮은 점의 높이 (발밑 기준, 지금 자세 그대로) */
+const mS=new T.Matrix4();
+function soleLow(B){
+  const S=B.sole;let m=9;B.hips.updateMatrix();
+  for(const [L] of SIDES){const t=B['thigh'+L],h=B['shin'+L],f=B['foot'+L];t.updateMatrix();h.updateMatrix();f.updateMatrix();
+    const e=mS.multiplyMatrices(B.hips.matrix,t.matrix).multiply(h.matrix).multiply(f.matrix).elements;
+    for(let i=0;i<S.n;i++)m=Math.min(m,e[5]*S.y[i]+e[9]*S.z[i]+e[13])}
+  return m;
 }
 /* 응원: 사람마다 다른 동작 (0 두 팔 들고 뛰기, 1 손뼉, 2 한 팔 흔들며 외치기, 3 주먹 흔들기, 4 두 팔 좌우로). 주인공은 0 */
 export function poseCheer(B,t,k,keep){
@@ -180,25 +321,28 @@ export function poseCheer(B,t,k,keep){
   else{const w=sn(tt*3.2);sway=w*.1;AL=[-2.68,.28+.3*w,-.2,.25*w];AR=[-2.68,.28-.3*w,-.2,-.25*w];sq=.06+.03*Math.abs(w)}
   for(const [S,,s] of SIDES){
     const a=s>0?AL:AR;
-    B['thigh'+S].rotation.x=-sq*.5;B['shin'+S].rotation.x=sq;B['foot'+S].rotation.x=-sq*.5+Math.min(.6,jump*7);
-    if(hero){B['thigh'+S].rotation.z=s*((B.tz||0)+.085);B['foot'+S].rotation.z=-s*.085}
+    const sp=hero?.085:.045; /* 다리 벌림 (뼈의 회전을 통째로 정한다: 달리기 자세에서 남은 값이 섞이지 않게) */
+    B['thigh'+S].rotation.set(-sq*.5,0,s*(hero?(B.tz||0)+sp:sp));B['shin'+S].rotation.set(sq,0,0);B['foot'+S].rotation.set(-sq*.5+Math.min(.6,jump*7),0,-s*sp);
     B['arm'+S].rotation.set(a[0],0,s*a[1]);B['fore'+S].rotation.set(a[2],0,s*a[3]);
   }
   B.hips.position.set(0,base-(N[0]+N[1])*(1-Math.cos(sq*.5))+jump,0);B.hips.rotation.set(0,0,0);
+  /* 모델의 신발 밑창에 맞춰 발이 땅에 꼭 닿게 한다 (뛰어오를 때만 뜬다) */
+  if(B.sole)B.hips.position.y-=soleLow(B)-jump*.55;
   B.spine.rotation.set(lean,tw,sway);B.head.rotation.set(nod,sn(tt*1.3)*.28-tw*.5,-sway*.6);
 }
 /* 숨 고르며 서 있기 (완주 뒤의 다른 러너, 멈춘 주인공). tired = 무릎에 손을 짚을 만큼 숙인 정도 */
 export function poseIdle(B,t,k,tired=0){
   const tt=t*(1+((k*13)%7)*.04)+k*1.7,br=Math.sin(tt*2.6),sw=Math.sin(tt*.9+k);
-  poseRun(B,{p:.2+.5*(k&1),amp:.13,lean:3+tired*22+br*1.2,tired:tired*.6,hy:B.hy});
-  B.hips.position.x+=sw*.012;B.hips.rotation.z+=sw*.03;B.spine.rotation.z-=sw*.03;B.spine.rotation.y+=Math.sin(tt*.6)*.12;B.head.rotation.y+=Math.sin(tt*.5+1)*.3;
+  poseRun(B,{p:.2+.5*(k&1),amp:.13,lean:3+tired*22+br*1.2,tired:tired*.6,hy:B.hy,sx:sw*.012,sr:sw*.03});
+  B.spine.rotation.z+=sw*.009;B.spine.rotation.y+=Math.sin(tt*.6)*.12;B.head.rotation.y+=Math.sin(tt*.5+1)*.3;
   for(const [S,,s] of SIDES){B['arm'+S].rotation.z+=s*(.05+.03*br);B['fore'+S].rotation.x-=.12*((k>>1)&1)}
 }
 /* 출발선의 준비 자세: 한 발 앞, 무릎 굽힘, 팔은 접어 든다. cr = 웅크린 정도(0~1), 숫자가 바뀔 때마다 살짝 튄다 */
 export function poseReady(B,t,k,cr=0,pop=0){
   const tt=t*(1.6+((k*7)%5)*.12)+k*2.1,sh=Math.sin(tt);
-  poseRun(B,{p:(k&1?.5:0)+.035+.012*sh,amp:.4+.2*cr+.03*sh,lean:11+9*cr+1.5*Math.sin(tt*1.7),tired:0,hy:B.hy});
-  B.hips.position.y+=.022*pop;B.hips.position.x+=.014*sh;B.head.rotation.x-=(.1+.1*cr);B.spine.rotation.y+=.06*sh;
+  /* 앞발은 몸 바로 앞에 평평하게, 뒷발은 뒤꿈치를 든 채 뒤에: 두 발이 다 땅에 닿아 있다 */
+  poseRun(B,{p:(k&1?.335:.035)+.012*sh,amp:.4+.2*cr+.03*sh,lean:11+9*cr+1.5*Math.sin(tt*1.7),tired:0,hy:B.hy,off:k&1?.7:.3,sit:.015+.06*cr,sx:.014*sh});
+  B.hips.position.y+=.022*pop;B.head.rotation.x-=(.1+.1*cr);B.spine.rotation.y+=.06*sh;
 }
 /* 자세가 바뀔 때 앞 자세에서 새 자세로 부드럽게 넘어간다. 매 프레임 자세를 잡은 뒤에 부른다 */
 const BL=['hips','spine','head','armL','foreL','thighL','shinL','footL','armR','foreR','thighR','shinR','footR'],tq=new T.Quaternion();
@@ -252,6 +396,38 @@ export function makeHero(ch,bib){
   if(hy)B.root.scale.set(1.04,1,1.04);
   return B;
 }
+/* 모델에서 치수를 잰다(기본 자세의 꼭짓점과 뼈 가중치로). 모델이 바뀌어도 발이 땅에 정확히 닿고 팔다리가 몸을 스치지 않게 하는 데 쓴다
+   B.sole 밑창 옆모습, B.tp 몸통 둘레(척추 뼈 기준, 높이 2.5cm마다 24방향 반지름), B.fr 아래팔·손 굵기 [팔꿈치에서의 거리, 반지름…], B.lw 종아리와 신발의 반 너비를 더한 값 */
+function fitBody(B,o,inv,P){
+  const q=o.geometry,p=q.attributes.position,si=q.attributes.skinIndex,sw=q.attributes.skinWeight,nm=o.skeleton.bones.map(x=>x.name),n=p.count,v=new T.Vector3();
+  if(!si||!sw)return;const skip=q.userData.skip;
+  const wd=sw.normalized?(sw.array instanceof Uint16Array?65535:255):1,W={},pts=[],dy=.025,na=24,y0=P.hips[1]-.14-P.spine[1],nb=Math.max(2,Math.ceil((P.armL[1]-.07-P.spine[1]-y0)/dy)+1),tr=new Float32Array(nb*na),fd=[],seg=6;let fmax=0,wf=0,wc=0;
+  for(let i=0;i<n;i++){
+    if(skip&&skip[i])continue;for(const k in W)W[k]=0;
+    for(let k=0;k<4;k++){const w=sw.array[i*4+k]/wd;if(w>0){const b=nm[si.array[i*4+k]];W[b]=(W[b]||0)+w}}
+    const x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+    for(const S of ['L','R']){
+      if((W['foot'+S]||0)>=.5){v.set(x,y,z).applyMatrix4(inv['foot'+S]);pts.push([v.z,v.y]);wf=Math.max(wf,Math.abs(v.x))}
+      if((W['shin'+S]||0)>=.5){v.set(x,y,z).applyMatrix4(inv['shin'+S]);if(v.y<-.08)wc=Math.max(wc,Math.abs(v.x))}
+      if((W['fore'+S]||0)>=.5){v.set(x,y,z).applyMatrix4(inv['fore'+S]);fd.push(-v.y,Math.hypot(v.x,v.z));fmax=Math.max(fmax,-v.y)}
+    }
+    if((W.hips||0)+(W.spine||0)>=.6){const b=Math.round((y-P.spine[1]-y0)/dy);if(b>=0&&b<nb){const dx=x-P.spine[0],dz=z-P.spine[2],k=Math.floor((Math.atan2(dz,dx)/PI2+1)%1*na+.5)%na;tr[b*na+k]=Math.max(tr[b*na+k],Math.hypot(dx,dz))}}
+  }
+  if(pts.length>8){
+    pts.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const h=[];
+    for(const c of pts){while(h.length>1){const a=h[h.length-2],b=h[h.length-1];if((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])<=0)h.pop();else break}h.push(c)}
+    /* 너무 촘촘한 점은 솎는다 */
+    const k=[h[0]];for(let i=1;i<h.length;i++){const a=k[k.length-1];if(i===h.length-1||Math.hypot(h[i][0]-a[0],h[i][1]-a[1])>.006)k.push(h[i])}
+    if(k.length>1)B.sole=soleOf(k.map(c=>c[0]),k.map(c=>c[1]));
+  }
+  if(fd.length>16){const fr=[];for(let j=0;j<seg;j++){let r=0,c=0;for(let i=0;i<fd.length;i+=2){const t=Math.min(seg-1,Math.max(0,Math.floor(fd[i]/fmax*seg)));if(t===j){r+=fd[i+1];c++}}if(c)fr.push((j+.5)/seg*fmax,r/c*1.1)}B.fr=fr}
+  /* 빈 칸은 이웃 값으로 메운다 */
+  let any=0;for(let i=0;i<tr.length;i++)if(tr[i])any++;
+  if(any>na*2){for(let b=0;b<nb;b++)for(let it=0;it<na;it++)for(let k=0;k<na;k++)if(!tr[b*na+k])tr[b*na+k]=Math.max(tr[b*na+(k+1)%na],tr[b*na+(k+na-1)%na]);
+    for(let b=1;b<nb;b++)for(let k=0;k<na;k++)if(!tr[b*na+k])tr[b*na+k]=tr[(b-1)*na+k];
+    B.tp={y0,dy,nb,na,r:tr}}
+  if(wf>0&&wc>0)B.lw=wf+wc;
+}
 /* Blender로 만든 모델(models/*.glb)을 이 게임의 뼈대에 연결한다. 만들 때의 기본 자세: 팔 28°, 다리 3.5° 벌림 */
 const gl={};
 export function loadHero(ch){
@@ -276,13 +452,16 @@ export function makeModel([g,{P,J,ch}],bib,cold){
     const q=o.geometry,isBib=/bib/i.test(o.name)||!q.attributes.color;let m;
     if(isBib){const u=q.attributes.uv;for(let i=0;i<u.count;i++)u.setY(i,1-u.getY(i));m=new T.MeshToonMaterial({map:bib||null,gradientMap:toonGrad(),skinning:true,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})}
     else{
-      /* 색: 저장된 값(^2.2)을 화면 값으로 되돌리고, 겨울이면 부위별로 옷 색을 입힌다. 털모자는 겨울에만 남긴다 */
-      const c=q.attributes.color,u=q.attributes.uv,p=q.attributes.position,n=c.count,f=new Float32Array(n*3),dv=c.normalized?(c.array instanceof Uint16Array?65535:255):1,W=cold?WINTER[ch]||{}:{},sk=new T.Color(LOOK[ch]?LOOK[ch].skin:'#f8cfab'),k=new T.Color(),hd=P.head;
+      /* 색: 저장된 값(^2.2)을 화면 값으로 되돌리고, 겨울이면 부위별로 옷 색을 입힌다. 겨울 옷(부위 11)은 겨울에만 남긴다 */
+      const c=q.attributes.color,u=q.attributes.uv,p=q.attributes.position,n=c.count,f=new Float32Array(n*3),dv=c.normalized?(c.array instanceof Uint16Array?65535:255):1,W=cold?WINTER[ch]||{}:{},sk=new T.Color(LOOK[ch]?LOOK[ch].skin:'#f8cfab'),k=new T.Color(),hd=P.head,skip=new Uint8Array(n);
       for(let i=0;i<n;i++){let r=Math.pow(c.getX(i)/dv,.4545),gg=Math.pow(c.getY(i)/dv,.4545),bb=Math.pow(c.getZ(i)/dv,.4545);const id=u?Math.floor(u.getX(i)*16):7;
         if(W[id]){const sh=Math.min(1.08,gg/.86);k.set(W[id]);r=k.r*sh;gg=k.g*sh;bb=k.b*sh}
-        if(id===11&&!cold)p.setXYZ(i,hd[0],hd[1]+.12,hd[2]);
+        if(id===11&&!cold)skip[i]=1;
         f[i*3]=r;f[i*3+1]=gg;f[i*3+2]=bb}
       q.setAttribute('color',new T.BufferAttribute(f,3));
+      /* 겨울 옷은 다른 계절에는 면을 통째로 뺀다 (꼭짓점만 한 점으로 모으면 뼈마다 다르게 움직여 가느다란 선이 삐져나온다) */
+      if(!cold){q.userData.skip=skip;if(q.index){const ix=q.index.array,keep=[];for(let i=0;i<ix.length;i+=3)if(!skip[ix[i]]&&!skip[ix[i+1]]&&!skip[ix[i+2]])keep.push(ix[i],ix[i+1],ix[i+2]);q.setIndex(keep)}
+        else for(let i=0;i<n;i++)if(skip[i])p.setXYZ(i,hd[0],hd[1]+.12,hd[2])}
       m=new T.MeshToonMaterial({vertexColors:true,gradientMap:toonGrad(),skinning:true});
     }
     m.onBeforeCompile=HATCH;
@@ -291,6 +470,7 @@ export function makeModel([g,{P,J,ch}],bib,cold){
     add(m,!isBib);if(!isBib)B.lines.push(add(ink,false));
   }
   for(const S of ['L','R']){B['foot'+S].rotation.z=0}
+  for(const o of ms)if(o.geometry.attributes.color)fitBody(B,o,inv,P);
   {const b=new T.Mesh(blobGeo(),blobMat());b.renderOrder=1;root.add(b)}B.hero=1;B.hy=ch==='hy';B.tz=3.5*R;B.fa=J.fa;
   return B;
 }
