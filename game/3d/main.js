@@ -1,6 +1,6 @@
 /* 춘천 3D 시험판. 달리기 계산(페이스·에너지·수분·근육 부담)은 원래 게임의 sim.js를 그대로 쓴다 */
 import SIM from '../sim.js';
-import {build,at,gy,elev,RS,VS,LAKE,label,FONT} from './world.js?v=1';
+import {build,at,gy,elev,RS,VS,LAKE,label,FONT,THEMES,loadProps} from './world.js?v=2';
 import {makeHero,makeModel,loadHero,Crowd,poseRun,poseCheer} from './runner.js?v=3';
 const T=window.THREE,$=s=>document.querySelector(s),clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const fmt=t=>{t=Math.max(0,Math.round(t));const h=t/3600|0,m=(t%3600)/60|0,s=String(t%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+s:m+':'+s};
@@ -8,18 +8,20 @@ let rd;
 try{rd=new T.WebGLRenderer({canvas:$('#c'),antialias:true,powerPreference:'high-performance'})}catch(e){$('#start .card').innerHTML='<h1>3D를 쓸 수 없는 기기입니다</h1><p>브라우저가 WebGL을 지원하지 않습니다. 원래 게임을 이용해 주세요.</p><a class="go2" href="../">원래 게임으로</a>';throw e}
 rd.shadowMap.enabled=true;rd.shadowMap.type=T.PCFSoftShadowMap;
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(55,1,.1,1400);
-scene.add(new T.HemisphereLight('#e6f0ff','#9c8460',.62));
-const sun=new T.DirectionalLight('#fff1d6',.72);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+const QS=new URLSearchParams(location.search),TK=THEMES[QS.get('t')]?QS.get('t'):'autumn',TH=THEMES[TK];
+scene.add(new T.HemisphereLight(TH.hemi[0],TH.hemi[1],.62));
+const sun=new T.DirectionalLight(TH.sun,.72);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
 {const c=sun.shadow.camera;c.left=c.bottom=-13;c.right=c.top=13;c.near=1;c.far=90;sun.shadow.bias=-.0012;sun.shadow.normalBias=.03}
 scene.add(sun,sun.target);
-const W=build(scene),NR=14,crowd=new Crowd(scene,NR+W.spec.length,true);
+const PR=await loadProps().catch(e=>(console.warn('props',e),null));
+const W=build(scene,TH,PR),NR=14,crowd=new Crowd(scene,NR+W.spec.length,true);
 /* 화질: 느리면 해상도 → 외곽선 → 그림자 순으로 낮춘다 */
 let q=0;const DPR=Math.min(window.devicePixelRatio||1,2),QL=[[DPR,1,1],[Math.min(DPR,1.4),1,1],[1,0,1],[.8,0,0]];
 function quality(n){q=n;rd.setPixelRatio(QL[q][0]);crowd.outline(!!QL[q][1]);sun.castShadow=!!QL[q][2];size()}
 function size(){rd.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();prof=null}
 addEventListener('resize',size);
 /* ---------- 상태 ---------- */
-let ch='mj',hero=null,S=null,mode='menu',vMode='auto',rate=1,acc=0,ph=0,clock=0,cdT=0,lastCd='',prof=null,camS=null,dragY=0,dragP=0,dragT=0,frames=0,fTime=0,fN=0,fT=0,endT=0,shown={};
+let ch=QS.get('c')==='hy'?'hy':'mj',hero=null,S=null,mode='menu',vMode='auto',rate=1,acc=0,ph=0,clock=0,cdT=0,lastCd='',prof=null,camS=null,dragY=0,dragP=0,dragT=0,frames=0,fTime=0,fN=0,fT=0,endT=0,shown={};
 const RN=[];
 const bibTex=t=>label(t,'#ffffff','#1f5fae',200,144,72);
 const MD={};
@@ -35,7 +37,7 @@ function reset(){
   setHero();
 }
 /* ---------- 카메라 ---------- : yaw 0 = 앞에서, π/2 = 왼쪽 옆에서, π = 뒤에서 */
-const V={back:{y:Math.PI-.16,d:5.2,h:2.3,f:58,a:2.6,t:1.1},side:{y:Math.PI/2+.02,d:4.6,h:1.35,f:52,a:.2,t:1},front:{y:.3,d:4.3,h:1.55,f:50,a:-.3,t:1.05},top:{y:Math.PI-.55,d:21,h:19,f:50,a:6,t:0},menu:{y:.55,d:4.2,h:1.3,f:46,a:0,t:.62}};
+const V={back:{y:Math.PI-.12,d:4.5,h:2.05,f:62,a:3.2,t:1.05},side:{y:Math.PI/2+.02,d:4.6,h:1.35,f:52,a:.2,t:1},front:{y:.3,d:4.3,h:1.55,f:50,a:-.3,t:1.05},top:{y:Math.PI-.55,d:21,h:19,f:50,a:6,t:0},menu:{y:.55,d:4.2,h:1.3,f:46,a:0,t:.62}};
 const CUTS=[[0,'front'],[.1,'back'],[.3,'side'],[.62,'back'],[1.1,'front'],[1.4,'back'],[1.85,'top'],[2.15,'back'],[2.38,'side'],[2.68,'back'],[3.1,'side'],[3.45,'back'],[3.85,'front'],[4.15,'top'],[4.45,'back'],[4.8,'front']];
 function view(){if(mode==='menu')return 'menu';if(mode==='end')return 'front';if(vMode!=='auto')return vMode;let v='front';const km=S.d/1000;for(const c of CUTS)if(km>=c[0])v=c[1];return v}
 const tmp={},hp={};
@@ -47,6 +49,25 @@ function camera(dt){
   let cx=hp.x+Math.sin(y)*d,cz=hp.z+Math.cos(y)*d,cy=hp.y+h;cy=Math.max(cy,gy(cx,cz,hp.s)+.5,LAKE+.6);
   cam.position.set(cx,cy,cz);at(hp.s+camS.a,hp.off,tmp);cam.lookAt(tmp.x,(tmp.y+hp.y)/2+camS.t,tmp.z);
   if(Math.abs(cam.fov-camS.f)>.05){cam.fov=camS.f;cam.updateProjectionMatrix()}
+}
+/* ---------- 효과: 속도선, 눈 위 발자국, 완주 꽃가루 ---------- */
+const fx=$('#fx'),fg=fx.getContext('2d'),dm=new T.Object3D();let boost=0,fxOn=false,lastStep=0,fpN=0;
+function speedLines(dt){
+  boost=Math.max(0,boost-dt*.7);const vw=view(),k=mode==='run'&&(vw==='back'||vw==='front')?clamp(Math.max(boost,(S.v*S.E.goal/1000-1.03)*7),0,1):0;
+  if(k<.03){if(fxOn){fg.clearRect(0,0,fx.width,fx.height);fxOn=false}return}
+  const w=fx.width=innerWidth>>1,h=fx.height=innerHeight>>1,cx=w/2,cy=h*.55,R=Math.max(w,h);fg.strokeStyle='#fff';fg.lineCap='round';fxOn=true;
+  for(let i=0;i<22;i++){const a=i/22*6.283+Math.sin(i*12.9)*.25,t=(clock*1.7+i*.37)%1,r0=R*(.34+.5*t),r1=r0+R*.2;fg.globalAlpha=k*.55*(1-t);fg.lineWidth=1+2.5*t;fg.beginPath();fg.moveTo(cx+Math.cos(a)*r0,cy+Math.sin(a)*r0);fg.lineTo(cx+Math.cos(a)*r1,cy+Math.sin(a)*r1);fg.stroke()}
+}
+const FP=TH.snow?new T.InstancedMesh(new T.PlaneGeometry(.15,.34).rotateX(-Math.PI/2),new T.MeshBasicMaterial({map:(()=>{const c=document.createElement('canvas');c.width=32;c.height=64;const g=c.getContext('2d');g.fillStyle='rgba(120,150,185,.6)';g.beginPath();g.ellipse(16,22,11,19,0,0,7);g.fill();g.beginPath();g.ellipse(16,50,9,10,0,0,7);g.fill();return new T.CanvasTexture(c)})(),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}),48):null;
+if(FP){FP.frustumCulled=false;FP.count=0;scene.add(FP)}
+function footprint(s){if(!FP)return;const st=Math.floor(ph*2);if(st===lastStep)return;lastStep=st;at(s-.1,HOFF+(st%2?.1:-.1),tmp);dm.position.set(tmp.x,tmp.y+.04,tmp.z);dm.rotation.set(0,tmp.h+Math.PI,0);dm.updateMatrix();FP.setMatrixAt(fpN%48,dm.matrix);fpN++;FP.count=Math.min(48,fpN);FP.instanceMatrix.needsUpdate=true}
+const CN=260,conf=(()=>{const g=new T.BufferGeometry(),c=new Float32Array(CN*3),k=new T.Color();for(let i=0;i<CN;i++){k.setHSL(Math.random(),.9,.6);c[i*3]=k.r;c[i*3+1]=k.g;c[i*3+2]=k.b}g.setAttribute('position',new T.BufferAttribute(new Float32Array(CN*3),3));g.setAttribute('color',new T.BufferAttribute(c,3));const p=new T.Points(g,new T.PointsMaterial({size:.13,vertexColors:true}));p.frustumCulled=false;p.visible=false;scene.add(p);return p})();
+function confetti(dt){
+  const on=mode==='end'&&S&&S.end==='finish',a=conf.geometry.attributes.position.array;
+  if(!on){conf.visible=false;return}
+  if(!conf.visible){conf.visible=true;for(let i=0;i<CN;i++){a[i*3]=hp.x+(Math.random()-.5)*9;a[i*3+1]=hp.y+1.5+Math.random()*7;a[i*3+2]=hp.z+(Math.random()-.5)*9}}
+  for(let i=0;i<CN;i++){a[i*3+1]-=dt*(.9+(i%7)*.14);a[i*3]+=dt*Math.sin(clock*3+i)*.7;a[i*3+2]+=dt*Math.cos(clock*2.3+i*1.7)*.5;if(a[i*3+1]<hp.y)a[i*3+1]=hp.y+6+Math.random()*2}
+  conf.geometry.attributes.position.needsUpdate=true;
 }
 /* ---------- 화면 갱신 ---------- */
 const HOFF=1.35;
@@ -71,7 +92,8 @@ function draw(dt){
   W.spec.forEach((p,i)=>{const k=NR+i,B=crowd.rigs[k],near=Math.abs(p[0]-s)<70;if(near){place(B,p[0],p[1],tmp);B.root.rotation.y=tmp.h+(p[1]>0?-1:1)*Math.PI/2+(p[2]>0?(p[1]>0?-.5:.5):0);poseCheer(B,clock,k)}crowd.set(k,near)});
   crowd.flush();
   sun.target.position.set(hp.x,hp.y,hp.z);sun.position.set(hp.x-20,hp.y+36,hp.z+18);
-  camera(dt);W.tick(dt,clock,cam,hp);rd.render(scene,cam);
+  if(run)footprint(s);confetti(dt);
+  camera(dt);W.tick(dt,clock,cam,hp);rd.render(scene,cam);speedLines(dt);
 }
 const TS=10.5; /* 화면 1초 = 실제 약 10초 */
 function msg(t){const m=$('#msg');m.textContent=t;m.style.opacity=1;clearTimeout(msg.k);msg.k=setTimeout(()=>m.style.opacity=0,2000)}
@@ -100,16 +122,18 @@ function finish(){
   $('#eR').innerHTML=[['기록',ok?fmt(S.T):(S.d/1000).toFixed(2)+' km'],['평균 페이스',fmt(S.t/Math.min(5,S.d/1000))+' /km'],['최대 근육 부담',Math.round(S.maxM)+' / 100'],['화면 속도',n.toFixed(0)+' fps · 화질 '+['최상','상','중','하'][q]]].map(r=>`<div><small>${r[0]}</small><b>${r[1]}</b></div>`).join('');
   setTimeout(()=>{if(mode==='end')$('#end').classList.remove('hide')},ok?3200:1600);
 }
-function begin(){reset();$('#start').classList.add('hide');$('#end').classList.add('hide');$('#hud').classList.remove('hide');hud();mode='count';cdT=3.2;camS=null}
+function begin(){fpN=0;if(FP)FP.count=0;reset();$('#start').classList.add('hide');$('#end').classList.add('hide');$('#hud').classList.remove('hide');hud();mode='count';cdT=3.2;camS=null}
 /* ---------- 조작 ---------- */
 const FAIL={u:'지금은 이 속도가 한계입니다',d:'더 늦출 수 없습니다',c:'케이던스 상한입니다',k:'보폭을 더 늘릴 수 없습니다'};
 function act(c){if(mode!=='run')return;
   if(c==='w'&&!SIM.zone(S))return msg('급수대(2.5km)에서 마실 수 있습니다');if(c==='g'&&!S.gels)return msg('젤을 다 먹었습니다');
-  const r=SIM.act(S,c);if(r)msg({u:'스피드 업!',d:'속도 다운',c:'잔발로!',k:'보폭 크게!',w:'물 한 컵 💧',g:'에너지젤 섭취 ⚡'}[c]);else if(FAIL[c])msg(FAIL[c]);hud()}
+  const r=SIM.act(S,c);if(r&&c==='u')boost=1;if(r)msg({u:'스피드 업!',d:'속도 다운',c:'잔발로!',k:'보폭 크게!',w:'물 한 컵 💧',g:'에너지젤 섭취 ⚡'}[c]);else if(FAIL[c])msg(FAIL[c]);hud()}
 for(const [i,c] of [['#pu','u'],['#pd','d'],['#pl','c'],['#pr','k'],['#aW','w'],['#aG','g']])$(i).onclick=()=>act(c);
 function setV(v){vMode=v;dragT=0;document.querySelectorAll('#views button').forEach(b=>b.classList.toggle('on',b.dataset.v===v))}
 document.querySelectorAll('#views button').forEach(b=>b.onclick=()=>setV(b.dataset.v));
 document.querySelectorAll('.pick button').forEach(b=>b.onclick=()=>{ch=b.dataset.c;document.querySelectorAll('.pick button').forEach(x=>x.classList.toggle('on',x===b));setHero()});
+document.querySelectorAll('.pick button').forEach(x=>x.classList.toggle('on',x.dataset.c===ch));
+document.querySelectorAll('#themes button').forEach(b=>{b.classList.toggle('on',b.dataset.t===TK);b.onclick=()=>{if(b.dataset.t!==TK)location.search='?t='+b.dataset.t+'&c='+ch}});
 $('#go').onclick=begin;$('#again').onclick=begin;$('#spd').onclick=()=>{rate=rate===1?2:1;$('#spd').textContent=rate+'×'};
 $('#x').onclick=()=>{mode='menu';S=null;camS=null;$('#hud').classList.add('hide');$('#start').classList.remove('hide')};
 addEventListener('keydown',e=>{const c={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'c',ArrowRight:'k',w:'w',g:'g'}[e.key];if(c){e.preventDefault();act(c)}const v={1:'auto',2:'back',3:'side',4:'front',5:'top'}[e.key];if(v)setV(v)});
@@ -124,6 +148,6 @@ function loop(t){
   fN++;fT+=raw;if(fT>2){const f=fN/fT;$('#fps').textContent=Math.round(f)+' fps';if(mode==='run'&&f<34&&q<QL.length-1&&!window.__fixQ)quality(q+1);fN=fT=0}
 }
 setHero();quality(0);loadHero('hy').catch(()=>{});
-window.__g3={get model(){return hero===MD[ch]},get S(){return S},get mode(){return mode},get q(){return q},act,setV,begin,rd,cam,
+window.__g3={TK,get model(){return hero===MD[ch]},get S(){return S},get mode(){return mode},get q(){return q},act,setV,begin,rd,cam,
   jump(km,v){while(S.d<km*1000&&!S.over){S.ev.length=0;SIM.step(S)}if(v)setV(v);RN.forEach((r,i)=>{r.s=S.d*RS+(i-6)*2.6;});camS=null}};
 requestAnimationFrame(t=>{last=t;loop(t)});
