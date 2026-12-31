@@ -1,7 +1,8 @@
 /* 춘천 3D 시험판. 달리기 계산(페이스·에너지·수분·근육 부담)은 원래 게임의 sim.js를 그대로 쓴다 */
 import SIM from '../sim.js';
 import {build,at,gy,lat,DAMS,elev,RS,VS,LAKE,label,FONT,THEMES,loadProps} from './world.js?v=6';
-import {makeHero,makeModel,loadHero,Crowd,poseRun,poseCheer,poseIdle,poseReady,poseSip,blend,pinFeet,GAIT} from './runner.js?v=11';
+import {loadHero,makeModel,update as heroUpdate,setOutline,setBase} from './hero.js?v=1';setBase('models/',13);
+import {makeHero,Crowd,poseRun,poseCheer,poseIdle,poseReady,poseSip,blend,pinFeet,GAIT} from './runner.js?v=11';
 const T=window.THREE,$=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s),clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),PI=Math.PI;
 const ease=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)},mix=(a,b,t)=>a+(b-a)*t;
 const fmt=t=>{t=Math.max(0,Math.round(t));const h=t/3600|0,m=(t%3600)/60|0,s=String(t%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+s:m+':'+s};
@@ -30,7 +31,7 @@ const W=build(scene,TH,PR),NR=14,crowd=new Crowd(scene,NR+W.spec.length,true,{co
 let q=0,FXL=2;const DPR=Math.min(window.devicePixelRatio||1,2),QL=[[DPR,1,1024,2],[Math.min(DPR,1.4),1,1024,2],[1,0,512,1],[.8,0,0,0]];
 function quality(n){q=n;const L=QL[q];rd.setPixelRatio(L[0]);crowd.outline(!!L[1]);sun.castShadow=!!L[2];FXL=L[3];
   /* 주인공 외곽선 껍질도 끄고, 낮은 단계에서는 먼 풍경·잔풀·날리는 잎·군중 세부를 더 과감히 줄인다 */
-  for(const k in MD)for(const m of MD[k].lines)m.visible=!!L[1];W.low=q>=3;crowd.hi2=[11.5,11.5,8,5][q]**2;NRV=[NR,NR,12,9][q];
+  for(const k in MD)setOutline(MD[k],!!L[1]);W.low=q>=3;crowd.hi2=[11.5,11.5,8,5][q]**2;NRV=[NR,NR,12,9][q];
   if(L[2]&&sun.shadow.mapSize.x!==L[2]){sun.shadow.mapSize.set(L[2],L[2]);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}
   document.body.dataset.q=q;W.hdK=[1,1,.55,0][q];W.farK=[1,1,.7,.5][q];blob.material.opacity=L[2]?.6:.95;conf.count=[70,120,CN][FXL];size()}
 function size(){rd.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();prof=0;fx.width=innerWidth>>1;fx.height=innerHeight>>1;fxOn=false}
@@ -42,7 +43,7 @@ let dVis=0,prevD=0,vC=0,v0C=1,runT=0,stV=0,stT=0,lastS=0,sipT=0,sipC='w',crK=0,p
 const RN=[];
 const BIB=label('27','#ffffff','#1f5fae',200,144,84);
 const MD={},FB={},TRY={};
-const model=(c,g)=>{if(!MD[c]){MD[c]=makeModel(g,BIB,!!TH.snow);for(const m of MD[c].lines)m.visible=!!QL[q][1]}thumb(c)};
+const model=(c,g)=>{if(!MD[c]){MD[c]=makeModel(g,BIB,!!TH.snow);setOutline(MD[c],!!QL[q][1])}thumb(c)};
 function setHero(){if(hero)scene.remove(hero.root);const c=ch;hero=MD[c]||FB[c]||(FB[c]=makeHero(c,BIB));scene.add(hero.root);
   /* Blender 모델을 다 받으면 바꿔 끼운다. 못 받으면 코드 모델을 그대로 쓴다 (다시 받기는 두 번까지만) */
   if(!MD[c]&&(TRY[c]=(TRY[c]||0)+1)<=3)loadHero(c).then(g=>{model(c,g);if(ch===c&&hero!==MD[c])setHero()},e=>console.warn('model',e))}
@@ -225,7 +226,7 @@ function draw(dt){
   if(sipT>0){const u=1-sipT/.9,k=ease(0,.3,u)*(1-ease(.72,1,u)),cup=cupOf(hero),w=sipC==='w';poseSip(hero,k);cup.visible=k>.15;cup.material.color.set(w?0xffffff:0xffd84a);cup.scale.set(w?1:.62,w?1:1.15,w?1:.4);
     const b=sipT;sipT-=dt;if(b>.9*.55&&sipT<=.9*.55)(w?splash:sparkle)();if(sipT<=0)cup.visible=false}
   else if(hero.cup)hero.cup.visible=false;
-  blend(hero,key,dt,key==='cheer'?.42:key==='run'?.26:.34);hSl=slopeAt(s,HOFF);pinFeet(hero,dt,hSl);
+  blend(hero,key,dt,key==='cheer'?.42:key==='run'?.26:.34);hSl=slopeAt(s,HOFF);pinFeet(hero,dt,hSl);if(hero.json)heroUpdate(hero,dt,{mode:key,tired,speed:S?S.v:0,camera:cam});
   if(run){const st=Math.floor(ph*2);if(st!==lastStep){lastStep=st;heroStep(s,st)}}
   blobAt(hp,.62+Math.abs(Math.sin(ph*2*PI))*(run?.08:0),.95);
   /* 다른 러너: 앞사람에게 붙으면 옆으로 비켜 지나간다. 카메라 코앞의 사람은 그리지 않는다 */
