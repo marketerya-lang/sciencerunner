@@ -1,7 +1,7 @@
 /* 춘천 3D 시험판. 달리기 계산(페이스·에너지·수분·근육 부담)은 원래 게임의 sim.js를 그대로 쓴다 */
 import SIM from '../sim.js';
 import {build,at,gy,elev,RS,VS,LAKE,label,FONT} from './world.js?v=1';
-import {makeHero,Crowd,poseRun,poseCheer} from './runner.js?v=1';
+import {makeHero,makeModel,loadHero,Crowd,poseRun,poseCheer} from './runner.js?v=2';
 const T=window.THREE,$=s=>document.querySelector(s),clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const fmt=t=>{t=Math.max(0,Math.round(t));const h=t/3600|0,m=(t%3600)/60|0,s=String(t%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+s:m+':'+s};
 let rd;
@@ -22,7 +22,10 @@ addEventListener('resize',size);
 let ch='mj',hero=null,S=null,mode='menu',vMode='auto',rate=1,acc=0,ph=0,clock=0,cdT=0,lastCd='',prof=null,camS=null,dragY=0,dragP=0,dragT=0,frames=0,fTime=0,fN=0,fT=0,endT=0,shown={};
 const RN=[];
 const bibTex=t=>label(t,'#ffffff','#1f5fae',200,144,72);
-function setHero(){if(hero)scene.remove(hero.root);hero=makeHero(ch,bibTex(ch==='mj'?'8101':'5500'));scene.add(hero.root)}
+const MD={};
+function setHero(){if(hero)scene.remove(hero.root);const c=ch;hero=MD[c]||makeHero(c,bibTex('27'));scene.add(hero.root);
+  /* Blender 모델을 다 받으면 바꿔 끼운다. 못 받으면 코드 모델을 그대로 쓴다 */
+  if(!MD[c])loadHero(c).then(g=>{MD[c]=MD[c]||makeModel(g);if(ch===c&&hero!==MD[c])setHero()},e=>console.warn('model',e))}
 /* 실제 고도표에서 구간별 경사를 만든다 */
 const HILL=[];for(let k=0;k<5;k+=.1){const g=(elev(k+.1)-elev(k))/100*100;HILL.push([+k.toFixed(1),+(k+.1).toFixed(1),Math.round(g*10)/10])}
 function reset(){
@@ -120,7 +123,7 @@ function loop(t){
   draw(dt);
   fN++;fT+=raw;if(fT>2){const f=fN/fT;$('#fps').textContent=Math.round(f)+' fps';if(mode==='run'&&f<34&&q<QL.length-1&&!window.__fixQ)quality(q+1);fN=fT=0}
 }
-setHero();quality(0);
-window.__g3={get S(){return S},get mode(){return mode},get q(){return q},act,setV,begin,rd,cam,
+setHero();quality(0);loadHero('hy').catch(()=>{});
+window.__g3={get model(){return hero===MD[ch]},get S(){return S},get mode(){return mode},get q(){return q},act,setV,begin,rd,cam,
   jump(km,v){while(S.d<km*1000&&!S.over){S.ev.length=0;SIM.step(S)}if(v)setV(v);RN.forEach((r,i)=>{r.s=S.d*RS+(i-6)*2.6;});camS=null}};
 requestAnimationFrame(t=>{last=t;loop(t)});

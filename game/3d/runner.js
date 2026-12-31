@@ -70,7 +70,7 @@ export function poseRun(B,o){
     B['thigh'+S].rotation.x=-(th)*R;B['shin'+S].rotation.x=kn*R;B['foot'+S].rotation.x=(an+(th<0?0:0))*R;
     const a=-th*R,b=a+kn*R,c=b+an*R;
     /* 발꿈치와 발끝 중 더 낮은 쪽이 땅에 닿는 높이 */
-    const ay=-.03-.42*Math.cos(a)-.4*Math.cos(b);low=Math.min(low,ay-.076*Math.cos(c)-Math.max(-.07*Math.sin(c)*-1*-1,.185*Math.sin(c)));
+    const N=B.len||[.42,.4,.076],ay=-.03-N[0]*Math.cos(a)-N[1]*Math.cos(b);low=Math.min(low,ay-N[2]*Math.cos(c)-Math.max(-.07*Math.sin(c),.185*Math.sin(c)));
     const to=cyc(K.th,p+.5)*A;
     B['arm'+S].rotation.set(-(-24+.82*to)*R,0,s*(o.hy?15:9)*R);
     B['fore'+S].rotation.set(-(98-.32*to-14*o.tired)*R,0,-s*20*R);
@@ -88,7 +88,7 @@ export function poseCheer(B,t,k){
     const up=(k%3!==0||s>0)?1:0;
     B['arm'+S].rotation.set(up?-(150+16*Math.sin(t*7+k+s))*R:-.2,0,s*(up?.25:.12));B['fore'+S].rotation.set(up?-.35:-1.5,0,0);
   }
-  B.hips.position.y=.93+j*.07;B.hips.rotation.set(0,0,0);B.spine.rotation.set(0,Math.sin(t*2+k)*.12,0);B.head.rotation.set(0,Math.sin(t*1.3+k)*.3,0);
+  B.hips.position.y=(B.len?B.len[0]+B.len[1]+B.len[2]+.025:.93)+j*.07;B.hips.rotation.set(0,0,0);B.spine.rotation.set(0,Math.sin(t*2+k)*.12,0);B.head.rotation.set(0,Math.sin(t*1.3+k)*.3,0);
 }
 let grad;
 export function toonGrad(){if(grad)return grad;grad=new T.DataTexture(new Uint8Array([150,150,150,212,212,212,255,255,255]),3,1,T.RGBFormat);grad.minFilter=grad.magFilter=T.NearestFilter;grad.needsUpdate=true;return grad}
@@ -111,11 +111,41 @@ export function makeHero(ch,bib){
   if(hy)B.root.scale.set(1.04,1,1.04);
   return B;
 }
+/* Blender로 만든 모델(models/*.glb)을 이 게임의 뼈대에 연결한다. 만들 때의 기본 자세: 팔 28°, 다리 3.5° 벌림 */
+const HATCH=s=>{s.fragmentShader=s.fragmentShader.replace('#include <dithering_fragment>',`#include <dithering_fragment>
+  float lm=dot(outgoingLight,vec3(.333))/max(.04,dot(diffuseColor.rgb,vec3(.333)));
+  float hl=smoothstep(.55,.95,sin((gl_FragCoord.x+gl_FragCoord.y)*1.15));
+  gl_FragColor.rgb*=1.-.34*hl*(1.-smoothstep(.80,.86,lm))*step(.45,dot(diffuseColor.rgb,vec3(.333)));`)};
+const gl={};
+export function loadHero(ch){
+  return gl[ch]||(gl[ch]=Promise.all([new Promise((ok,no)=>new T.GLTFLoader().load('models/'+ch+'.glb?v=1',ok,null,no)),fetch('models/'+ch+'.json?v=1').then(r=>r.json())]).catch(e=>{gl[ch]=null;throw e}));
+}
+export function makeModel([g,{P,J}]){
+  const root=new T.Object3D(),B={root,len:[J.th,J.sh,P.footL[1]]},b=(n,p,x,y,z)=>{const o=new T.Bone();o.position.set(x,y,z);p.add(o);B[n]=o;return o},d=(a,c)=>P[a].map((v,i)=>v-P[c][i]);
+  b('hips',root,...P.hips);b('spine',B.hips,...d('spine','hips'));b('head',B.spine,...d('head','spine'));
+  for(const [S,s] of [['L',1],['R',-1]]){
+    b('arm'+S,B.spine,...d('arm'+S,'spine')).rotation.z=s*28*R;b('fore'+S,B['arm'+S],0,-J.ua,0);
+    b('thigh'+S,B.hips,...d('thigh'+S,'hips')).rotation.z=s*3.5*R;b('shin'+S,B['thigh'+S],0,-J.th,0);b('foot'+S,B['shin'+S],0,-J.sh,0).rotation.z=-s*3.5*R;
+  }
+  root.updateMatrixWorld(true);
+  const inv={};for(const n in B)if(B[n].isBone)inv[n]=B[n].matrixWorld.clone().invert();
+  const ms=[];g.scene.traverse(o=>{if(o.isSkinnedMesh)ms.push(o)});
+  const ink=new T.MeshBasicMaterial({color:0x14110f,side:T.BackSide,skinning:true});ink.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','vec3 transformed=position+normal*.0052;')};
+  B.lines=[];
+  for(const o of ms){
+    const c=o.material,n=c.name,m=new T.MeshToonMaterial({color:c.color.clone().convertLinearToSRGB(),map:c.map||null,gradientMap:toonGrad(),skinning:true});if(c.map)c.map.encoding=T.LinearEncoding;m.onBeforeCompile=HATCH;
+    const bs=o.skeleton.bones.map(q=>B[q.name]),sk=new T.Skeleton(bs,o.skeleton.bones.map(q=>inv[q.name]));
+    const add=(mt,sh)=>{const q=new T.SkinnedMesh(o.geometry,mt);q.frustumCulled=false;q.castShadow=sh;root.add(q);q.bind(sk,new T.Matrix4());return q};
+    add(m,true);if(!/^(ink|bib|face|acc|col)$/.test(n))B.lines.push(add(ink,false));
+  }
+  for(const S of ['L','R']){B['foot'+S].rotation.z=0}
+  return B;
+}
 /* 여러 명을 부품별 InstancedMesh로 한 번에 그린다 */
 export class Crowd{
   constructor(scene,n,outline){
     this.n=n;this.rigs=[];lo=true;this.P=parts(false);lo=false;this.M=[];this.O=[];const c=new T.Color(),ink=INK();
-    const TOP=['#e4572e','#2e86ab','#f3c13a','#5b8e55','#8d5fa8','#f1f1ee','#d94f70','#2b3a67','#3fb8a9'],HAIR=['#17130f','#2a211b','#3a2a1e'],SK=['#f0c19a','#e6ae83','#d99a6c'],SH=['#1a1c22','#2b3a67','#3a4558'],FT=['#ff6a2b','#3fc1ff','#f3f35a','#f05d8b','#ffffff'];
+    const TOP=['#e4572e','#2e86ab','#f3c13a','#5b8e55','#8d5fa8','#f1f1ee','#d94f70','#2b3a67','#3fb8a9'],HAIR=['#17130f','#2a211b','#3a2a1e'],SK=['#f7dcc2','#f3cfae','#ecc19a'],SH=['#1a1c22','#2b3a67','#3a4558'],FT=['#ff6a2b','#3fc1ff','#f3f35a','#f05d8b','#ffffff'];
     for(let i=0;i<n;i++){const B=makeRig();const s=.93+((i*37)%17)/17*.13;B.root.scale.setScalar(s);this.rigs.push(B)}
     const mat=new T.MeshToonMaterial({color:0xffffff,gradientMap:toonGrad()});
     for(const q of this.P){
