@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>춘천 3D 시험판 — 마라톤 완주 챌린지</title>
-<meta name="description" content="춘천마라톤 8~13km, 의암댐과 의암호 길을 뒤·옆·앞·위 시점으로 달리는 3D 시험판">
+<title>3D로 달리기 — 마라톤 완주 챌린지</title>
+<meta name="description" content="춘천 의암호와 한강 마포대교 5km를 뒤·옆·앞·위 시점으로 달리는 3D 시험판">
 <meta name="robots" content="noindex">
 <style>
 :root{--ac:#ff8a3d;--ac2:#ffb347;--ink:#1b0c02;--glass:rgba(22,32,54,.66);--glass2:rgba(22,32,54,.8);--line:rgba(255,255,255,.13);--sh:0 8px 22px rgba(12,22,44,.26);
@@ -93,10 +93,15 @@ body[data-q="2"] #gT,body[data-q="3"] #gT,body[data-q="2"] #gL,body[data-q="3"] 
 @media(max-height:700px) and (orientation:portrait){#start .card p:not(.hint){display:none}.hint br{display:none}.card{padding:14px 14px 12px}.go2{padding:8px}#msg{bottom:calc(var(--sb) + 176px)}}
 @media(orientation:landscape) and (max-height:520px){#top{max-width:430px}#mid{position:absolute;left:var(--sl);right:var(--sr);top:var(--st);max-width:none;margin:0}#msg{bottom:calc(var(--sb) + 44px)}#pad{grid-template-rows:repeat(3,44px)}#cd{font-size:96px}.ov{align-items:center;justify-content:flex-end}.card{width:min(440px,60%);max-height:calc(100vh - 16px);padding:12px 16px}#start .card p:not(.hint){display:none}.pick{margin:8px 0}.go1{height:48px}}
 @media(prefers-reduced-motion:reduce){.go1,#act button.go{animation:none!important}}
+#maps{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}#maps button{position:relative;overflow:hidden;padding:0 0 7px;text-align:left;background:rgba(255,255,255,.06);border-radius:18px;border:2px solid transparent;transition:border-color .2s,transform .12s}
+#maps button:active{transform:scale(.97)}#maps button.on{border-color:var(--ac);background:rgba(255,138,61,.14)}#maps img{display:block;width:100%;height:78px;object-fit:cover;margin-bottom:5px;background:#9cc4ea}#maps b,#maps span{display:block;padding:0 10px}#maps b{font-size:15.5px}#maps span{font-size:11.5px;color:#b4c2d9}
+#maps button.on::after{content:"✓";position:absolute;right:7px;top:7px;width:24px;height:24px;border-radius:50%;background:var(--ac);color:var(--ink);font-weight:900;font-size:14px;line-height:24px;text-align:center}
+body.ld #start .card{opacity:.6;pointer-events:none}#wd{display:inline-block;margin:7px auto 0;padding:4px 12px;border-radius:99px;background:rgba(58,130,200,.85);font-size:12.5px;font-weight:800}#wdw{text-align:center}
+@media(max-height:700px) and (orientation:portrait),(orientation:landscape) and (max-height:520px){#maps img{height:46px}#start h1{font-size:18px}#maps span,.pick span{display:none}#start .hint{display:none}#go{position:sticky;bottom:0;z-index:2}}
 /* 계정·상점. 상점 진열대(shop3d.js)가 rem을 쓰므로 원래 게임과 같은 기준 크기를 준다 */
 html{font-size:max(8px,min(.8333vw,1.4815vh))}@media(max-width:760px){html{font-size:max(9px,2.5vw)}}body{font-size:16px}
 #acc{display:flex;flex-wrap:wrap;gap:4px 12px;margin:10px 0 0;font-size:13px;color:#c3cfe3}#acc b{color:#fff}#acc .cn{margin-left:auto}#acc .cn b{color:var(--ac2)}
-button.go2{border:0;font-family:inherit;cursor:pointer}#shp{margin:8px 0}#eC{margin-top:10px!important;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.06)}#eC.ok{background:rgba(255,179,71,.16);color:#fff}#eC b{font-size:20px;color:var(--ac2)}#eC small{display:block;color:#c3cfe3;font-size:12.5px}
+button.go2{border:0;font-family:inherit;cursor:pointer}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}#go{margin-top:10px}#eC{margin-top:10px!important;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.06)}#eC.ok{background:rgba(255,179,71,.16);color:#fff}#eC b{font-size:20px;color:var(--ac2)}#eC small{display:block;color:#c3cfe3;font-size:12.5px}
 #shop3{position:fixed;inset:0;z-index:50;background:rgba(8,14,26,.72);display:flex;justify-content:center;--tx:#fff;--ok:#4ade80;--warn:#fbbf24}
 #shop3 .sh{width:min(760px,100%);height:100%;display:flex;flex-direction:column;background:#101a30;padding:var(--st) var(--sr) 0 var(--sl)}
 #shop3 header{display:flex;align-items:center;gap:12px;font-size:21px}#shop3 .coin{margin-left:auto;font-size:16px;font-weight:800;color:var(--ac2)}#shop3 header button{width:44px;height:44px;border-radius:14px;background:rgba(255,255,255,.1);color:#fff;font-size:17px;border:0}
@@ -109,19 +114,21 @@ button.go2{border:0;font-family:inherit;cursor:pointer}#shp{margin:8px 0}#eC{mar
  <div id="top" class="gl"><div id="nums"><div><b id="nD">0.00</b><small>km / 5</small></div><div><b id="nT">0:00</b><small>시간</small></div><div><b id="nP">-</b><small>페이스 /km</small></div><div><b id="nC">-</b><small>케이던스</small></div><div><b id="nG">0%</b><small>경사</small></div></div>
  <canvas id="prof"></canvas>
  <div id="bars"><label><span>⚡ 에너지</span><i><i id="bE"></i></i></label><label><span>💧 수분</span><i><i id="bW"></i></i></label><label><span>🔥 근육 부담</span><i><i id="bM"></i></i></label></div></div>
+ <div id="wdw"><span id="wd" class="hide">💨 맞바람</span></div>
  <div id="mid"><div id="lft"><button id="x" class="gl" aria-label="끝내기">✕</button><button id="spd" class="gl" aria-label="진행 배속">1×</button><div id="fps"></div></div>
  <div id="views" class="gl"><button id="vw" aria-label="시점 바꾸기">시점<b>자동</b></button></div></div>
  <div id="msg"></div><div id="cd"></div>
  <div id="pad"><button id="pu" class="gl">▲<br>빠르게</button><button id="pl" class="gl">◀<br>잔발</button><button id="pr" class="gl">▶<br>큰보폭</button><button id="pd" class="gl">▼<br>느리게</button></div>
  <div id="act"><button id="aW" class="dim">💧<br>물</button><button id="aG">⚡<br>젤 1</button></div>
 </div>
-<div class="ov" id="start"><div class="card"><h1>춘천 의암호 5km<em>3D 시험판</em></h1><p>춘천마라톤 8→13km 구간입니다. 의암댐을 건너 호수를 오른쪽에 두고 달립니다.</p>
+<div class="ov" id="start"><div class="card"><h1>어디를 달릴까요?<em>3D 시험판</em></h1>
+ <div id="maps"><button data-m="cc5"><img src="img/cc5.webp" alt="" width="320" height="180"><b>춘천 의암호</b><span>5km · 오르막 연습</span></button><button data-m="hr5"><img src="img/hr5.webp" alt="" width="320" height="180"><b>한강 다리</b><span>5km · 맞바람 연습</span></button></div><p id="mD"></p>
  <div class="pick"><button data-c="mj" class="on"><canvas width="100" height="100"></canvas><div><b>민재</b><span>빠르지만 부상 위험이 큼</span></div></button><button data-c="hy"><canvas width="100" height="100"></canvas><div><b>형님</b><span>느리지만 잘 다치지 않음</span></div></button></div>
  <div id="themes"><button data-t="autumn"><i></i>가을</button><button data-t="winter"><i></i>겨울</button><button data-t="spring"><i></i>봄</button></div>
- <div id="acc"></div><button class="go2 shp" id="shp">🛒 상점</button>
- <button class="go1" id="go" disabled>불러오는 중…</button><p class="hint">화면을 손가락으로 돌리면 어느 각도에서든 볼 수 있습니다.<br> 코인·신발·레벨은 원래 게임과 함께 씁니다.</p><a class="go2" href="../">원래 게임으로</a></div></div>
+ <div id="acc"></div>
+ <button class="go1" id="go" disabled>불러오는 중…</button><div class="two"><button class="go2 shp" id="shp">🛒 상점</button><a class="go2" href="../">원래 게임으로</a></div><p class="hint">달리는 중 화면을 밀면 시점이 돌아갑니다.</p></div></div>
 <div class="ov hide" id="end"><div class="card"><h1 id="eT"></h1><p id="eS"></p><p id="eC" role="status"></p><div class="res" id="eR"></div><button class="go1" id="again">다시 달리기</button><button class="go2 shp" id="shp2">🛒 상점</button><a class="go2" href="../">원래 게임으로</a></div></div>
 <script src="../shoes/lib/three.min.js"></script><script src="../shoes/lib/GLTFLoader.js"></script>
 <script src="../shoes/shop3d.js?v=6"></script>
-<script type="module" src="main.js?v=18"></script>
+<script type="module" src="main.js?v=19"></script>
 </body></html>

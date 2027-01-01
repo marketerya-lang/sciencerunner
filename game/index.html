@@ -2499,7 +2499,7 @@ function uiSync(){
 }
 function uiBuild(){
   const seg=MO.train?'train':'race';segLast[seg]=cfg.m;
-  $('#seg').innerHTML=[['train','🏃','sgT','sgTs'],['race','🏁','sgR','sgRs']].map(([k,i,a,b])=>`<button class="${k===seg?'on':''}" data-seg="${k}" aria-pressed="${k===seg}"><b>${i} ${tx(a)}</b><small>${tx(b)}</small></button>`).join('')+`<button type="button" class="cmpS" id="campBtn"><b>🗺️ ${tx('sgC')}</b><small>${tx('sgCs',campN(),CAMP.length)}</small></button>`;$('#seg').insertAdjacentHTML('beforeend','<button type="button" class="cmpS" id="seg3d"><b>🏔️ 3D로 달리기</b><small>춘천 의암호 5km · 시험판</small></button>');$('#seg3d').onclick=go3d;$('#campBtn').onclick=()=>openCamp();
+  $('#seg').innerHTML=[['train','🏃','sgT','sgTs'],['race','🏁','sgR','sgRs']].map(([k,i,a,b])=>`<button class="${k===seg?'on':''}" data-seg="${k}" aria-pressed="${k===seg}"><b>${i} ${tx(a)}</b><small>${tx(b)}</small></button>`).join('')+`<button type="button" class="cmpS" id="campBtn"><b>🗺️ ${tx('sgC')}</b><small>${tx('sgCs',campN(),CAMP.length)}</small></button>`;$('#seg').insertAdjacentHTML('beforeend','<button type="button" class="cmpS" id="seg3d"><b>🏔️ 3D로 달리기</b><small>춘천 의암호·한강 다리 5km · 시험판</small></button>');$('#seg3d').onclick=go3d;$('#campBtn').onclick=()=>openCamp();
   $('#seg').querySelectorAll('[data-seg]').forEach(b=>b.onclick=()=>{if(b.dataset.seg===seg)return;cfg.m=segLast[b.dataset.seg];applyCfg();buildStart()});
   $('#segTrain').classList.toggle('hide',seg!=='train');$('#segRace').classList.toggle('hide',seg!=='race');
   ($(SV.plan?'#planTop':'#planSlot')).appendChild($('#planBar'));

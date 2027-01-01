@@ -1,10 +1,10 @@
-/* 춘천 3D 시험판. 달리기 계산(페이스·에너지·수분·근육 부담)은 원래 게임의 sim.js를 그대로 쓴다 */
+/* 3D 시험판 (춘천 의암호·한강 다리). 달리기 계산(페이스·에너지·수분·근육 부담)은 원래 게임의 sim.js를 그대로 쓴다 */
 import SIM from '../sim.js';
-import {build,at,gy,lat,DAMS,elev,RS,VS,LAKE,label,FONT,THEMES,loadProps} from './world.js?v=6';
+import {build,at,gy,lat,DAMS,elev,RS,VS,LAKE,label,FONT,THEMES,loadProps,MAP,INFO} from './world.js?v=7';
 import {loadHero,makeModel,update as heroUpdate,setOutline,setBase} from './hero.js?v=3';setBase('models/',15);
 import {makeHero,Crowd,poseRun,poseCheer,poseIdle,poseReady,poseSip,blend,pinFeet,GAIT} from './runner.js?v=11';
 import {dress} from './gear.js?v=1';
-import {A,sync,start,practice,submit,shop,kit,gels,lv,setCh,why} from './account.js?v=1';
+import {A,sync,start,practice,submit,shop,kit,gels,lv,setCh,why} from './account.js?v=2';
 const T=window.THREE,$=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s),clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),PI=Math.PI;
 const ease=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)},mix=(a,b,t)=>a+(b-a)*t;
 const fmt=t=>{t=Math.max(0,Math.round(t));const h=t/3600|0,m=(t%3600)/60|0,s=String(t%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+s:m+':'+s};
@@ -69,17 +69,17 @@ function thumb(c){try{
 /* 고저·급수대·신발·레벨은 모두 계산 코드(sim.js의 cc5)와 서버가 준 값을 쓴다. 서버가 같은 값으로 다시 계산해 검증한다 */
 const WX={autumn:'cool',winter:'cold',spring:'mild'}[TK]||'cool';
 function reset(){
-  S=SIM.create((R0||(R0=practice(ch,WX))).cfg);acc=0;ph=0;shown={};endT=0;frames=0;fTime=0;lastStep=0;dVis=prevD=0;vC=0;stG=0;vS=0;runT=0;lastS=0;sipT=0;crK=0;
+  S=SIM.create((R0||(R0=practice(ch,WX,MAP))).cfg);acc=0;ph=0;shown={};endT=0;frames=0;fTime=0;lastStep=0;dVis=prevD=0;vC=0;stG=0;vS=0;runT=0;lastS=0;sipT=0;crK=0;
   RN.length=0;for(let i=0;i<NR;i++)RN.push({s:-1.5-((i/3)|0)*2.1+(i%2)*.7,off:[-.5,-1.9,-3.3][i%3]+((i*7)%5)*.1,v:.93+((i*5)%14)/14*.13,p:(i*.37)%1,st:0,dg:0,tg:0,k:1,stop:0,ls:0,c:2.1+((i*3)%7)*.05,cy:0});
   setHero();
 }
 /* ---------- 카메라 ---------- : yaw 0 = 앞에서, π/2 = 왼쪽 옆에서, π = 뒤에서 */
 const V={back:{y:PI-.12,d:4.5,h:1.82,f:60,a:5.2,t:1.32},side:{y:PI/2+.2,d:4.3,h:1.62,f:58,a:.05,t:.98},front:{y:.17,d:4.3,h:1.5,f:50,a:-.3,t:1.08},top:{y:PI-.55,d:21,h:19,f:50,a:6,t:0},
   menu:{y:.55,d:4.2,h:1.3,f:46,a:0,t:.62},count:{y:PI-.12,d:4.6,h:2.0,f:58,a:3.6,t:1.2},end:{y:.42,d:3.6,h:.98,f:48,a:0,t:1.42}};
-const MENU_S=1.52*1000*RS; /* 메뉴는 가로수 길에서 */
+const MENU_S=INFO.menu*1000*RS; /* 메뉴는 가로수 길에서 */
 /* 카메라가 나갈 수 있는 길 옆 한계: 댐 위와 도착지 울타리 구간, 그리고 호수 쪽은 길 폭 안, 그 밖의 산 쪽은 갓길까지 */
-const limL=s=>mix(5.4,mix(6.3,4.4,ease(5000*RS-54,5000*RS-45,s)),ease(DAMS+5,DAMS+16,s));
-const CUTS=[[0,'back'],[.3,'side'],[.62,'back'],[1.1,'front'],[1.4,'back'],[1.85,'top'],[2.15,'back'],[2.38,'side'],[2.68,'back'],[3.1,'side'],[3.45,'back'],[3.85,'front'],[4.15,'top'],[4.45,'back'],[4.8,'front']];
+const limL=s=>INFO.lim?mix(INFO.lim(s),4.4,ease(5000*RS-54,5000*RS-45,s)):mix(5.4,mix(6.3,4.4,ease(5000*RS-54,5000*RS-45,s)),ease(DAMS+5,DAMS+16,s));
+const CUTS=INFO.cuts;
 function view(){if(mode==='menu')return 'menu';if(mode==='count')return 'count';if(mode==='end')return 'end';if(vMode!=='auto')return vMode;let v='back';const km=S.d/1000;for(const c of CUTS)if(km>=c[0])v=c[1];return v}
 const tmp={},hp={},TV={},CV={y:0,d:0,h:0,f:0,a:0,t:0};let lastV='',camH=0,bobA=0,fovK=0,frT=null,frX=0,shX=0,frK=-1;
 /* 메뉴·결과 카드가 화면을 가릴 때 주인공이 남은 빈 곳 가운데에 오도록 시선을 옮긴다 */
@@ -296,15 +296,15 @@ function once(k,c,t){if(c&&!shown[k]){shown[k]=1;msg(t)}}
 const HC={};function put(id,v){if(HC[id]!==v){HC[id]=v;$(id).textContent=v}}
 function bar(e,v,bad){const k=e+'w',w=Math.round(clamp(v,2,100)),n=$(e);if(HC[k]!==w){HC[k]=w;n.style.width=w+'%'}if(HC[e]!==bad){HC[e]=bad;n.style.backgroundColor=bad>1?'#ff5f5f':bad>0?'#ffbe4a':'#5fd38a';n.classList.toggle('bad',bad>1)}}
 function hud(force){
-  const dv=SIM.derived(S);put('#nD',(Math.min(S.d,5000)/1000).toFixed(2));put('#nT',fmt(S.t));put('#nP',S.v>0?fmt(1000/S.v):'정지');put('#nC',Math.round(SIM.cadOf(S)));put('#nG',(S.grade>0?'+':'')+S.grade.toFixed(1)+'%');
+  const dv=SIM.derived(S);put('#nD',(Math.min(S.d,5000)/1000).toFixed(2));put('#nT',fmt(S.t));put('#nP',S.v>0?fmt(1000/S.v):'정지');put('#nC',Math.round(SIM.cadOf(S)));put('#nG',(S.grade>0?'+':'')+S.grade.toFixed(1)+'%');if(HC.wd!==S.wind){HC.wd=S.wind;$('#wd').classList.toggle('hide',!S.wind)}
   bar('#bE',S.store,S.store<25?2:S.store<50?1:0);bar('#bW',100-dv.def*25,dv.def>3?2:dv.def>1.5?1:0);bar('#bM',S.M,S.M>80?2:S.M>55?1:0);
   const z=SIM.zone(S)?'go':'dim',gl='⚡<br>젤 '+S.gels,gc=S.gels?'':'dim';if(HC.z!==z)$('#aW').className=HC.z=z;if(HC.gl!==gl)$('#aG').innerHTML=HC.gl=gl;if(HC.gc!==gc)$('#aG').className=HC.gc=gc;
   if(!force&&clock-prof<.2)return;
-  const c=$('#prof'),w=c.clientWidth*2,h=68;if(!w)return;prof=clock;if(c.width!==w){c.width=w;c.height=h}const g=c.getContext('2d'),py=k=>h-10-(elev(k)-70)/24*(h-24);
+  const c=$('#prof'),w=c.clientWidth*2,h=68;if(!w)return;prof=clock;if(c.width!==w){c.width=w;c.height=h}const g=c.getContext('2d'),py=k=>h-10-(elev(k)-INFO.lo)/(INFO.hi-INFO.lo)*(h-24);
   g.clearRect(0,0,w,h);const k0=clamp(S.d/5000,0,1),gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#ffb347');gr.addColorStop(1,'#ff7a3d');
   for(const [a,b,f] of [[0,1,'rgba(255,255,255,.2)'],[0,k0,gr]]){g.beginPath();g.moveTo(a*w+10,h);g.lineTo(a*w,h-6);for(let i=0;i<=60;i++){const t=a+(b-a)*i/60;g.lineTo(t*w,py(t*5))}g.lineTo(b*w,h-(b===1?6:0));g.lineTo(b*w-(b===1?10:0),h);g.fillStyle=f;g.fill()}
   /* 급수대 표시와 현재 위치 점 */
-  g.fillStyle='rgba(120,200,255,.95)';g.beginPath();g.arc(.5*w,py(2.5)-9,4,0,7);g.fill();
+  g.fillStyle='rgba(120,200,255,.95)';g.beginPath();g.arc(INFO.aid/5*w,py(INFO.aid)-9,4,0,7);g.fill();
   const px=clamp(k0*w,10,w-10),pY=py(k0*5);g.fillStyle='rgba(255,255,255,.3)';g.beginPath();g.arc(px,pY,10+Math.sin(clock*5)*1.5,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(px,pY,6.5,0,7);g.fill();
 }
 function tick(dt){
@@ -315,8 +315,7 @@ function tick(dt){
   else if(stG){vS=0;if(dT>=dVis){stG=0;dVis=dT}}
   else dVis=Math.max(dVis,dT-stLag());
   const km=S.d/1000;
-  once('a',km>.02,'의암댐을 건넙니다');once('h1',km>.27,'오르막 진입! 속도를 늦추고 잔발로');once('h2',km>.83,'오르막 끝. 호수 길을 따라 달립니다');once('h3',km>1.85,'완만한 오르막이 1km 이어집니다');
-  once('w',km>2.36,'급수대입니다. 💧 물을 누르세요');once('d',km>2.85,'내리막입니다. 과속하면 근육이 다칩니다');once('l',km>4.5,'마지막 500m!');once('m',S.M>75,'근육 부담이 높습니다! 속도를 늦추세요');
+  INFO.say.forEach(([k,t],i)=>once('s'+i,km>k,t));once('m',S.M>75,'근육 부담이 높습니다! 속도를 늦추세요');
   hud();if(S.over)finish();
 }
 function finish(){
@@ -343,13 +342,13 @@ const LVN=['입문','서브 4:30','서브 4','서브 3:30','싱글','서브 3'];
 function goLab(t){for(const [i,n] of [['#go','달리기 시작'],['#again','다시 달리기']]){const b=$(i);b.disabled=busy;b.textContent=busy?(t||'기록 확인 중…'):n}}
 function acct(){const v=A.sv;$('#acc').innerHTML='<span>🏃 <b>'+LVN[lv()]+'</b></span><span>👟 <b>'+SIM.SHOES[v.shoe].name+'</b></span><span>⚡ 젤 <b>'+gels()+'</b></span><span class="cn">🪙 <b>'+v.coins.toLocaleString()+'</b></span>';wearAll()}
 A.change=acct;
-async function launch(){if(busy||mode==='run'||mode==='count')return;busy=true;goLab('서버 연결 중…');R0=await start(ch,WX);busy=false;goLab();if(!R0)R0=practice(ch,WX);begin();
+async function launch(){if(busy||mode==='run'||mode==='count')return;busy=true;goLab('서버 연결 중…');R0=await start(ch,WX,MAP);busy=false;goLab();if(!R0)R0=practice(ch,WX,MAP);begin();
   msg((R0.run?'':'연결 안 됨: 연습으로 달립니다. ')+'목표 페이스 '+fmt(S.E.goal)+' /km')}
 function begin(){fpN=0;if(FP)FP.count=0;for(const k in HC)delete HC[k];reset();$('#start').classList.add('hide');$('#end').classList.add('hide');$('#hud').classList.remove('hide');hud(1);mode='count';cdT=3.2;lastCd='';boost=0;hG=0;hQ=0;hL=6;hA=-1;hC=-1;camS=null;qT=0;qStop=false}
 /* ---------- 조작 ---------- */
 const FAIL={u:'지금은 이 속도가 한계입니다',d:'더 늦출 수 없습니다',c:'케이던스 상한입니다',k:'보폭을 더 늘릴 수 없습니다'};
 function act(c){if(mode!=='run')return;
-  if(c==='w'&&!SIM.zone(S))return msg('급수대(2.5km)에서 마실 수 있습니다');if(c==='g'&&!S.gels)return msg('젤을 다 먹었습니다');
+  if(c==='w'&&!SIM.zone(S))return msg('급수대('+INFO.aid+'km)에서 마실 수 있습니다');if(c==='g'&&!S.gels)return msg('젤을 다 먹었습니다');
   const r=SIM.act(S,c);if(r&&c==='u'){boost=1;if(FXL){at(hp.s-.2,HOFF,tmp);dust(tmp,5,1.35)}}if(r&&(c==='w'||c==='g')){sipT=.9;sipC=c}
   if(r)msg({u:'스피드 업!',d:'속도 다운',c:'잔발로!',k:'보폭 크게!',w:'물 한 컵 💧',g:'에너지젤 섭취 ⚡'}[c]);else if(FAIL[c])msg(FAIL[c]);hud(1)}
 for(const [i,c] of [['#pu','u'],['#pd','d'],['#pl','c'],['#pr','k'],['#aW','w'],['#aG','g']])$(i).onclick=()=>act(c);
@@ -358,7 +357,11 @@ function setV(v){if(!VN[v])return;vMode=v;dragT=0;$('#vw b').textContent=VN[v];$
 $('#vw').onclick=()=>setV(VO[(VO.indexOf(vMode)+1)%VO.length]);
 $$('.pick button').forEach(b=>b.onclick=()=>{ch=b.dataset.c;$$('.pick button').forEach(x=>x.classList.toggle('on',x===b));setHero();setCh(ch)});
 $$('.pick button').forEach(x=>x.classList.toggle('on',x.dataset.c===ch));
-$$('#themes button').forEach(b=>{b.classList.toggle('on',b.dataset.t===TK);b.onclick=()=>{if(b.dataset.t!==TK)location.search='?t='+b.dataset.t+'&c='+ch+(EN?'&from=en':'')}});
+/* 맵·계절을 바꾸면 고른 값을 주소에 담아 다시 연다 */
+const go3=o=>{const p={m:MAP,t:TK,c:ch,...o};document.body.classList.add('ld');location.search='?m='+p.m+'&t='+p.t+'&c='+p.c+(EN?'&from=en':'')};
+$$('#maps button').forEach(b=>{const on=b.dataset.m===MAP,m=SIM.MODES[b.dataset.m];b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.onclick=()=>{if(!on)go3({m:b.dataset.m})}});
+$('#mD').textContent={cc5:'춘천마라톤 8→13km. 의암댐을 건너 호수를 끼고 달립니다. 초반 오르막에서 잔발로!',hr5:'JTBC 서울마라톤 7→12km. 여의도에서 마포대교를 건넙니다. 다리 위 맞바람에서 힘 조절!'}[MAP];
+$$('#themes button').forEach(b=>{b.classList.toggle('on',b.dataset.t===TK);b.onclick=()=>{if(b.dataset.t!==TK)go3({t:b.dataset.t})}});
 $('#go').onclick=$('#again').onclick=launch;$('#shp').onclick=$('#shp2').onclick=()=>shop(acct);$('#spd').onclick=()=>{rate=rate===1?2:1;$('#spd').textContent=rate+'×'};
 $('#x').onclick=()=>{mode='menu';S=null;R0=null;$('#hud').classList.add('hide');$('#start').classList.remove('hide');$('#cd').textContent=''};
 /* 글자가 아니라 자판 위치로 받는다 (한글 입력 상태·Caps Lock에서도 된다) */
@@ -388,7 +391,7 @@ setHero();quality(0);
 /* 영어판에서 왔으면 영어판으로 돌아간다 */
 if(EN)$$('a.go2').forEach(a=>a.href='../en/');
 goLab();acct();sync();
-window.__g3={TK,dress,MD,launch,A,get model(){return hero===MD[ch]},get hero(){return hero},poseRun,get S(){return S},get mode(){return mode},get q(){return q},act,setV,begin,rd,cam,scene,quality,fx:{part,conf,blob,sun,PD},
+window.__g3={TK,MAP,dress,MD,launch,A,get model(){return hero===MD[ch]},get hero(){return hero},poseRun,get S(){return S},get mode(){return mode},get q(){return q},act,setV,begin,rd,cam,scene,quality,fx:{part,conf,blob,sun,PD},
   jump(km,v){while(S.d<km*1000&&!S.over){S.ev.length=0;SIM.step(S)}if(v)setV(v);dVis=prevD=S.d;acc=0;stG=0;vS=0;runT=stT=99;hG=S.grade;hA=-1;hC=-1;RN.forEach((r,i)=>{r.s=S.d*RS+(i-6)*2.6;r.dg=r.tg=0;r.ls=r.s});camS=null},get dVis(){return dVis},RN,
   /* 시험용: window.__hold=1 로 멈춘 뒤 frame(dt)로 한 장씩 넘긴다 */
   frame:dt=>oneFrame(dt,dt),at,get hp(){return hp},HOFF,RS,TS,GAIT,crowd,get ph(){return ph},get rate(){return rate},set rate(v){rate=v}};
