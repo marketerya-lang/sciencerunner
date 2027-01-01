@@ -5,6 +5,7 @@ import {loadHero,makeModel,update as heroUpdate,setOutline,setBase} from './hero
 import {makeHero,Crowd,poseRun,poseCheer,poseIdle,poseReady,poseSip,blend,pinFeet,GAIT} from './runner.js?v=11';
 import {dress} from './gear.js?v=1';
 import {snd,step as sndStep,breath,sndTick,wire,SN} from './sound.js?v=2';
+import {plan,strideOf,feedOf} from './guide.js?v=1';
 import {A,sync,start,practice,submit,shop,kit,gels,lv,setCh,why} from './account.js?v=4';
 const T=window.THREE,$=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s),clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),PI=Math.PI;
 const ease=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)},mix=(a,b,t)=>a+(b-a)*t;
@@ -296,10 +297,29 @@ function once(k,c,t){if(c&&!shown[k]){shown[k]=1;msg(t)}}
 /* 숫자는 바뀔 때만 쓰고, 고도 그림은 1초에 몇 번만 다시 그린다 */
 const HC={};function put(id,v){if(HC[id]!==v){HC[id]=v;$(id).textContent=v}}
 function bar(e,v,bad){const k=e+'w',w=Math.round(clamp(v,2,100)),n=$(e);if(HC[k]!==w){HC[k]=w;n.style.width=w+'%'}if(HC[e]!==bad){HC[e]=bad;n.style.backgroundColor=bad>1?'#ff5f5f':bad>0?'#ffbe4a':'#5fd38a';n.classList.toggle('bad',bad>1)}}
+/* ---------- 가이드 ---------- */
+const GD={t:0,at:-99,s:0,sAt:0,ok:0,n:0};
+function guideReset(){GD.at=-99;GD.job=null;GD.t=0;GD.ok=GD.n=0;for(const k of ['#pu','#pd','#pl','#pr','#aW','#aG'])$(k).classList.remove('tip')}
+function guide(){
+  /* 속도는 화면 3초마다, 또는 조작한 뒤에 다시 계산한다. 한 칸(5초) 차이는 바꾸지 않아 숫자가 흔들리지 않는다 */
+  if(!GD.job&&clock-GD.at>3){GD.at=clock;GD.job=plan(S)}
+  if(GD.job){const j=GD.job.next();if(j.done){const p=j.value;GD.job=null;if(!GD.t||Math.abs(p-GD.t)>5||p>S.target&&S.M>60)GD.t=p}}
+  if(!GD.t)return;
+  const dp=Math.round((GD.t-S.target)/5),np=Math.abs(dp)<2?0:dp,st=strideOf(S,1),ns=Math.round((st-S.stride)/2),[fc,ft]=feedOf(S);
+  GD.n++;if(!np&&!ns)GD.ok++;
+  const set=(id,bad,a,b)=>{const k=id+bad+a+b;if(HC[id]===k)return;HC[id]=k;const e=$(id);e.className=bad?'do':'';e.innerHTML='<small>'+a+'</small><b>'+b+'</b>'};
+  const pace=S.v>0?fmt(Math.round(1000/S.v*(np?GD.t/S.target:1)/5)*5):'-';
+  set('#g1',!!np,'속도 '+pace,np?(np<0?'▲ 빠르게 ':'▼ 느리게 ')+Math.abs(np)+'번':'✓ 유지');
+  set('#g2',!!ns,'보폭 '+st+'cm',ns?(ns<0?'◀ 잔발 ':'▶ 큰보폭 ')+Math.abs(ns)+'번':'✓ 유지');
+  set('#g3',!!fc,'보급',fc?(fc==='w'?'💧 ':'⚡ ')+ft:'✓ '+ft);
+  /* 한 번에 하나만: 지금 눌러야 할 버튼이 빛난다 */
+  const tip=np>0?'#pd':fc?(fc==='w'?'#aW':'#aG'):np<0?'#pu':ns?(ns<0?'#pl':'#pr'):'';
+  if(HC.tip!==tip){if(HC.tip)$(HC.tip).classList.remove('tip');HC.tip=tip;if(tip)$(tip).classList.add('tip')}
+}
 function hud(force){
   const dv=SIM.derived(S);put('#nD',(Math.min(S.d,5000)/1000).toFixed(2));put('#nT',fmt(S.t));put('#nP',S.v>0?fmt(1000/S.v):'정지');put('#nC',Math.round(SIM.cadOf(S)));put('#nG',(S.grade>0?'+':'')+S.grade.toFixed(1)+'%');if(HC.wd!==S.wind){HC.wd=S.wind;$('#wd').classList.toggle('hide',!S.wind)}
   bar('#bE',S.store,S.store<25?2:S.store<50?1:0);bar('#bW',100-dv.def*25,dv.def>3?2:dv.def>1.5?1:0);bar('#bM',S.M,S.M>80?2:S.M>55?1:0);
-  const z=SIM.zone(S)?'go':'dim',gl='⚡<br>젤 '+S.gels,gc=S.gels?'':'dim';if(HC.z!==z)$('#aW').className=HC.z=z;if(HC.gl!==gl)$('#aG').innerHTML=HC.gl=gl;if(HC.gc!==gc)$('#aG').className=HC.gc=gc;
+  const zn=SIM.zone(S),z=zn?'go':S.sip?'':'dim',wl='💧<br>'+(zn?'급수대':'물 '+S.sip),gl='⚡<br>젤 '+S.gels,gc=S.gels?'':'dim';if(HC.z!==z){HC.z=z;$('#aW').className=z;if(HC.tip==='#aW')$('#aW').classList.add('tip')}if(HC.wl!==wl)$('#aW').innerHTML=HC.wl=wl;guide();if(HC.gl!==gl)$('#aG').innerHTML=HC.gl=gl;if(HC.gc!==gc){HC.gc=gc;$('#aG').className=gc;if(HC.tip==='#aG')$('#aG').classList.add('tip')}
   if(!force&&clock-prof<.2)return;
   const c=$('#prof'),w=c.clientWidth*2,h=68;if(!w)return;prof=clock;if(c.width!==w){c.width=w;c.height=h}const g=c.getContext('2d'),py=k=>h-10-(elev(k)-INFO.lo)/(INFO.hi-INFO.lo)*(h-24);
   g.clearRect(0,0,w,h);const k0=clamp(S.d/5000,0,1),gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#ffb347');gr.addColorStop(1,'#ff7a3d');
@@ -323,7 +343,7 @@ function tick(dt){
   else dVis=Math.max(dVis,dT-stLag());
   const km=S.d/1000;
   if(!shown.z&&SIM.zone(S)){shown.z=1;snd('aid')}{const k=Math.floor(km);if(k>0&&k<5&&!shown['k'+k]){shown['k'+k]=1;snd('km')}}if(S.wind&&!shown.wd){shown.wd=1;snd('bridge')}if(km>4.5&&!shown.l5){shown.l5=1;snd('last')}
-  INFO.say.forEach(([k,t],i)=>once('s'+i,km>k,t));once('m',S.M>75,'근육 부담이 높습니다! 속도를 늦추세요');
+  once('gd',km>.02,'주황색으로 빛나는 버튼이 가이드입니다');INFO.say.forEach(([k,t],i)=>once('s'+i,km>k,t));once('m',S.M>75,'근육 부담이 높습니다! 속도를 늦추세요');
   hud();if(S.over)finish();
 }
 function finish(){
@@ -337,7 +357,7 @@ function finish(){
   $('#eT').textContent=ok?'완주했습니다!':S.end==='injury'?'부상으로 멈췄습니다':'완주하지 못했습니다';
   $('#eS').textContent=ok?(S.maxM>80?'완주했지만 근육 부담이 컸습니다. 오르막과 내리막에서 속도를 조금 늦춰 보세요.':'페이스를 잘 지켰습니다.'):'속도를 무리하게 올리면 근육 부담이 쌓입니다. 목표 페이스로 다시 달려 보세요.';
   const L=SIM.result(S);reward(ok);
-  $('#eR').innerHTML=[['기록',ok?fmt(S.T):(S.d/1000).toFixed(2)+' km'],['평균 페이스',fmt(S.t/Math.min(5,S.d/1000))+' /km'],['최대 근육 부담',Math.round(S.maxM)+' / 100'],['달리기 점검',ok?L.score+' / '+L.n+' 통과':'-'],['화면 속도',n.toFixed(0)+' fps · 화질 '+['최상','상','중','하'][q]]].map(r=>`<div><small>${r[0]}</small><b>${r[1]}</b></div>`).join('');
+  $('#eR').innerHTML=[['기록',ok?fmt(S.T):(S.d/1000).toFixed(2)+' km'],['평균 페이스',fmt(S.t/Math.min(5,S.d/1000))+' /km'],['최대 근육 부담',Math.round(S.maxM)+' / 100'],['달리기 점검',ok?L.score+' / '+L.n+' 통과':'-'],['가이드 지킨 비율',Math.round(100*GD.ok/Math.max(1,GD.n))+'%'],['화면 속도',n.toFixed(0)+' fps · 화질 '+['최상','상','중','하'][q]]].map(r=>`<div><small>${r[0]}</small><b>${r[1]}</b></div>`).join('');
   setTimeout(()=>{if(mode==='end'){$('#end').classList.remove('hide');frK=-1}},ok?3200:1600);
 }
 /* 완주·중단 기록을 서버에 보내 코인을 받는다 */
@@ -352,13 +372,13 @@ function acct(){const v=A.sv;$('#acc').innerHTML='<span>🏃 <b>'+LVN[lv()]+'</b
 A.change=acct;
 async function launch(){if(busy||mode==='run'||mode==='count')return;busy=true;goLab('서버 연결 중…');R0=await start(ch,WX,MAP);busy=false;goLab();if(!R0)R0=practice(ch,WX,MAP);begin();
   msg((R0.run?'':'연결 안 됨: 연습으로 달립니다. ')+'목표 페이스 '+fmt(S.E.goal)+' /km')}
-function begin(){fpN=0;if(FP)FP.count=0;for(const k in HC)delete HC[k];reset();$('#start').classList.add('hide');$('#end').classList.add('hide');$('#hud').classList.remove('hide');hud(1);mode='count';cdT=3.2;lastCd='';boost=0;hG=0;hQ=0;hL=6;hA=-1;hC=-1;camS=null;qT=0;qStop=false}
+function begin(){fpN=0;if(FP)FP.count=0;guideReset();for(const k in HC)delete HC[k];reset();$('#start').classList.add('hide');$('#end').classList.add('hide');$('#hud').classList.remove('hide');hud(1);mode='count';cdT=3.2;lastCd='';boost=0;hG=0;hQ=0;hL=6;hA=-1;hC=-1;camS=null;qT=0;qStop=false}
 /* ---------- 조작 ---------- */
 const FAIL={u:'지금은 이 속도가 한계입니다',d:'더 늦출 수 없습니다',c:'케이던스 상한입니다',k:'보폭을 더 늘릴 수 없습니다'};
 function act(c){if(mode!=='run')return;
-  if(c==='w'&&!SIM.zone(S)||c==='g'&&!S.gels)snd('no');if(c==='w'&&!SIM.zone(S))return msg('급수대('+INFO.aid+'km)에서 마실 수 있습니다');if(c==='g'&&!S.gels)return msg('젤을 다 먹었습니다');
-  const r=SIM.act(S,c);snd(r?c:'no');if(r&&c==='u'){boost=1;if(FXL){at(hp.s-.2,HOFF,tmp);dust(tmp,5,1.35)}}if(r&&(c==='w'||c==='g')){sipT=.9;sipC=c}
-  if(r)msg({u:'스피드 업!',d:'속도 다운',c:'잔발로!',k:'보폭 크게!',w:'물 한 컵 💧',g:'에너지젤 섭취 ⚡'}[c]);else if(FAIL[c])msg(FAIL[c]);hud(1)}
+  const nw=c==='w'&&!SIM.zone(S)&&!S.sip;if(nw||c==='g'&&!S.gels)snd('no');if(nw)return msg('물통이 비었습니다. 급수대는 '+INFO.aid+'km');if(c==='g'&&!S.gels)return msg('젤을 다 먹었습니다');
+  const r=SIM.act(S,c);snd(r?c:'no');GD.at=Math.min(GD.at,clock-2.4);if(r&&c==='u'){boost=1;if(FXL){at(hp.s-.2,HOFF,tmp);dust(tmp,5,1.35)}}if(r&&(c==='w'||c==='g')){sipT=.9;sipC=c}
+  if(r)msg({u:'스피드 업!',d:'속도 다운',c:'잔발로!',k:'보폭 크게!',w:SIM.zone(S)?'물 한 컵 💧':'물 한 모금 💧',g:'에너지젤 섭취 ⚡'}[c]);else if(FAIL[c])msg(FAIL[c]);hud(1)}
 for(const [i,c] of [['#pu','u'],['#pd','d'],['#pl','c'],['#pr','k'],['#aW','w'],['#aG','g']])$(i).onclick=()=>act(c);
 const VN={auto:'자동',back:'뒤',side:'옆',front:'앞',top:'위'},VO=Object.keys(VN);
 function setV(v){if(!VN[v])return;vMode=v;dragT=0;$('#vw b').textContent=VN[v];$('#vw').classList.toggle('on',v!=='auto')}
@@ -399,7 +419,7 @@ setHero();quality(0);
 /* 영어판에서 왔으면 영어판으로 돌아간다 */
 if(EN)$$('a.go2').forEach(a=>a.href='../en/');
 goLab();acct();sync();SN.map=MAP;wire();
-window.__g3={TK,MAP,SN,SO,dress,MD,launch,A,get model(){return hero===MD[ch]},get hero(){return hero},poseRun,get S(){return S},get mode(){return mode},get q(){return q},act,setV,begin,rd,cam,scene,quality,fx:{part,conf,blob,sun,PD},
+window.__g3={GD,act,TK,MAP,SN,SO,dress,MD,launch,A,get model(){return hero===MD[ch]},get hero(){return hero},poseRun,get S(){return S},get mode(){return mode},get q(){return q},act,setV,begin,rd,cam,scene,quality,fx:{part,conf,blob,sun,PD},
   jump(km,v){while(S.d<km*1000&&!S.over){S.ev.length=0;SIM.step(S)}if(v)setV(v);dVis=prevD=S.d;acc=0;stG=0;vS=0;runT=stT=99;hG=S.grade;hA=-1;hC=-1;RN.forEach((r,i)=>{r.s=S.d*RS+(i-6)*2.6;r.dg=r.tg=0;r.ls=r.s});camS=null},get dVis(){return dVis},RN,
   /* 시험용: window.__hold=1 로 멈춘 뒤 frame(dt)로 한 장씩 넘긴다 */
   frame:dt=>oneFrame(dt,dt),at,get hp(){return hp},HOFF,RS,TS,GAIT,crowd,get ph(){return ph},get rate(){return rate},set rate(v){rate=v}};
