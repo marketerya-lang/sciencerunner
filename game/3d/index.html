@@ -39,6 +39,7 @@ body[data-q="2"] #gT,body[data-q="3"] #gT,body[data-q="2"] #gL,body[data-q="3"] 
 #x:active,#spd:active,#views button:active{transform:scale(.92)}
 #fps{font-size:10px;opacity:.6;text-shadow:0 1px 2px rgba(0,0,0,.6);padding-left:6px}
 .card h1 .sndB{float:right;width:44px;height:44px;margin:-8px -4px -8px 0;border-radius:14px;background:rgba(255,255,255,.08);font-size:18px}
+.stip{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:60;padding:11px 18px;border-radius:999px;background:rgba(15,23,42,.92);color:#fff;font-weight:800;font-size:15px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s}.stip.on{opacity:1}
 #views .sndB{margin-top:7px;font-size:17px;border-radius:50%}
 #views button{width:44px;height:44px;border-radius:50%;display:block;font-size:9.5px;font-weight:700;line-height:1.15;color:#c9d4e8;transition:background-color .2s,color .2s,transform .12s}
 #views button b{display:block;font-size:14px;font-weight:800;color:#fff}
@@ -131,5 +132,5 @@ button.go2{border:0;font-family:inherit;cursor:pointer}.two{display:grid;grid-te
 <div class="ov hide" id="end"><div class="card"><h1 id="eT"></h1><p id="eS"></p><p id="eC" role="status"></p><div class="res" id="eR"></div><button class="go1" id="again">다시 달리기</button><button class="go2 shp" id="shp2">🛒 상점</button><a class="go2" href="../">원래 게임으로</a></div></div>
 <script src="../shoes/lib/three.min.js"></script><script src="../shoes/lib/GLTFLoader.js"></script>
 <script src="../shoes/shop3d.js?v=6"></script>
-<script type="module" src="main.js?v=20"></script>
+<script type="module" src="main.js?v=21"></script>
 </body></html>

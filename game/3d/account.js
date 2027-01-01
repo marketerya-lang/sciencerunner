@@ -1,6 +1,6 @@
 /* 원래 게임과 같은 계정(코인·장비·레벨)을 쓴다. 같은 주소의 저장 공간과 같은 서버를 함께 쓰고, 코인과 장비는 서버가 정한다 */
 import SIM from '../sim.js';
-import {snd} from './sound.js?v=1';
+import {snd} from './sound.js?v=2';
 const {SHOES,GELS,KITS,BELT,RPG}=SIM,KEY='marathon_challenge_save_v1',URL_='https://zytqrlbuhxnjdduqpstr.supabase.co/functions/v1/marathon';
 export const A={sv:null,on:false,dead:false,change:()=>{},open:false};
 /* 원래 게임이 다른 탭에서 저장했을 수 있으므로 쓰기 전에 늘 새로 읽는다 */

@@ -4,8 +4,8 @@ import {build,at,gy,lat,DAMS,elev,RS,VS,LAKE,label,FONT,THEMES,loadProps,MAP,INF
 import {loadHero,makeModel,update as heroUpdate,setOutline,setBase} from './hero.js?v=3';setBase('models/',15);
 import {makeHero,Crowd,poseRun,poseCheer,poseIdle,poseReady,poseSip,blend,pinFeet,GAIT} from './runner.js?v=11';
 import {dress} from './gear.js?v=1';
-import {snd,step as sndStep,breath,sndTick,wire,SN} from './sound.js?v=1';
-import {A,sync,start,practice,submit,shop,kit,gels,lv,setCh,why} from './account.js?v=3';
+import {snd,step as sndStep,breath,sndTick,wire,SN} from './sound.js?v=2';
+import {A,sync,start,practice,submit,shop,kit,gels,lv,setCh,why} from './account.js?v=4';
 const T=window.THREE,$=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s),clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),PI=Math.PI;
 const ease=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)},mix=(a,b,t)=>a+(b-a)*t;
 const fmt=t=>{t=Math.max(0,Math.round(t));const h=t/3600|0,m=(t%3600)/60|0,s=String(t%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+s:m+':'+s};
@@ -312,7 +312,7 @@ function hud(force){
 /* 발소리는 발이 땅에 닿을 때, 호흡은 두 걸음마다 들숨·날숨으로 */
 function footSnd(st){const e=clamp((S.E.goal/S.target-.9)*2.2,0,.6)+clamp((S.M-30)/90,0,.6)+(S.grade>0?S.grade*.06:0);sndStep(st%2===0,clamp(S.v/5+boost*.3,0,1),!!TH.snow,ch==='hy');if(st%4===0)breath(0,Math.min(1,.15+e));else if(st%4===2)breath(1,Math.min(1,.15+e))}
 const SO={};function ambience(dt){const s=hp.s||0,run=mode==='run';let c=0;for(const p of W.spec){const d=Math.abs(p[0]-s);if(d<34)c+=(1-d/34)*.16}
-  SO.run=run;SO.v=S&&run?S.v:0;SO.wind=run&&S.wind?1:0;SO.crowd=mode==='end'&&S.end==='finish'?.8:Math.min(1,c);const w=INFO.water(s);SO.water=w;SO.city=INFO.city*(1-w*.6);SO.birds=TH.snow?.12:INFO.city?.25:.75;SO.hb=run&&S.M>75;
+  SO.run=run;SO.mus=run?(S.d>4500?3:2):mode==='menu'?1:mode==='end'&&endT>5?1:0;SO.v=S&&run?S.v:0;SO.wind=run&&S.wind?1:0;SO.crowd=mode==='end'&&S.end==='finish'?.8:Math.min(1,c);const w=INFO.water(s);SO.water=w;SO.city=INFO.city*(1-w*.6);SO.birds=TH.snow?.12:INFO.city?.25:.75;SO.hb=run&&S.M>75;
   let f=0;if(run)for(const r of RN)if(Math.abs(r.s-s)<9)f+=.16;SO.feet=Math.min(1,f);sndTick(SO,dt)}
 function tick(dt){
   acc+=dt*rate*TS;while(acc>=1&&!S.over){acc--;prevD=S.d;S.ev.length=0;SIM.step(S)}
@@ -398,7 +398,7 @@ setHero();quality(0);
 {const o=ch==='hy'?'mj':'hy';loadHero(o).then(g=>model(o,g)).catch(()=>{})}
 /* 영어판에서 왔으면 영어판으로 돌아간다 */
 if(EN)$$('a.go2').forEach(a=>a.href='../en/');
-goLab();acct();sync();wire();
+goLab();acct();sync();SN.map=MAP;wire();
 window.__g3={TK,MAP,SN,SO,dress,MD,launch,A,get model(){return hero===MD[ch]},get hero(){return hero},poseRun,get S(){return S},get mode(){return mode},get q(){return q},act,setV,begin,rd,cam,scene,quality,fx:{part,conf,blob,sun,PD},
   jump(km,v){while(S.d<km*1000&&!S.over){S.ev.length=0;SIM.step(S)}if(v)setV(v);dVis=prevD=S.d;acc=0;stG=0;vS=0;runT=stT=99;hG=S.grade;hA=-1;hC=-1;RN.forEach((r,i)=>{r.s=S.d*RS+(i-6)*2.6;r.dg=r.tg=0;r.ls=r.s});camS=null},get dVis(){return dVis},RN,
   /* 시험용: window.__hold=1 로 멈춘 뒤 frame(dt)로 한 장씩 넘긴다 */

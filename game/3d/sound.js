@@ -1,7 +1,9 @@
 /* 3D 달리기 소리. 음원 파일 없이 브라우저에서 합성한다. 켜고 끄기는 원래 게임과 같은 저장값(marathon_snd)을 함께 쓴다.
    짧은 효과음은 snd('이름'), 계속 흐르는 소리(바람·물가·도시·관중)는 매 화면 sndTick(상태)으로 크기만 바꾼다 */
-const KEY='marathon_snd',R=Math.random;
-export const SN={on:(()=>{try{return localStorage.getItem(KEY)!=='0'}catch(e){return true}})(),c:null,out:null,lp:{},nb:null};
+import {MU,musInit,musMode} from './music.js?v=2';
+const KEY='marathon_snd',KM='marathon_mus3',R=Math.random;
+export const SN={on:(()=>{try{return localStorage.getItem(KEY)!=='0'}catch(e){return true}})(),c:null,out:null,lp:{},nb:null,map:'cc5',MU};
+try{MU.on=localStorage.getItem(KM)!=='0'}catch(e){}
 let t0=0,bird=0,clap=0,beat=0;
 /* 소리 길을 만든다. 시험할 때는 OfflineAudioContext를 넣을 수 있다 */
 export function setup(c){SN.c=c;const o=SN.out=c.createGain(),k=c.createDynamicsCompressor();o.gain.value=1.5;k.threshold.value=-12;k.ratio.value=6;k.attack.value=.002;o.connect(k);
@@ -12,7 +14,7 @@ export function setup(c){SN.c=c;const o=SN.out=c.createGain(),k=c.createDynamics
   const m=2000;for(let i=0;i<m;i++)a[n-m+i]=a[n-m+i]*(1-i/m)+(R()*2-1)*(i/m);
   const loop=(type,f,q,lfo,dep)=>{const s=c.createBufferSource(),w=c.createBiquadFilter(),g=c.createGain(),h=c.createGain();s.buffer=b;s.loop=true;s.playbackRate.value=.9+R()*.2;w.type=type;w.frequency.value=f;w.Q.value=q;g.gain.value=0;h.gain.value=1-dep;
     const l=c.createOscillator(),d=c.createGain();l.frequency.value=lfo;d.gain.value=dep;l.connect(d);d.connect(h.gain);s.connect(w);w.connect(h);h.connect(g);g.connect(o);s.start();l.start();return {g:g.gain,f:w.frequency}};
-  SN.lp={wind:loop('bandpass',420,.7,.23,.45),gust:loop('bandpass',900,1.4,.61,.5),water:loop('bandpass',700,.9,.31,.6),city:loop('lowpass',170,.4,.11,.2),crowd:loop('bandpass',1250,.7,1.7,.22),feet:loop('bandpass',240,1.1,5.4,.5)}}
+  SN.lp={wind:loop('bandpass',420,.7,.23,.45),gust:loop('bandpass',900,1.4,.61,.5),water:loop('bandpass',700,.9,.31,.6),city:loop('lowpass',170,.4,.11,.2),crowd:loop('bandpass',1250,.7,1.7,.22),feet:loop('bandpass',240,1.1,5.4,.5)};musInit(c,o,b,SN.map)}
 function init(){if(!SN.on)return null;if(!SN.c){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;try{setup(new AC())}catch(e){SN.c=null;return null}}
   if(SN.c.state==='suspended'&&!document.hidden&&SN.c.resume)SN.c.resume();return SN.c}
 /* 재료: 음(tone)과 걸러 낸 잡음(hiss) */
@@ -56,15 +58,18 @@ export function step(left,hv,snow,heavy){const c=init();if(!c)return;const t=c.c
 /* 호흡: 힘들수록(0~1) 크고 거칠다 */
 export function breath(out,e){const c=init();if(!c||e<.08)return;const t=c.currentTime+.01;hiss(t,out?.34:.27,(out?.15:.085)*e,{f:out?820:1500,to:out?520:2100,q:1.5,at:out?.05:.11})}
 /* o = {run, wind:맞바람 0~1, water, city, crowd, feet: 가까운 정도 0~1, birds, v: 빠르기 m/s, hb: 심장 박동} */
-export function sndTick(o,dt){if(!SN.on||!SN.c||SN.c.state!=='running')return;t0+=dt;if(t0>.1){t0=0;const t=SN.c.currentTime,s=(l,v)=>SN.lp[l].g.setTargetAtTime(v,t,.35),sp=Math.min(1,o.v/5);
+export function sndTick(o,dt){if(!SN.on||!SN.c||SN.c.state!=='running')return;t0+=dt;if(t0>.1){t0=0;musMode(o.mus,o.wind);const t=SN.c.currentTime,s=(l,v)=>SN.lp[l].g.setTargetAtTime(v,t,.35),sp=Math.min(1,o.v/5);
     s('wind',.025+.07*sp*(o.run?1:0)+.2*o.wind);s('gust',.16*o.wind);SN.lp.wind.f.setTargetAtTime(330+190*sp+230*o.wind,t,.6);s('water',.11*o.water);s('city',.3*o.city);s('crowd',.2*o.crowd);s('feet',.11*o.feet)}
   if((bird-=dt)<0){bird=1.6+R()*5;if(o.birds>R())snd('bird')}
   if((clap-=dt)<0){clap=.16+R()*.2;if(o.crowd>.12)claps(SN.c.currentTime,1+(R()*3|0),.13*o.crowd)}
   if(o.hb&&(beat-=dt)<0){beat=.85;snd('hb')}}
-export function setSnd(on){SN.on=on;try{localStorage.setItem(KEY,on?'1':'0')}catch(e){}if(on){init();snd('ui')}else if(SN.c)SN.c.suspend();paintB()}
-function paintB(){document.querySelectorAll('.sndB').forEach(b=>{b.textContent=SN.on?'🔊':'🔇';b.setAttribute('aria-pressed',SN.on);b.setAttribute('aria-label',SN.on?'소리 끄기':'소리 켜기')})}
+/* 소리 버튼: 음악+효과음 → 효과음만 → 끔 */
+export function setSnd(on,mus){SN.on=on;MU.on=mus;try{localStorage.setItem(KEY,on?'1':'0');localStorage.setItem(KM,mus?'1':'0')}catch(e){}if(on){init();snd('ui')}else if(SN.c)SN.c.suspend();paintB();tip(!on?'🔇 소리 끔':mus?'🎵 음악 + 효과음':'🔊 효과음만')}
+const cycle=()=>!SN.on?setSnd(true,true):MU.on?setSnd(true,false):setSnd(false,true);
+let tipE=null,tipK=0;function tip(t){if(!tipE){tipE=document.createElement('div');tipE.className='stip';tipE.setAttribute('role','status');document.body.appendChild(tipE)}tipE.textContent=t;tipE.classList.add('on');clearTimeout(tipK);tipK=setTimeout(()=>tipE.classList.remove('on'),1400)}
+function paintB(){document.querySelectorAll('.sndB').forEach(b=>{b.textContent=!SN.on?'🔇':MU.on?'🎵':'🔊';b.setAttribute('aria-label','소리 바꾸기. 지금: '+(!SN.on?'끔':MU.on?'음악과 효과음':'효과음만'))})}
 /* 브라우저는 화면을 한 번 누른 뒤에만 소리를 허락한다. 다른 앱으로 가면 멈춘다 */
 export function wire(){paintB();for(const e of ['pointerup','touchend','click','keydown'])addEventListener(e,()=>init(),{capture:true,passive:true});
   document.addEventListener('visibilitychange',()=>{if(!SN.c)return;if(document.hidden)SN.c.suspend();else if(SN.on)SN.c.resume()});
-  document.addEventListener('click',e=>{const q=e.target.closest&&e.target.closest('button,a');if(!q)return;if(q.classList.contains('sndB'))return setSnd(!SN.on);if(q.closest('#start,#end,#shop3')&&q.id!=='go'&&q.id!=='again'&&!q.dataset.do)snd('ui')},true);
-  addEventListener('keydown',e=>{if(e.code==='KeyM'&&!e.repeat)setSnd(!SN.on)})}
+  document.addEventListener('click',e=>{const q=e.target.closest&&e.target.closest('button,a');if(!q)return;if(q.classList.contains('sndB'))return cycle();if(q.closest('#start,#end,#shop3')&&q.id!=='go'&&q.id!=='again'&&!q.dataset.do)snd('ui')},true);
+  addEventListener('keydown',e=>{if(e.code==='KeyM'&&!e.repeat)cycle()})}
