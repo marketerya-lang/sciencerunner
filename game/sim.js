@@ -13,10 +13,10 @@ const MODES={
     tip:'장거리주에서 젤과 급수를 대회와 똑같이 연습하세요. 소화 능력도 훈련으로 길러집니다.',
     desc:'풀마라톤 대비 훈련. 젤과 급수를 대회처럼 연습합니다(장 훈련). 보상이 가장 큽니다.'},
   /* 3D 전용 종목(game/3d): 춘천마라톤 8~13km 구간. 원래 게임 화면(index.html 안의 사본)에는 없다 */
-  cc5:{d3:1,train:1,reward:100,kind:'10k',fin:'5km',name:'춘천 의암호 5km',dist:5000,st:[2.5],gelst:{},gels:0,cap:5400,tm:.3,burn:3.0,mm:4,sprint:99999,
+  cc5:{d3:1,sip:4,train:1,reward:100,kind:'10k',fin:'5km',name:'춘천 의암호 5km',dist:5000,st:[2.5],gelst:{},gels:0,cap:5400,tm:.3,burn:3.0,mm:4,sprint:99999,
     tip:'오르막에서는 잔발로 속도를 늦추고, 내리막에서는 과속하지 마세요.',
     desc:'춘천마라톤 8→13km 실제 고저 구간. 급수대 1곳(2.5km).'},
-  hr5:{d3:1,train:1,reward:100,kind:'10k',fin:'5km',name:'한강 다리 5km',dist:5000,st:[3.1],gelst:{},gels:0,cap:5400,tm:.3,burn:3.0,mm:4,sprint:99999,wind:[1.4,2.8,1],
+  hr5:{d3:1,sip:4,train:1,reward:100,kind:'10k',fin:'5km',name:'한강 다리 5km',dist:5000,st:[3.1],gelst:{},gels:0,cap:5400,tm:.3,burn:3.0,mm:4,sprint:99999,wind:[1.4,2.8,1],
     tip:'다리 위 맞바람에서는 페이스를 고집하지 말고 힘을 일정하게 쓰세요.',
     desc:'JTBC 서울마라톤 7→12km 구간. 여의도에서 마포대교를 건넙니다. 다리 위 맞바람, 급수대 1곳(3.1km).'},
   '10k':{kind:'10k',fin:'10km',name:'10km',dist:10000,st:[5],gelst:{},gels:1,cap:7200,tm:.4,burn:3.5,mm:5,sprint:9000,
@@ -209,6 +209,8 @@ function create(c){
   const course=c.m==='full'?c.c:'std';
   if(!COURSES[course]||c.bag.length>6||c.bag.some(t=>!GELS[t]))return null;
   const pc=c.r==='me'?profCalc(c.prof):null,goal=goalOf(c.m,c.r,c.prof);
+  /* 3D 종목: 가진 젤이 없으면 대회에서 나눠 주는 젤 1개를 들고 출발한다 */
+  const bag=c.bag.map(t=>({t,own:c.demo?0:1}));if(MO.sip&&!bag.length)bag.push({t:'normal',own:0});
   const E={m:c.m,MO,DIST:MO.dist,ST:MO.st,GELST:MO.gelst,CAP:MO.cap,goal,T:WEATHERS[c.w].T,pm:pc?pc.m:1,pw:pc?pc.w:70,hills:hillsOf(c.m,course,c.v|0),hc:c.v>=4?1:0,cm:c.v>=5?CADMAX[c.r]||184:0,shoe:SHOES[c.shoe],cad:c.v>=2?1:0};
   const st=c.v>=3&&c.st&&typeof c.st==='object'?{fat:clamp(+c.st.fat||0,0,100),leg:clamp(c.st.leg|0,0,5),core:clamp(c.st.core|0,0,5),calf:clamp(c.st.calf|0,0,5),end:clamp(c.st.end|0,0,10)}:{fat:0,leg:0,core:0,calf:0,end:0};
   E.st=st;E.fm=(1+0.006*st.fat)*(1-0.04*st.leg);E.em=1-0.01*st.end;E.ck=1-0.12*st.core;E.kf=1-0.05*st.calf;
@@ -216,8 +218,7 @@ function create(c){
   E.kit={};E.ht=0;
   const kt=c.kit&&typeof c.kit==='object'?c.kit:{};
   for(const k of ['belt','sun','cap']){const id=kt[k];if(typeof id==='string'&&Object.hasOwn(KITS,id)&&KITS[id].k===k){E.kit[k]=id;E.em*=KITS[id].e;E.fm*=KITS[id].m;E.ht+=KITS[id].h}}
-  const bag=c.bag.map(t=>({t,own:c.demo?0:1}));
-  return {E,log:[],ev:[],end:null,T:0,v:0,used:{},
+  return {E,sip:MO.sip||0,log:[],ev:[],end:null,T:0,v:0,used:{},
     t:0,d:0,target:E.goal,stride:Math.round(6e6/E.goal/(cadOpt(E.goal)*0.965)),store:100,gut:0,gels:bag.length,bag,shoe:E.shoe,carbG:0,fastT:0,cafT:0,gelCount:0,gelWashed:0,gelEarlyWaste:0,lastGelT:-9999,pending:[],
     waterIn:0,ionIn:0,sweat:0,Tc:37.1,M:st.fat*0.2,GI:0,stopT:0,vomits:0,wasted:0,grade:0,
     cups:{w:0,i:0,s:0},stCnt:{},stGel:{},kmTimes:[0],eff:1,pace:goal,parts:{},midT:0,
@@ -336,6 +337,8 @@ function act(S,code){
   }
   if(code==='w'||code==='i'||code==='s'){
     const c=cnt(S);
+    /* 급수대 밖에서는 들고 뛰는 물통에서 한 모금 (0.1L) */
+    if(!c&&code==='w'&&S.sip>0){S.sip--;S.waterIn+=0.1;S.Tc-=0.04;markWashed(S,'w');S.ev.push(['w']);S.log.push([S.t,code]);return true}
     if(!c){S.ev.push(['nost']);return false}
     if(code==='w'){if(c.w>=6)return false;c.w++;S.waterIn+=0.2;S.cups.w++;S.Tc-=0.08;markWashed(S,'w')}
     if(code==='i'){if(c.i>=6)return false;c.i++;S.ionIn+=0.2;S.cups.i++;S.gut+=12;S.Tc-=0.08;markWashed(S,'i')}
