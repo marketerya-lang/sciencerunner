@@ -1,5 +1,6 @@
 /* 원래 게임과 같은 계정(코인·장비·레벨)을 쓴다. 같은 주소의 저장 공간과 같은 서버를 함께 쓰고, 코인과 장비는 서버가 정한다 */
 import SIM from '../sim.js';
+import {snd} from './sound.js?v=1';
 const {SHOES,GELS,KITS,BELT,RPG}=SIM,KEY='marathon_challenge_save_v1',URL_='https://zytqrlbuhxnjdduqpstr.supabase.co/functions/v1/marathon';
 export const A={sv:null,on:false,dead:false,change:()=>{},open:false};
 /* 원래 게임이 다른 탭에서 저장했을 수 있으므로 쓰기 전에 늘 새로 읽는다 */
@@ -45,4 +46,4 @@ function draw(){
   if(window.SHOP3D)SHOP3D.mount($('main'),o);else $('main').textContent='상점을 불러오지 못했습니다.'}
 function bind(root){root.querySelectorAll('[data-case]').forEach(a=>a.remove());
   root.querySelectorAll('[data-do]').forEach(b=>b.onclick=()=>{const [a,x,y]=b.dataset.do.split(':');b.disabled=true;
-    api(a,a==='equip'?{id:x}:{k:x,id:y}).then(j=>{setPlayer(j.player);if(box)draw()},e=>{if(!box)return;b.disabled=false;$('.er').textContent=why(e)})})}
+    api(a,a==='equip'?{id:x}:{k:x,id:y}).then(j=>{snd(a==='buy'?'buy':'ui');setPlayer(j.player);if(box)draw()},e=>{snd('no');if(!box)return;b.disabled=false;$('.er').textContent=why(e)})})}

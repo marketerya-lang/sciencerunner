@@ -38,8 +38,9 @@ body[data-q="2"] #gT,body[data-q="3"] #gT,body[data-q="2"] #gL,body[data-q="3"] 
 #x,#spd{width:44px;height:44px;border-radius:50%;font-size:15px;font-weight:800}
 #x:active,#spd:active,#views button:active{transform:scale(.92)}
 #fps{font-size:10px;opacity:.6;text-shadow:0 1px 2px rgba(0,0,0,.6);padding-left:6px}
-#views{border-radius:50%}
-#views button{width:44px;height:44px;border-radius:50%;background:transparent;font-size:9.5px;font-weight:700;line-height:1.15;color:#c9d4e8;transition:background-color .2s,color .2s,transform .12s}
+.card h1 .sndB{float:right;width:44px;height:44px;margin:-8px -4px -8px 0;border-radius:14px;background:rgba(255,255,255,.08);font-size:18px}
+#views .sndB{margin-top:7px;font-size:17px;border-radius:50%}
+#views button{width:44px;height:44px;border-radius:50%;display:block;font-size:9.5px;font-weight:700;line-height:1.15;color:#c9d4e8;transition:background-color .2s,color .2s,transform .12s}
 #views button b{display:block;font-size:14px;font-weight:800;color:#fff}
 #views button.on{background:linear-gradient(180deg,var(--ac2),var(--ac));color:var(--ink);box-shadow:0 3px 8px rgba(255,138,61,.4)}#views button.on b{color:var(--ink)}
 #pad{position:absolute;left:var(--sl);bottom:var(--sb);display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(3,54px);gap:3px}
@@ -116,12 +117,12 @@ button.go2{border:0;font-family:inherit;cursor:pointer}.two{display:grid;grid-te
  <div id="bars"><label><span>⚡ 에너지</span><i><i id="bE"></i></i></label><label><span>💧 수분</span><i><i id="bW"></i></i></label><label><span>🔥 근육 부담</span><i><i id="bM"></i></i></label></div></div>
  <div id="wdw"><span id="wd" class="hide">💨 맞바람</span></div>
  <div id="mid"><div id="lft"><button id="x" class="gl" aria-label="끝내기">✕</button><button id="spd" class="gl" aria-label="진행 배속">1×</button><div id="fps"></div></div>
- <div id="views" class="gl"><button id="vw" aria-label="시점 바꾸기">시점<b>자동</b></button></div></div>
+ <div id="views"><button id="vw" class="gl" aria-label="시점 바꾸기">시점<b>자동</b></button><button type="button" class="sndB gl"></button></div></div>
  <div id="msg"></div><div id="cd"></div>
  <div id="pad"><button id="pu" class="gl">▲<br>빠르게</button><button id="pl" class="gl">◀<br>잔발</button><button id="pr" class="gl">▶<br>큰보폭</button><button id="pd" class="gl">▼<br>느리게</button></div>
  <div id="act"><button id="aW" class="dim">💧<br>물</button><button id="aG">⚡<br>젤 1</button></div>
 </div>
-<div class="ov" id="start"><div class="card"><h1>어디를 달릴까요?<em>3D 시험판</em></h1>
+<div class="ov" id="start"><div class="card"><h1>어디를 달릴까요?<em>3D 시험판</em><button type="button" class="sndB"></button></h1>
  <div id="maps"><button data-m="cc5"><img src="img/cc5.webp" alt="" width="320" height="180"><b>춘천 의암호</b><span>5km · 오르막 연습</span></button><button data-m="hr5"><img src="img/hr5.webp" alt="" width="320" height="180"><b>한강 다리</b><span>5km · 맞바람 연습</span></button></div><p id="mD"></p>
  <div class="pick"><button data-c="mj" class="on"><canvas width="100" height="100"></canvas><div><b>민재</b><span>빠르지만 부상 위험이 큼</span></div></button><button data-c="hy"><canvas width="100" height="100"></canvas><div><b>형님</b><span>느리지만 잘 다치지 않음</span></div></button></div>
  <div id="themes"><button data-t="autumn"><i></i>가을</button><button data-t="winter"><i></i>겨울</button><button data-t="spring"><i></i>봄</button></div>
@@ -130,5 +131,5 @@ button.go2{border:0;font-family:inherit;cursor:pointer}.two{display:grid;grid-te
 <div class="ov hide" id="end"><div class="card"><h1 id="eT"></h1><p id="eS"></p><p id="eC" role="status"></p><div class="res" id="eR"></div><button class="go1" id="again">다시 달리기</button><button class="go2 shp" id="shp2">🛒 상점</button><a class="go2" href="../">원래 게임으로</a></div></div>
 <script src="../shoes/lib/three.min.js"></script><script src="../shoes/lib/GLTFLoader.js"></script>
 <script src="../shoes/shop3d.js?v=6"></script>
-<script type="module" src="main.js?v=19"></script>
+<script type="module" src="main.js?v=20"></script>
 </body></html>
