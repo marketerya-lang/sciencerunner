@@ -525,7 +525,7 @@ button.hgoal{width:100%;font:inherit;font-size:1.15rem;color:inherit;text-align:
 <div class="ov hide" id="quiz"><button class="xB" type="button" data-x title="닫기">✕</button><div class="card" id="quizCard"></div></div>
 <div class="ov hide" id="rank"><button class="xB" type="button" data-x title="닫기">✕</button><div class="card" id="rankCard"></div></div>
 <div class="ov hide" id="shop"><button class="xB" type="button" data-x title="닫기">✕</button><div class="card" id="shopCard"></div></div>
-<script src="shoes/shop3d.js?v=5"></script>
+<script src="shoes/shop3d.js?v=7"></script>
 <script src="items/wear.js?v=5"></script>
 
 <div id="metChip" class="hide" aria-hidden="true"></div><button class="sndB" type="button" title="소리">🔊</button>
@@ -1947,18 +1947,18 @@ function openShop(){
   const needBtn=c=>{const n=(c-SV.coins).toLocaleString();return `<button class="btn" disabled>${'코인 '+n+'개 더 필요해요'}</button>`},own=(SV.kit&&SV.kit.own)||{};
   const kitBtn=id=>{const o=KITS[id];return SV.kit&&SV.kit[o.k]===id?`<button class="btn" data-wear="${o.k}:">벗기</button>`:own[id]?`<button class="btn" data-wear="${o.k}:${id}">착용하기</button>`:SV.coins<o.price?needBtn(o.price):buyBtn('kit',id,o.price)};
   /* 탭을 열 때 그 종류의 3D 진열대를 채운다 */
-  shopMount=t=>{if(!window.SHOP3D)return;const el=$('#m_'+t),k=t==='gear'?'belt':t;if(!el)return;
-    if(t==='shoe')SHOP3D.mount(el,{kind:t,items:SHOES,cur:SV.shoe,bind,state:id=>SV.shoe===id?2:SV.shoes.includes(id)?1:0,btn:id=>!SV.shoes.includes(id)&&SHOES[id].price>SV.coins?needBtn(SHOES[id].price):shoeBtn(id)});
+  shopMount=t=>{if(!window.SHOP3D)return;const el=$('#m_'+t),k=t==='gear'?'belt':t;if(!el)return;const W={worn:{shoe:{id:SV.shoe,name:SHOES[SV.shoe].name},...Object.fromEntries(['belt','sun','cap'].map(c=>[c,SV.kit&&KITS[SV.kit[c]]?{id:SV.kit[c],name:KITS[SV.kit[c]].name}:c==='belt'&&SV.belt?{id:'belt',name:BELT.name}:null]))},go:c=>{const b=card.querySelector('[data-sh="'+(c==='belt'?'gear':c)+'"]');if(b)b.click()}};
+    if(t==='shoe')SHOP3D.mount(el,{...W,kind:t,items:SHOES,cur:SV.shoe,bind,state:id=>SV.shoe===id?2:SV.shoes.includes(id)?1:0,btn:id=>!SV.shoes.includes(id)&&SHOES[id].price>SV.coins?needBtn(SHOES[id].price):shoeBtn(id)});
     else if(t==='gel')SHOP3D.mount(el,{kind:t,items:GELS,bind,count:id=>{const n=SV.gels[id]|0;return n?'보유 '+n+'개':''},btn:id=>GELS[id].price>SV.coins?needBtn(GELS[id].price):buyBtn('gel',id,GELS[id].price,'1개 구매')});
     else{const on=SV.kit&&SV.kit[k],kits=Object.entries(KITS).filter(([,o])=>o.k===k);   /* 기본 벨트는 전설 벨트를 벗으면 착용된다 */
-      SHOP3D.mount(el,{kind:k,items:Object.fromEntries(k==='belt'?[['belt',BELT],...kits]:kits),cur:on||(k==='belt'&&SV.belt?'belt':''),bind,state:id=>id==='belt'?(SV.belt?(on?1:2):0):on===id?2:own[id]?1:0,
+      SHOP3D.mount(el,{...W,kind:k,items:Object.fromEntries(k==='belt'?[['belt',BELT],...kits]:kits),cur:on||(k==='belt'&&SV.belt?'belt':''),bind,state:id=>id==='belt'?(SV.belt?(on?1:2):0):on===id?2:own[id]?1:0,
         btn:id=>id!=='belt'?kitBtn(id):!SV.belt?(BELT.price>SV.coins?needBtn(BELT.price):buyBtn('belt','belt',BELT.price)):on?`<button class="btn" data-wear="belt:">착용하기</button>`:'<button class="btn" disabled>착용 중</button>'})}};
   shopTabs(card);
   card.querySelectorAll('[data-case]').forEach(a=>a.onclick=e=>{e.preventDefault();openCases()});
 }
 function gearHtml(){
   const g=Object.entries(GELS).filter(([id])=>SV.gels[id]>0).map(([id,o])=>o.name+' '+SV.gels[id]+'개').join(', ')||'없음';
-  return `<div><span class="coin">${SV.coins} 코인</span> · 신발: <b>${SHOES[SV.shoe].name}</b> (${SHOES[SV.shoe].fx})</div><div>젤: ${g} · 휴대 최대 ${carryCap()}개</div><button class="btn" id="shopBtn" style="margin-top:.5rem">상점 열기</button>`;
+  return `<div><span class="coin">${SV.coins} 코인</span> · 신발: <b>${SHOES[SV.shoe].name}</b> (${SHOES[SV.shoe].fx})</div><div>젤: ${g} · 휴대 최대 ${carryCap()}개</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:.7rem"><button class="btn" type="button" id="wearBtn" style="justify-content:center;background:#22c55e;border-color:#22c55e;color:#06210f">👟 장비 착용하기</button><button class="btn" id="shopBtn" style="justify-content:center">상점 열기</button></div>`;
 }
 /* ---------- 오늘의 할 일 · 영상 퀴즈 · 메달 (보상은 모두 서버가 계산한다) ---------- */
 const EN_=document.documentElement.lang==='en';
@@ -3038,7 +3038,7 @@ function buildStart(){
   optBtns($('#optT'),pick(true),'m',o=>`${o.name}<small>보상 최대 ${o.reward} 코인</small>`);
   optBtns($('#optM'),pick(false),'m',o=>`${o.name}<small>급수 ${o.st.length}곳 · 입상 시 상금</small>`);
   if(!CHINFO[SV.ch])SV.ch='mj';buildCh();
-  $('#gear').innerHTML=rpgHtml()+gearHtml();$('#shopBtn').onclick=openShop;$('#restBtn').onclick=()=>openRest();$('#gymBtn').onclick=()=>{gymPrev=null;openGym()};
+  $('#gear').innerHTML=rpgHtml()+gearHtml();$('#shopBtn').onclick=openShop;$('#wearBtn').onclick=()=>{shopTab='shoe';openShop()};$('#restBtn').onclick=()=>openRest();$('#gymBtn').onclick=()=>{gymPrev=null;openGym()};
   $('#courseBox').style.display=cfg.m==='full'?'block':'none';
   optBtns($('#optC'),COURSES,'c',(o,k)=>`${o.name}<small>${k==='std'?'가상 · 평탄':['boston','nyc','london'].includes(k)?'세계 3대':'국내 대회'}</small>`);
   {const cl=climbs(cfg.m,cfg.c).slice(0,3).sort((x,y)=>x.a-y.a);$('#courseDesc').textContent=COURSES[cfg.c].desc+(cfg.c==='std'||cfg.m!=='full'?'':tx(cfg.c==='seoul'?'elApproxS':'elApprox'))+(cl.length?' · 언덕 구간: '+cl.map(x=>x.a+'km').join(', '):'')}

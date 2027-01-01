@@ -37,7 +37,7 @@ function draw(){
   const s=A.sv,n=x=>x.toLocaleString(),own=s.kit.own||{},k=tab,off=A.dead;$('.coin').textContent=n(s.coins)+' 코인';$('.er').textContent=off?'서버에 연결되지 않아 지금은 살 수 없습니다.':'';
   box.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===k));
   const buy=(kd,id,p)=>s.coins<p?`<button class="btn" disabled>코인 ${n(p-s.coins)}개 더 필요해요</button>`:`<button class="btn" data-do="buy:${kd}:${id}"${off?' disabled':''}>구매 · ${n(p)} 코인</button>`,wear=(t,a)=>`<button class="btn" data-do="${a}">${t}</button>`,on='<button class="btn" disabled>착용 중</button>';
-  const o={kind:k,bind};
+  const o={kind:k,bind,go:c=>{tab=c;draw()},worn:{shoe:{id:s.shoe,name:SHOES[s.shoe].name},...Object.fromEntries(['belt','sun','cap'].map(c=>[c,KITS[s.kit[c]]?{id:s.kit[c],name:KITS[s.kit[c]].name}:c==='belt'&&s.belt?{id:'belt',name:BELT.name}:null]))}};
   if(k==='shoe')Object.assign(o,{items:SHOES,cur:s.shoe,state:id=>s.shoe===id?2:s.shoes.includes(id)?1:0,btn:id=>s.shoe===id?on:s.shoes.includes(id)?wear('착용하기','equip:'+id):buy('shoe',id,SHOES[id].price)});
   else if(k==='gel')Object.assign(o,{items:GELS,count:id=>s.gels[id]?'보유 '+s.gels[id]+'개':'',btn:id=>buy('gel',id,GELS[id].price)});
   else{const cur=s.kit[k],it=Object.entries(KITS).filter(([,v])=>v.k===k);

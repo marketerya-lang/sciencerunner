@@ -6,7 +6,7 @@ import {makeHero,Crowd,poseRun,poseCheer,poseIdle,poseReady,poseSip,blend,pinFee
 import {dress} from './gear.js?v=1';
 import {snd,step as sndStep,breath,sndTick,wire,SN} from './sound.js?v=2';
 import {plan,strideOf,feedOf} from './guide.js?v=1';
-import {A,sync,start,practice,submit,shop,kit,gels,lv,setCh,why} from './account.js?v=4';
+import {A,sync,start,practice,submit,shop,kit,gels,lv,setCh,why} from './account.js?v=5';
 const T=window.THREE,$=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s),clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),PI=Math.PI;
 const ease=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)},mix=(a,b,t)=>a+(b-a)*t;
 const fmt=t=>{t=Math.max(0,Math.round(t));const h=t/3600|0,m=(t%3600)/60|0,s=String(t%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+s:m+':'+s};
