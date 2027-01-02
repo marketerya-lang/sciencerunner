@@ -384,14 +384,16 @@ body:has(#start:not(.hide)) button.sndB{display:none}
 .mf.shut>*:not(h3){display:none!important}.hrCard.mf.shut{padding:.7rem 1rem;border-width:1px}
 .tmap{display:block;width:100%;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);border-radius:.8rem}.tmap .tml{fill:none;stroke:#fbbf24;stroke-width:9;stroke-linejoin:round;stroke-linecap:round}
 /* ---- 경로 단순화 ---- */
-#infoBtn{background:none}.seg{grid-template-columns:1fr 1fr 1fr}.seg small{white-space:nowrap}.seg .cmpS{border-color:#fbbf2488;color:#fde68a}.seg #seg3d{grid-column:1/-1;border-color:#7dd3fc88;color:#bae6fd}
+#infoBtn{background:none}.seg{grid-template-columns:1fr 1fr 1fr}.seg small{white-space:nowrap}.seg .cmpS{border-color:#fbbf2488;color:#fde68a}#seg3d{display:block;width:100%;margin-top:.9rem;padding:.6rem;border:2px solid #7dd3fc88;border-radius:1.1rem;background:rgba(255,255,255,.04);color:#bae6fd;font:inherit;cursor:pointer}#seg3d b{font-size:1.4rem;font-weight:900;margin-right:.5rem}#seg3d small{font-size:1.05rem;font-weight:700}
+#segTrain .opts .btn,#segRace #optM .btn{min-height:5.4rem;font-size:1.45rem;font-weight:800}#segTrain .opts .sel,#segRace #optM .sel,.dst .sel{background:var(--acc);border-color:var(--acc);color:#1a0d05}#segTrain .opts .sel small,#segRace #optM .sel small{color:#3a1c08}
+.dst{display:grid;grid-template-columns:auto repeat(3,1fr);gap:.5rem;align-items:center;margin:.2rem 0 .9rem}.dst b{font-size:1.2rem;padding-right:.3rem}.dst .btn{justify-content:center;min-height:44px;padding:.3rem;font-size:1.35rem;font-weight:800}
 #start:not(.info) .wk details.fold{display:none}.rlM:empty{min-height:0;margin:0}
 .hub.ls h3{display:flex;justify-content:space-between;align-items:baseline;gap:.8rem}.hub.ls h3 small{font-size:1.1rem;color:var(--mut);font-weight:700}
 .attH{width:100%;justify-content:center;margin:0 0 .9rem}.hub.ls .hfat{display:flex!important;align-items:center;justify-content:space-between;gap:.8rem;margin:.2rem 0 .7rem;font-size:1.15rem;color:#fca5a5}.hfat .btn{flex:none}
 button.hgoal{width:100%;font:inherit;font-size:1.15rem;color:inherit;text-align:left;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:.9rem;padding:.6rem .8rem;cursor:pointer}button.hgoal span::after{content:"›";float:right;font-weight:900;color:#fbbf24}
 .hbtns.qz{display:grid;grid-template-columns:1fr 1fr}.hbtns.qz .btn{flex-direction:column;gap:0;justify-content:center;min-height:4.4rem}.hbtns.qz small{font-size:1rem;color:var(--mut);font-weight:700}
-#campGo,.hbtns .btn{justify-content:center}.nost #bW,.nost #bE,.nost #bS{display:none}
-@media (orientation:portrait) and (max-width:899px){#bar kbd{display:none}#bar.nost #bGel{flex:1 1 100%!important}.campg .cmap{max-height:38vh}}
+#campGo,.hbtns .btn{justify-content:center}.nost #bE,.nost #bS{display:none}#bar #bW small{font-size:1rem;font-weight:700;opacity:.95;margin-left:.3rem}
+@media (orientation:portrait) and (max-width:899px){#bar kbd{display:none}#bar.nost #bGel,#bar.nost #bW{flex:1 1 40%!important}.campg .cmap{max-height:38vh}}
 .bxc{border-color:rgba(244,114,182,.6)!important;background:linear-gradient(135deg,rgba(244,114,182,.18),rgba(251,191,36,.14))!important}
 .bxh{display:flex;align-items:center;gap:.9rem}.bxh>div{flex:1;min-width:0}.bxh b{font-size:1.5rem}.bxh small{display:block;opacity:.8;font-size:1.05rem;margin-top:.15rem}
 .bxi{font-size:3rem;line-height:1}.bxi.on{animation:bxw 1.2s ease-in-out infinite}.bxf{font-style:normal;background:#f43f5e;color:#fff;border-radius:99px;padding:.1rem .6rem;font-size:1rem;font-weight:800;margin-left:.3rem}
@@ -448,7 +450,7 @@ button.hgoal{width:100%;font:inherit;font-size:1.15rem;color:inherit;text-align:
   <div id="bar" class="panel">
     <button class="btn" id="bGel"><kbd>G</kbd>Gel <b id="gelN">5</b></button>
     <span class="sep"></span>
-    <button class="btn" id="bW"><kbd>W</kbd>Water</button>
+    <button class="btn" id="bW"><kbd>W</kbd>Water<small id="wN"></small></button>
     <button class="btn" id="bE"><kbd>E</kbd>Sports drink</button>
     <button class="btn" id="bS"><kbd>S</kbd>Sponge</button>
     <span class="sep"></span>
@@ -550,13 +552,13 @@ const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 const ZONE=150, WASHWIN=420;
 const MODES={
-  t5:{train:1,reward:60,kind:'10k',fin:'5km',name:'Easy run 5 km',dist:5000,st:[],gelst:{},gels:0,cap:5400,tm:.3,burn:3.0,mm:4,sprint:99999,
+  t5:{sip:4,train:1,reward:60,kind:'10k',fin:'5km',name:'Easy run 5 km',dist:5000,st:[],gelst:{},gels:0,cap:5400,tm:.3,burn:3.0,mm:4,sprint:99999,
     tip:'An easy run is done at a comfortable pace where you can still talk. Do not go faster than the target pace.',
-    desc:'Basic training at a comfortable pace. Running faster than target costs points. No aid stations.'},
-  t10:{train:1,reward:120,kind:'10k',fin:'10km',name:'Tempo run 10 km',dist:10000,st:[5],gelst:{},gels:1,cap:7200,tm:.4,burn:3.5,mm:5,sprint:9000,
+    desc:'Basic training at a comfortable pace. Running faster than target costs points. You carry a bottle with 4 sips.'},
+  t10:{sip:4,train:1,reward:120,kind:'10k',fin:'10km',name:'Tempo run 10 km',dist:10000,st:[5],gelst:{},gels:1,cap:7200,tm:.4,burn:3.5,mm:5,sprint:9000,
     tip:'A tempo run is steady running at a pace that is hard but sustainable.',
     desc:'Hold a comfortably hard pace steadily. No speeding in the first km; even pacing scores.'},
-  t25:{train:1,reward:300,kind:'full',fin:'25km',name:'Long run 25 km',dist:25000,st:[5,10,15,20],gelst:{},gels:4,cap:16200,tm:.7,burn:2.7,mm:1.5,sprint:23000,
+  t25:{sip:4,train:1,reward:300,kind:'full',fin:'25km',name:'Long run 25 km',dist:25000,st:[5,10,15,20],gelst:{},gels:4,cap:16200,tm:.7,burn:2.7,mm:1.5,sprint:23000,
     tip:'Practice gels and drinking on the long run exactly as in a race. Your gut can be trained too.',
     desc:'Marathon preparation. Practice gels and drinking as in a race (gut training). Biggest reward.'},
   '10k':{kind:'10k',fin:'10km',name:'10km',dist:10000,st:[5],gelst:{},gels:1,cap:7200,tm:.4,burn:3.5,mm:5,sprint:9000,
@@ -757,7 +759,7 @@ function create(c){
   const kt=c.kit&&typeof c.kit==='object'?c.kit:{};
   for(const k of ['belt','sun','cap']){const id=kt[k];if(typeof id==='string'&&Object.hasOwn(KITS,id)&&KITS[id].k===k){E.kit[k]=id;E.em*=KITS[id].e;E.fm*=KITS[id].m;E.ht+=KITS[id].h}}
   const bag=c.bag.map(t=>({t,own:c.demo?0:1}));
-  return {E,log:[],ev:[],end:null,T:0,v:0,used:{},
+  return {E,sip:MO.sip||0,log:[],ev:[],end:null,T:0,v:0,used:{},
     t:0,d:0,target:E.goal,stride:Math.round(6e6/E.goal/(cadOpt(E.goal)*0.965)),store:100,gut:0,gels:bag.length,bag,shoe:E.shoe,carbG:0,fastT:0,cafT:0,gelCount:0,gelWashed:0,gelEarlyWaste:0,lastGelT:-9999,pending:[],
     waterIn:0,ionIn:0,sweat:0,Tc:37.1,M:st.fat*0.2,GI:0,stopT:0,vomits:0,wasted:0,grade:0,
     cups:{w:0,i:0,s:0},stCnt:{},stGel:{},kmTimes:[0],eff:1,pace:goal,parts:{},midT:0,
@@ -874,6 +876,8 @@ function act(S,code){
   }
   if(code==='w'||code==='i'||code==='s'){
     const c=cnt(S);
+    /* 급수대 밖에서는 들고 뛰는 물통에서 한 모금 (0.1L) */
+    if(!c&&code==='w'&&S.sip>0){S.sip--;S.waterIn+=0.1;S.Tc-=0.04;markWashed(S,'w');S.ev.push(['w']);S.log.push([S.t,code]);return true}
     if(!c){S.ev.push(['nost']);return false}
     if(code==='w'){if(c.w>=6)return false;c.w++;S.waterIn+=0.2;S.cups.w++;S.Tc-=0.08;markWashed(S,'w')}
     if(code==='i'){if(c.i>=6)return false;c.i++;S.ionIn+=0.2;S.cups.i++;S.gut+=12;S.Tc-=0.08;markWashed(S,'i')}
@@ -1262,6 +1266,7 @@ function hud(){
   const z=inZoneStation(),sb=$('#stbanner'),ns=nextStation();
   const on=!!z;
   for(const id of['bW','bE','bS'])$('#'+id).classList.toggle('on',on);
+  {const k=(ns?ns-S.d/1000:0),t=on?'Station':S.sip>0?'Bottle '+S.sip:ns?k.toFixed(1)+'km':'0',b=$('#wN');if(b.textContent!==t)b.textContent=t;$('#bW').classList.toggle('dim',!on&&!S.sip);if(S.sip>0)$('#bW').classList.add('on')}
   $('#bGel').classList.toggle('dim',S.gels<=0);
   if(z){sb.style.display='block';sb.innerHTML=`Aid station ${z} km — entered!${GELST[z]?' gel station':''}<small>W water · E sports drink · S sponge (water ${(S.stCnt[z]||{w:0}).w} cups)</small>`}
   else if(ns&&ns*1000-S.d<1500){sb.style.display='block';sb.innerHTML=`Next aid station ${ns}km<small>${((ns*1000-S.d)/1000).toFixed(1)} km to go · if you want a gel, now!</small>`}
@@ -2457,7 +2462,7 @@ function uiSync(){
 }
 function uiBuild(){
   const seg=MO.train?'train':'race';segLast[seg]=cfg.m;
-  $('#seg').innerHTML=[['train','🏃','sgT','sgTs'],['race','🏁','sgR','sgRs']].map(([k,i,a,b])=>`<button class="${k===seg?'on':''}" data-seg="${k}" aria-pressed="${k===seg}"><b>${i} ${tx(a)}</b><small>${tx(b)}</small></button>`).join('')+`<button type="button" class="cmpS" id="campBtn"><b>🗺️ ${tx('sgC')}</b><small>${tx('sgCs',campN(),CAMP.length)}</small></button>`;$('#seg').insertAdjacentHTML('beforeend','<button type="button" class="cmpS" id="seg3d"><b>🏔️ Run in 3D</b><small>Chuncheon · Han River 5 km · beta, in Korean</small></button>');$('#seg3d').onclick=go3d;$('#campBtn').onclick=()=>openCamp();
+  $('#seg').innerHTML=[['train','🏃','sgT','sgTs'],['race','🏁','sgR','sgRs']].map(([k,i,a,b])=>`<button class="${k===seg?'on':''}" data-seg="${k}" aria-pressed="${k===seg}"><b>${i} ${tx(a)}</b><small>${tx(b)}</small></button>`).join('')+`<button type="button" class="cmpS" id="campBtn"><b>🗺️ ${tx('sgC')}</b><small>${tx('sgCs',campN(),CAMP.length)}</small></button>`;const o3=$('#seg3d');if(o3)o3.remove();$('#modeDesc').insertAdjacentHTML('afterend','<button type="button" id="seg3d"><b>🏔️ Run in 3D</b><small>Chuncheon · Han River 5 km · beta, in Korean</small></button>');$('#seg3d').onclick=go3d;$('#campBtn').onclick=()=>openCamp();
   $('#seg').querySelectorAll('[data-seg]').forEach(b=>b.onclick=()=>{if(b.dataset.seg===seg)return;cfg.m=segLast[b.dataset.seg];applyCfg();buildStart()});
   $('#segTrain').classList.toggle('hide',seg!=='train');$('#segRace').classList.toggle('hide',seg!=='race');
   ($(SV.plan?'#planTop':'#planSlot')).appendChild($('#planBar'));
@@ -2661,13 +2666,16 @@ Object.assign(TXE,{tbReal:'Real runs',tbRun2:'Game',hmT:'Learn in the game, grow
   apT:'🏃 Apply it for real',apGo:'Run for real and verify',ap_train:'On real runs too, start the first km slower than goal pace.',ap_10k:'In a real 10 km, keep your cadence steady instead of over-striding.',ap_half:'In a real half, sip at every aid station before you are thirsty and take gels with water.',ap_full:'In a real marathon, avoid a fast first 5 km and fuel at steady intervals before the wall arrives.'});
 Object.assign(TXK,[/*KO<*//*>KO*/][0]||{});
 Object.assign(TXE,{sgC:'Conquest',sgCs:'{0} / {1} regions',savedOk:'✓ Run saved · coins +{0}',goHome:'Other events',goMap:'🗺️ Back to the map',goMe:'Run it yourself',again1:'▶ Run again',again2:'▶ Try again',goRest:'😴 Rest',homeFat:'Fatigue is {0}. Rest first to lower your injury risk.',fatL:'Fatigue <b>+{0}</b> · now {1}/100{2}',fatHi:' · rest recommended',qzT:'Earn coins with quizzes',qzV:'🎬 Video quiz<small>{0} left · up to +{1}</small>',qzR:'🧠 Running quiz<small>{0} left · up to +{1}</small>',qzEnd:'All done',shopB:'🛒 Shop',mGo:'Go +{0}',mGet:'Daily mission complete!',chFold:'Videos · channel'});
+/* 첫 화면의 거리 고르기: 훈련과 대회를 한곳에서 고른다 */
+let lsPick='';
+const goTx=m=>'▶ '+'Start '+MODES[m].name,dstHtml=m=>'<div class="dst">'+[['Training',['t5','5 km'],['t10','10 km'],['t25','25 km']],['Race',['10k','10 km'],['half','Half'],['full','Marathon']]].map(([t,...a])=>'<b>'+t+'</b>'+a.map(([k,n])=>`<button type="button" class="btn${k===m?' sel':''}" data-dst="${k}" aria-pressed="${k===m}">${n}</button>`).join('')).join('')+'</div>';
 function lessonOf(){const L=(SV.realLog||[])[0],w=SV.week;if(!L)return 't5';if(w&&w.done&&lvNow()>=1)return 'full';if(L.km>=15)return 'half';return '10k'}
 function homeHtml(){
-  const lv=lvNow(),R=RUNNERS['l'+lv],ls=lessonOf(),log=SV.realLog||[],pc=r=>r.sec/r.km;
+  const lv=lvNow(),R=RUNNERS['l'+lv],ls=lsPick||lessonOf(),log=SV.realLog||[],pc=r=>r.sec/r.km;
   const step=(n,a,b)=>`<div class="hms"><i>${n}</i><b>${tx(a)}</b><small>${tx(b)}</small></div>`;
   let h=`<div class="hm"><h2>${tx('hmT')}</h2><div class="hmg">${step(1,'hm1','hm1d')}${step(2,'hm2','hm2d')}${step(3,'hm3','hm3d')}</div><p class="hmgoal">${tx('hmGoal',R.name,fmtT(R.goals.full*42.195))}</p></div>`;
   const fat=Math.round(rpgNow().fat),mt=metaNow(),on=srvMode()&&NET.on;
-  h+=`<div class="hub ls"><h3>${tx('lsT')}<small>${MODES[ls].name}</small></h3><p>${tx('ls_'+ls)}</p>${fat>=50?`<p class="hfat"><span>${tx('homeFat',fat)}</span><button type="button" class="btn mini" id="lsRest">${tx('goRest')}</button></p>`:''}<div class="rbtn"><button class="btn pri" id="lsGo" data-m="${ls}">${tx('lsGo')}</button><button class="btn" id="lsCamp">${tx('lsCamp')}</button><button class="btn" id="ls3d">🏔️ Run in 3D</button></div></div>`;
+  h+=`<div class="hub ls"><h3>${tx('lsT')}</h3>${dstHtml(ls)}<p>${lsPick?MODES[ls].desc:tx('ls_'+ls)}</p>${fat>=50?`<p class="hfat"><span>${tx('homeFat',fat)}</span><button type="button" class="btn mini" id="lsRest">${tx('goRest')}</button></p>`:''}<div class="rbtn"><button class="btn pri" id="lsGo" data-m="${ls}">${goTx(ls)}</button><button class="btn" id="lsCamp">${tx('lsCamp')}</button><button class="btn" id="ls3d">🏔️ Run in 3D</button></div></div>`;
   if(on&&mt.att!==(SV.today|0)){const t=SV.today|0,st=mt.att===t-1?mt.streak|0:0;h+=`<button type="button" class="btn gold attH" id="attH">🔥 ${tx('attBtn',STREAKREW[st%7])}</button>`}
   h+=`<div id="realBox"></div>`;
   if(srvMode()&&NET.on)h+=plqHtml();
@@ -2683,7 +2691,8 @@ function goNow(){cfg.lock=0;uiTab='run';buildStart();$('#goBtn').click()}
 function homeBind(){homeBind0();crewCard()}
 function homeBind0(){
   const e=$('#homeBox');if(!e)return;e.innerHTML=homeHtml();realBind();plqBind();recBind();
-  $('#lsGo').onclick=()=>{cfg.m=$('#lsGo').dataset.m;if(cfg.m==='10k')SV.met=1;goNow()};
+  $('#lsGo').onclick=()=>{cfg.m=$('#lsGo').dataset.m;if(cfg.m==='10k'&&!lsPick)SV.met=1;goNow()};
+  document.querySelectorAll('[data-dst]').forEach(b=>b.onclick=()=>{lsPick=b.dataset.dst;document.querySelectorAll('[data-dst]').forEach(x=>{const on=x===b;x.classList.toggle('sel',on);x.setAttribute('aria-pressed',on)});const g=$('#lsGo');g.dataset.m=lsPick;g.textContent=goTx(lsPick);const q=g.closest('.ls').querySelector(':scope>p');if(q&&q.className!=='hfat')q.textContent=MODES[lsPick].desc});
   if($('#lsRest'))$('#lsRest').onclick=()=>openRest();
   {const a=$('#attH');if(a)a.onclick=()=>{a.disabled=true;metaCall('daily',{},tx('popAtt'),()=>{hubBind();homeBind()})}}
   $('#lsCamp').onclick=()=>{setTab('run');openCamp()};$('#ls3d').onclick=go3d;
