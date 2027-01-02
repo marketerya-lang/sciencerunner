@@ -3,13 +3,13 @@ const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
 const ZONE=150, WASHWIN=420;
 const MODES={
-  t5:{train:1,reward:60,kind:'10k',fin:'5km',name:'이지런 5km',dist:5000,st:[],gelst:{},gels:0,cap:5400,tm:.3,burn:3.0,mm:4,sprint:99999,
+  t5:{sip:4,train:1,reward:60,kind:'10k',fin:'5km',name:'이지런 5km',dist:5000,st:[],gelst:{},gels:0,cap:5400,tm:.3,burn:3.0,mm:4,sprint:99999,
     tip:'이지런은 대화가 가능한 편안한 속도로 달리는 훈련입니다. 목표 페이스보다 빨라지지 않게 지키세요.',
-    desc:'편안한 속도로 달리는 기본 훈련. 목표 페이스보다 빨리 달리면 감점입니다. 급수대 없음.'},
-  t10:{train:1,reward:120,kind:'10k',fin:'10km',name:'템포런 10km',dist:10000,st:[5],gelst:{},gels:1,cap:7200,tm:.4,burn:3.5,mm:5,sprint:9000,
+    desc:'편안한 속도로 달리는 기본 훈련. 목표 페이스보다 빨리 달리면 감점입니다. 물통 4모금을 들고 달립니다.'},
+  t10:{sip:4,train:1,reward:120,kind:'10k',fin:'10km',name:'템포런 10km',dist:10000,st:[5],gelst:{},gels:1,cap:7200,tm:.4,burn:3.5,mm:5,sprint:9000,
     tip:'템포런은 조금 힘들지만 유지할 수 있는 속도로 일정하게 달리는 훈련입니다.',
     desc:'조금 힘든 속도를 일정하게 유지하는 훈련. 첫 1km 과속 금지, 고른 페이스가 점수입니다.'},
-  t25:{train:1,reward:300,kind:'full',fin:'25km',name:'장거리주 25km',dist:25000,st:[5,10,15,20],gelst:{},gels:4,cap:16200,tm:.7,burn:2.7,mm:1.5,sprint:23000,
+  t25:{sip:4,train:1,reward:300,kind:'full',fin:'25km',name:'장거리주 25km',dist:25000,st:[5,10,15,20],gelst:{},gels:4,cap:16200,tm:.7,burn:2.7,mm:1.5,sprint:23000,
     tip:'장거리주에서 젤과 급수를 대회와 똑같이 연습하세요. 소화 능력도 훈련으로 길러집니다.',
     desc:'풀마라톤 대비 훈련. 젤과 급수를 대회처럼 연습합니다(장 훈련). 보상이 가장 큽니다.'},
   /* 3D 전용 종목(game/3d): 춘천마라톤 8~13km 구간. 원래 게임 화면(index.html 안의 사본)에는 없다 */
@@ -210,7 +210,7 @@ function create(c){
   if(!COURSES[course]||c.bag.length>6||c.bag.some(t=>!GELS[t]))return null;
   const pc=c.r==='me'?profCalc(c.prof):null,goal=goalOf(c.m,c.r,c.prof);
   /* 3D 종목: 가진 젤이 없으면 대회에서 나눠 주는 젤 1개를 들고 출발한다 */
-  const bag=c.bag.map(t=>({t,own:c.demo?0:1}));if(MO.sip&&!bag.length)bag.push({t:'normal',own:0});
+  const bag=c.bag.map(t=>({t,own:c.demo?0:1}));if(MO.d3&&!bag.length)bag.push({t:'normal',own:0});
   const E={m:c.m,MO,DIST:MO.dist,ST:MO.st,GELST:MO.gelst,CAP:MO.cap,goal,T:WEATHERS[c.w].T,pm:pc?pc.m:1,pw:pc?pc.w:70,hills:hillsOf(c.m,course,c.v|0),hc:c.v>=4?1:0,cm:c.v>=5?CADMAX[c.r]||184:0,shoe:SHOES[c.shoe],cad:c.v>=2?1:0};
   const st=c.v>=3&&c.st&&typeof c.st==='object'?{fat:clamp(+c.st.fat||0,0,100),leg:clamp(c.st.leg|0,0,5),core:clamp(c.st.core|0,0,5),calf:clamp(c.st.calf|0,0,5),end:clamp(c.st.end|0,0,10)}:{fat:0,leg:0,core:0,calf:0,end:0};
   E.st=st;E.fm=(1+0.006*st.fat)*(1-0.04*st.leg);E.em=1-0.01*st.end;E.ck=1-0.12*st.core;E.kf=1-0.05*st.calf;
