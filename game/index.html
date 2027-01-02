@@ -390,6 +390,9 @@ body:has(#start:not(.hide)) button.sndB{display:none}
 .two{margin:0 0 1.1rem;padding:1rem 1rem .9rem;border-radius:1.3rem;border:2px solid}.two>h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem .8rem;margin:0 0 .8rem;font-size:1.75rem;font-weight:900}.two>h2 small{font-size:1.15rem;font-weight:700;color:#dbe4f0}
 .two.ga{border-color:#ff8a4c;background:rgba(255,138,76,.10)}.two.re{border-color:#38bdf8;background:rgba(56,189,248,.10)}.two .hub.ls{border:0;background:none;box-shadow:none;padding:0;margin:0}.two .hub:last-child{margin-bottom:0}.two.re #realBox .hub{margin-bottom:.8rem}
 .hub.ls h3{display:flex;justify-content:space-between;align-items:baseline;gap:.8rem}.hub.ls h3 small{font-size:1.1rem;color:var(--mut);font-weight:700}
+.ga .gobar{position:static;flex-direction:column;align-items:stretch;gap:.4rem;margin:.9rem 0 .8rem;padding:0;border:0;background:none;box-shadow:none}.ga .gobar .btn.pri{width:100%}.ga .gobar span{text-align:center;font-size:1.1rem}
+.two2{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}.two2 .btn{flex-direction:column;gap:.1rem;justify-content:center;min-height:5rem;padding:.5rem}.two2 b{font-size:1.25rem}.two2 small{color:var(--mut);font-size:1.02rem}.ga .hfat{display:flex;align-items:center;justify-content:space-between;gap:.8rem;margin:0 0 .7rem;font-size:1.15rem;color:#fca5a5}
+#start:not(.info) .hm{padding:.7rem 1.1rem}#start:not(.info) .hm h2{display:none}#start:not(.info) .hmgoal{margin:0}.lvc{margin:0 0 .9rem}
 .attH{width:100%;justify-content:center;margin:0 0 .9rem}.hub.ls .hfat{display:flex!important;align-items:center;justify-content:space-between;gap:.8rem;margin:.2rem 0 .7rem;font-size:1.15rem;color:#fca5a5}.hfat .btn{flex:none}
 button.hgoal{width:100%;font:inherit;font-size:1.15rem;color:inherit;text-align:left;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:.9rem;padding:.6rem .8rem;cursor:pointer}button.hgoal span::after{content:"›";float:right;font-weight:900;color:#fbbf24}
 .hbtns.qz{display:grid;grid-template-columns:1fr 1fr}.hbtns.qz .btn{flex-direction:column;gap:0;justify-content:center;min-height:4.4rem}.hbtns.qz small{font-size:1rem;color:var(--mut);font-weight:700}
@@ -471,23 +474,20 @@ button.hgoal{width:100%;font:inherit;font-size:1.15rem;color:inherit;text-align:
 
 <div class="ov" id="start"><div class="card">
   <div class="shd"><h1>마라톤 완주 챌린지</h1><button type="button" id="coinPill"></button><button type="button" id="infoBtn" class="lang">?</button><a class="lang" href="en/">English</a></div>
-  <div class="tabs" id="tabs" role="tablist"><button type="button" role="tab" data-tb="real"></button><button type="button" role="tab" data-tb="run"></button><button type="button" role="tab" data-tb="me"></button><button type="button" role="tab" data-tb="coin"></button></div>
-  <div data-pane="real"><div id="homeBox"></div></div>
-  <div data-pane="run" class="hide">
+  <div class="tabs" id="tabs" role="tablist"><button type="button" role="tab" data-tb="real"></button><button type="button" role="tab" data-tb="me"></button><button type="button" role="tab" data-tb="coin"></button></div>
+  <div data-pane="real"><div id="homeTop"></div>
+  <section class="two ga" id="gaBox"><h2 id="gaH"></h2>
   <div id="vsBox" class="case" style="display:none;border-left:.4rem solid #facc15;font-size:1.25rem;line-height:1.5"></div>
   <div id="planTop"></div>
-  <div class="seg" id="seg"></div>
-  <div id="segTrain"><div class="opts" id="optT"></div></div>
-  <div id="segRace"><div class="opts" id="optM"></div>
-    <div id="courseBox"><p class="lbl">코스</p>
+  <div id="dstBox"></div>
+  <div id="courseBox"><p class="lbl">코스</p>
     <div class="opts" id="optC"></div>
     <p id="courseDesc" class="sub2" style="margin:.2rem 0 0;font-size:1.15rem"></p></div>
-  </div>
   <p id="modeDesc" class="sub2" style="margin:.2rem 0 0;font-size:1.15rem"></p>
-  <details class="fold" id="raceMore"><summary><b>대회 신청 · 코스 구경 · 레디샷</b></summary><div><div class="duo" id="duo"><div id="planSlot"><div id="planBar"></div></div><div id="tourBar"></div></div><div id="rsBar"></div></div></details>
-  <div class="lvc"><div id="lvCard"></div><p id="lvHow"></p></div>
-  <div class="hide"><span id="condSum"></span><p id="lbR"></p><div id="optR"></div><p id="lbW"></p><div id="optW"></div></div>
+  <div class="gobar"><button class="btn pri" id="goBtn">▶ 달리기 시작</button><span id="goSum"></span></div>
+  <div id="fatBox"></div><div class="two2" id="moreGo"></div>
   <details class="fold" id="prepBox"><summary id="prepSum"></summary><div id="prep"></div></details>
+  <details class="fold" id="raceMore"><summary><b>대회 신청 · 코스 구경 · 레디샷</b></summary><div><div class="duo" id="duo"><div id="planSlot"><div id="planBar"></div></div><div id="tourBar"></div></div><div id="rsBar"></div></div></details>
   <details class="more fold"><summary>설정 · 조작법</summary><div>
     <div id="metBar"></div>
     <div class="keys"><span><kbd>↑</kbd> <kbd>↓</kbd></span><span>목표 페이스 5초씩 빠르게/느리게</span>
@@ -504,8 +504,11 @@ button.hgoal{width:100%;font:inherit;font-size:1.15rem;color:inherit;text-align:
       <button class="btn mini" id="casesBtn">실제 사례 보기</button>
     </div><span id="promo" hidden></span>
   </div></details>
+  </section>
+  <div id="homeBox"></div>
+  <div class="hide"><div id="seg"></div><div id="segTrain"><div id="optT"></div></div><div id="segRace"><div id="optM"></div></div><div class="hide"><span id="condSum"></span><p id="lbR"></p><div id="optR"></div><p id="lbW"></p><div id="optW"></div></div></div>
   </div>
-  <div data-pane="me" class="hide"><div id="optCh" class="chs"></div><div id="gear"></div>
+  <div data-pane="me" class="hide"><div class="lvc"><div id="lvCard"></div><p id="lvHow"></p></div><div id="optCh" class="chs"></div><div id="gear"></div>
   <details class="fold" id="meBox"><summary><b id="meT"></b><span id="meSum"></span></summary><div><p class="sub2" id="meNote" style="font-size:1.1rem"></p><button type="button" class="btn" id="meTog" style="margin:.4rem 0 .8rem"></button>
       <div id="pfBox" style="display:none">
       <div class="pf">
@@ -517,7 +520,7 @@ button.hgoal{width:100%;font:inherit;font-size:1.15rem;color:inherit;text-align:
       <div id="pfOut"></div></div>
   </div></details></div>
   <div data-pane="coin" class="hide"><div id="hub"></div><p class="lbl" id="lbM"></p><div id="mission"></div></div>
-  <div class="gobar"><span id="goSum"></span><button class="btn pri" id="goBtn">▶ 달리기 시작</button></div>
+
   <div class="foot"><button class="btn mini" id="sndF" type="button"></button><button class="btn mini hide" id="instBtn" style="border-color:#fcd34d;color:#fcd34d"></button><button class="btn mini" id="exitBtn">✕ 게임 끝내기</button></div>
   <p class="disc">게임은 학습을 위해 단순화된 모델이며 개인차가 큽니다. 의학적 조언이 아닙니다. 실제 대회에서는 훈련 중 검증한 전략만 사용하세요.</p>
 </div></div>
@@ -2495,18 +2498,18 @@ function pfInit(){
 /* ---------- 시작 화면 구조: 탭 3개(달리기·내 러너·코인), 훈련/대회 중 고른 쪽만 펼침 ---------- */
 Object.assign(TXK,[/*KO<*/{tbRun:'달리기',tbMe:'내 러너',tbCoin:'코인',sgT:'훈련',sgTs:'코인 · 성장',sgR:'대회',sgRs:'기록 · 상금',cond:'러너 수준 · 날씨',kit:'준비물',kitOk:'준비 완료',kitNo:'{0}가지 부족',kitCost:'{0}코인 필요',lvR:'러너 수준',lvW:'날씨',nickT:'랭킹',shShoe:'신발',shGel:'에너지젤',shGear:'벨트',shSun:'선글라스',shCap:'모자',shSub:'보유 {0} · 장비가 페이스와 보급 실수까지 막아 주지는 않습니다.',rChk:'학습 점검 {0} / {1}',rDet:'상세 수치와 구간 페이스',rMore:'공유 · 랭킹 · 실제 사례'}/*>KO*/,{}][0]);
 Object.assign(TXE,{tbRun:'Run',tbMe:'My runner',tbCoin:'Coins',sgT:'Training',sgTs:'Coins · growth',sgR:'Race',sgRs:'Records · prizes',cond:'Level · weather',kit:'Race kit',kitOk:'ready',kitNo:'{0} missing',kitCost:'{0} coins needed',lvR:'Runner level',lvW:'Weather',nickT:'Ranking',shShoe:'Shoes',shGel:'Gels',shGear:'Belts',shSun:'Shades',shCap:'Caps',shSub:'You have {0} · Gear will not make up for pacing or fuelling mistakes.',rChk:'Lesson check {0} / {1}',rDet:'Detailed numbers and splits',rMore:'Share · ranking · real cases'});
-let uiTab=/[?&]vs=/.test(location.search)?'run':'real',shopTab='shoe';const segLast={train:'t5',race:'10k'};
-function setTab(t){uiTab=t;uiSync();$('#start').scrollTop=0}
+let uiTab='real',shopTab='shoe';const segLast={train:'t5',race:'10k'};
+function setTab(t){uiTab=t==='run'?'real':t;uiSync();$('#start').scrollTop=0}
 function uiSync(){
   const m=SV&&srvMode()&&NET.on?metaNow():null,mp=m&&m.m||{},mc=m&&m.mc||{};
   const dot={me:rpgNow().fat>=50,coin:!!m&&(m.att!==(SV.today|0)||['run','gym','vq'].some(k=>mp[k]&&!mc[k]))};
   document.querySelectorAll('#tabs [data-tb]').forEach(b=>{const k=b.dataset.tb,on=k===uiTab;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);b.innerHTML={real:'🏠 ',run:'🎮 ',me:'👤 ',coin:'🪙 '}[k]+tx({real:'tbReal',run:'tbRun2',me:'tbMe',coin:'tbCoin'}[k])+(dot[k]?'<i class="dot"></i>':'')});
-  document.querySelectorAll('#start [data-pane]').forEach(e=>e.classList.toggle('hide',e.dataset.pane!==uiTab));{const gb=document.querySelector('#start .gobar');if(gb)gb.classList.toggle('hide',uiTab!=='run')}
+  document.querySelectorAll('#start [data-pane]').forEach(e=>e.classList.toggle('hide',e.dataset.pane!==uiTab));
   $('#coinPill').innerHTML='🪙 <b>'+SV.coins+'</b>';
 }
 function uiBuild(){
   const seg=MO.train?'train':'race';segLast[seg]=cfg.m;
-  $('#seg').innerHTML=[['train','🏃','sgT','sgTs'],['race','🏁','sgR','sgRs']].map(([k,i,a,b])=>`<button class="${k===seg?'on':''}" data-seg="${k}" aria-pressed="${k===seg}"><b>${i} ${tx(a)}</b><small>${tx(b)}</small></button>`).join('')+`<button type="button" class="cmpS" id="campBtn"><b>🗺️ ${tx('sgC')}</b><small>${tx('sgCs',campN(),CAMP.length)}</small></button>`;const o3=$('#seg3d');if(o3)o3.remove();$('#modeDesc').insertAdjacentHTML('afterend','<button type="button" id="seg3d"><b>🏔️ 3D로 달리기</b><small>춘천 의암호·한강 다리 5km · 시험판</small></button>');$('#seg3d').onclick=go3d;$('#campBtn').onclick=()=>openCamp();
+  $('#seg').innerHTML=[['train','🏃','sgT','sgTs'],['race','🏁','sgR','sgRs']].map(([k,i,a,b])=>`<button class="${k===seg?'on':''}" data-seg="${k}" aria-pressed="${k===seg}"><b>${i} ${tx(a)}</b><small>${tx(b)}</small></button>`).join('')+`<button type="button" class="cmpS" id="campBtn"><b>🗺️ ${tx('sgC')}</b><small>${tx('sgCs',campN(),CAMP.length)}</small></button>`;
   $('#seg').querySelectorAll('[data-seg]').forEach(b=>b.onclick=()=>{if(b.dataset.seg===seg)return;cfg.m=segLast[b.dataset.seg];applyCfg();buildStart()});
   $('#segTrain').classList.toggle('hide',seg!=='train');$('#segRace').classList.toggle('hide',seg!=='race');
   ($(SV.plan?'#planTop':'#planSlot')).appendChild($('#planBar'));
@@ -2715,16 +2718,20 @@ Object.assign(TXE,{tbReal:'Real runs',tbRun2:'Game',hmT:'Learn in the game, grow
 Object.assign(TXK,[/*KO<*/{sgC:'정복',sgCs:'영토 {0} / {1}',savedOk:'✓ 기록 저장 완료 · 코인 +{0}',goHome:'다른 종목',goMap:'🗺️ 정복 지도로',goMe:'직접 달려 보기',again1:'▶ 한 번 더 달리기',again2:'▶ 다시 도전',goRest:'😴 휴식하기',homeFat:'피로도가 {0}입니다. 먼저 쉬면 부상 위험이 줄어요.',fatL:'피로도 <b>+{0}</b> · 지금 {1}/100{2}',fatHi:' · 휴식을 권합니다',qzT:'퀴즈로 코인 모으기',qzV:'🎬 영상 퀴즈<small>{0}문제 · 최대 +{1}</small>',qzR:'🧠 러닝 퀴즈<small>{0}문제 · 최대 +{1}</small>',qzEnd:'모두 완료',shopB:'🛒 상점',mGo:'하러 가기 +{0}',mGet:'일일 미션 달성!',chFold:'추천 영상 · 채널'}/*>KO*/,{}][0]);
 Object.assign(TXE,{sgC:'Conquest',sgCs:'{0} / {1} regions',savedOk:'✓ Run saved · coins +{0}',goHome:'Other events',goMap:'🗺️ Back to the map',goMe:'Run it yourself',again1:'▶ Run again',again2:'▶ Try again',goRest:'😴 Rest',homeFat:'Fatigue is {0}. Rest first to lower your injury risk.',fatL:'Fatigue <b>+{0}</b> · now {1}/100{2}',fatHi:' · rest recommended',qzT:'Earn coins with quizzes',qzV:'🎬 Video quiz<small>{0} left · up to +{1}</small>',qzR:'🧠 Running quiz<small>{0} left · up to +{1}</small>',qzEnd:'All done',shopB:'🛒 Shop',mGo:'Go +{0}',mGet:'Daily mission complete!',chFold:'Videos · channel'});
 /* 첫 화면의 거리 고르기: 훈련과 대회를 한곳에서 고른다 */
-let lsPick='';
+/* 처음 한 번만 최근 실제 러닝에 맞는 종목을 미리 골라 둔다 */
+let lsInit=/[?&]vs=/.test(location.search)?1:0;
 const goTx=m=>'▶ '+MODES[m].name+' 시작',dstHtml=m=>'<div class="dst">'+[['훈련',['t5','5km'],['t10','10km'],['t25','25km']],['대회',['10k','10km'],['half','하프'],['full','풀']]].map(([t,...a])=>'<b>'+t+'</b>'+a.map(([k,n])=>`<button type="button" class="btn${k===m?' sel':''}" data-dst="${k}" aria-pressed="${k===m}">${n}</button>`).join('')).join('')+'</div>';
 function lessonOf(){const L=(SV.realLog||[])[0],w=SV.week;if(!L)return 't5';if(w&&w.done&&lvNow()>=1)return 'full';if(L.km>=15)return 'half';return '10k'}
 function homeHtml(){
-  const lv=lvNow(),R=RUNNERS['l'+lv],ls=lsPick||lessonOf(),log=SV.realLog||[],pc=r=>r.sec/r.km;
+  const lv=lvNow(),R=RUNNERS['l'+lv],log=SV.realLog||[],pc=r=>r.sec/r.km;
   const step=(n,a,b)=>`<div class="hms"><i>${n}</i><b>${tx(a)}</b><small>${tx(b)}</small></div>`;
+  const fat=Math.round(rpgNow().fat),mt=metaNow(),on=srvMode()&&NET.on,att=on&&mt.att!==(SV.today|0);
   let h=`<div class="hm"><h2>${tx('hmT')}</h2><div class="hmg">${step(1,'hm1','hm1d')}${step(2,'hm2','hm2d')}${step(3,'hm3','hm3d')}</div><p class="hmgoal">${tx('hmGoal',R.name,fmtT(R.goals.full*42.195))}</p></div>`;
-  const fat=Math.round(rpgNow().fat),mt=metaNow(),on=srvMode()&&NET.on;
-  const att=on&&mt.att!==(SV.today|0);if(att){const t=SV.today|0,st=mt.att===t-1?mt.streak|0:0;h+=`<button type="button" class="btn gold attH" id="attH">🔥 ${tx('attBtn',STREAKREW[st%7])}</button>`}
-  h+=`<section class="two ga"><h2>${tx('gaT')}<small>${tx('gaS')}</small></h2><div class="hub ls">${dstHtml(ls)}<p>${lsPick?MODES[ls].desc:tx('ls_'+ls)}</p>${fat>=50?`<p class="hfat"><span>${tx('homeFat',fat)}</span><button type="button" class="btn mini" id="lsRest">${tx('goRest')}</button></p>`:''}<div class="rbtn"><button class="btn pri" id="lsGo" data-m="${ls}">${goTx(ls)}</button><button class="btn" id="lsCamp">${tx('lsCamp')}</button><button class="btn" id="ls3d">🏔️ 3D로 달리기</button></div></div></section>`;
+  if(att){const t=SV.today|0,st=mt.att===t-1?mt.streak|0:0;h+=`<button type="button" class="btn gold attH" id="attH">🔥 ${tx('attBtn',STREAKREW[st%7])}</button>`}
+  $('#homeTop').innerHTML=h;$('#gaH').innerHTML=tx('gaT')+'<small>'+tx('gaS')+'</small>';$('#dstBox').innerHTML=dstHtml(cfg.m);
+  $('#fatBox').innerHTML=fat>=50?`<p class="hfat"><span>${tx('homeFat',fat)}</span><button type="button" class="btn mini" id="lsRest">${tx('goRest')}</button></p>`:'';
+  $('#moreGo').innerHTML=`<button type="button" class="btn" id="lsCamp"><b>${tx('lsCamp')}</b><small>${tx('sgCs',campN(),CAMP.length)}</small></button><button type="button" class="btn" id="ls3d"><b>🏔️ 3D로 달리기</b><small>5km</small></button>`;
+  h='';
   h+=`<section class="two re"><h2>${tx('reT')}<small>${tx('reS')}</small></h2><div id="realBox"></div>`;
   if(srvMode()&&NET.on)h+=plqHtml();
   if(on){if(log.length)h+=`<div class="hub hs"><p class="lbl" style="margin-top:0">${tx('hsT')}</p>${log.length?log.slice(0,5).map(r=>`<p>${tx('hsRow',new Date(r.t0*1000).toLocaleDateString(document.documentElement.lang==='en'?'en-US':'ko-KR',{month:'short',day:'numeric'}),r.km.toFixed(1),fmtP(pc(r)))}</p>`).join(''):`<p class="disc">${tx('hsNone')}</p>`}${log.length>1&&pc(log[1])-pc(log[0])>=1?`<p class="rlM ok">${tx('hsUp',Math.round(pc(log[1])-pc(log[0])))}</p>`:''}</div>`}
@@ -2735,12 +2742,11 @@ function homeHtml(){
 /* 준비 화면을 거치지 않고 지금 고른 종목으로 바로 출발한다 */
 /* 3D 시험판 (game/3d): 같은 계정과 캐릭터로 달린다 */
 function go3d(){location.href='3d/'}
-function goNow(){cfg.lock=0;uiTab='run';buildStart();$('#goBtn').click()}
+function goNow(){cfg.lock=0;uiTab='real';buildStart();$('#goBtn').click()}
 function homeBind(){homeBind0();crewCard()}
 function homeBind0(){
   const e=$('#homeBox');if(!e)return;e.innerHTML=homeHtml();realBind();plqBind();recBind();
-  $('#lsGo').onclick=()=>{cfg.m=$('#lsGo').dataset.m;if(cfg.m==='10k'&&!lsPick)SV.met=1;goNow()};
-  document.querySelectorAll('[data-dst]').forEach(b=>b.onclick=()=>{lsPick=b.dataset.dst;document.querySelectorAll('[data-dst]').forEach(x=>{const on=x===b;x.classList.toggle('sel',on);x.setAttribute('aria-pressed',on)});const g=$('#lsGo');g.dataset.m=lsPick;g.textContent=goTx(lsPick);const q=g.closest('.ls').querySelector(':scope>p');if(q&&q.className!=='hfat')q.textContent=MODES[lsPick].desc});
+  document.querySelectorAll('[data-dst]').forEach(b=>b.onclick=()=>{lsInit=1;cfg.m=b.dataset.dst;applyCfg();buildStart()});
   if($('#lsRest'))$('#lsRest').onclick=()=>openRest();
   {const a=$('#attH');if(a)a.onclick=()=>{a.disabled=true;metaCall('daily',{},tx('popAtt'),()=>{hubBind();homeBind()})}}
   $('#lsCamp').onclick=()=>{setTab('run');openCamp()};$('#ls3d').onclick=go3d;
@@ -3044,6 +3050,7 @@ function boxEnd(){
   setTimeout(()=>boxLoad().then(boxEndSync),2500);
 }
 function buildStart(){
+  if(!lsInit&&NET.on){lsInit=1;if(cfg.m==='t5')cfg.m=lessonOf()}
   cfg.lock=0;applyCfg();
   const pick=t=>Object.fromEntries(Object.entries(MODES).filter(([k,v])=>!!v.train===t));
   optBtns($('#optT'),pick(true),'m',o=>`${o.name}<small>보상 최대 ${o.reward} 코인</small>`);
@@ -3060,7 +3067,7 @@ function buildStart(){
   pfOut();vsBox();
   $('#modeDesc').textContent=MO.desc;
   $('#pfBox').style.display=cfg.r==='me'?'block':'none';
-  $('#goSum').innerHTML='<b>'+MO.name+'</b>'+(cfg.m==='full'&&cfg.c!=='std'?' · '+COURSES[cfg.c].name:'')+' · '+CHN[SV.ch]+(metOn()?' · 🎵':'')+(rpgNow().fat>=50?' · <b style="color:#fca5a5">피로도 '+Math.round(rpgNow().fat)+' · 휴식 권장</b>':'');
+  $('#goSum').innerHTML=CHN[SV.ch]+(cfg.m==='full'&&cfg.c!=='std'?' · '+COURSES[cfg.c].name:'')+' · '+WEATHERS[cfg.w].name+(metOn()?' · 🎵':'');if(!NET.starting)$('#goBtn').textContent=goTx(cfg.m);
   optBtns($('#optR'),RUNNERS,'r',(o,k)=>`${o.name}<small>${k==='me'?'예상':'목표'} ${fmtT(goalFor(k)*DIST/1000)} · ${fmtP(goalFor(k))}/km</small>`);
   optBtns($('#optW'),WEATHERS,'w',o=>`${o.name}<small>${o.desc}</small>`);
   const el=$('#optS');el.innerHTML='';
