@@ -300,6 +300,11 @@ body:has(#start:not(.hide)) button.sndB{display:none}
 .lvw{display:flex;flex-direction:column;align-items:flex-end;text-align:right;font-size:1.2rem;padding-left:1rem;border-left:1px solid var(--line)}
 .lvup{margin:.7rem 0 0;padding:.6rem .9rem;border-radius:.8rem;background:rgba(252,211,77,.16);color:#fde68a;font-weight:800;font-size:1.25rem}
 #lvHow{margin:.6rem 0 0;font-size:1.05rem;color:var(--mut)}
+body:has(#shop:not(.hide))>.sndB{display:none}
+.grB{display:block;width:100%;text-align:left;border:0;border-radius:1rem;padding:.8rem 1rem;margin:.2rem 0 .8rem;cursor:pointer;font:inherit;color:#3b2500;background:linear-gradient(180deg,#fde68a,#fbbf24);box-shadow:0 .3rem 0 #b45309}.grB b{display:block;font-size:1.35rem}.grB small{font-size:1.1rem}
+.grH{display:flex;align-items:center;justify-content:space-between;background:rgba(251,191,36,.14);border:1px solid rgba(251,191,36,.5);border-radius:1rem;padding:.5rem 1rem;margin:.5rem 0;font-size:1.3rem}.grH b{font-size:2.4rem;color:#fcd34d;line-height:1}.grM{color:#86efac;font-weight:800;font-size:1.3rem;margin:.3rem 0}
+.grR{display:grid;grid-template-columns:3rem 1fr 3.6rem 3.6rem;gap:.6rem;align-items:center;padding:.6rem 0;border-top:1px solid rgba(255,255,255,.1);text-align:left}.grR>em{width:3rem;height:3rem;border-radius:.8rem;display:grid;place-items:center;font-style:normal;font-size:1.5rem}.grR b{font-size:1.3rem;display:block}.grR b span{color:#fcd34d;font-size:1.1rem}.grR small{font-size:1.05rem;opacity:.8;display:block}.grR .btn{min-height:3.6rem;padding:0;font-size:1.8rem;font-weight:900;justify-content:center}.grR .btn:disabled{opacity:.3}
+.gpip{display:flex;gap:.2rem;margin-top:.3rem}.gpip>i{flex:1;height:.55rem;border-radius:.3rem;background:rgba(255,255,255,.14)}.grF{display:flex;gap:.6rem;margin-top:.8rem}.grF .pri{flex:1;justify-content:center}
 .rpgb{display:grid!important;grid-template-columns:1fr 1fr;gap:.7rem;margin-top:.5rem}
 .rpgb .btn{min-height:4.6rem;justify-content:center;font-size:1.4rem;font-weight:900;color:#fff;border:0;border-radius:1rem;box-shadow:0 .35rem 0 rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.3)}
 .rpgb .btn:active{transform:translateY(.25rem);box-shadow:0 .1rem 0 rgba(0,0,0,.35)}
@@ -479,7 +484,7 @@ button.hgoal{width:100%;font:inherit;font-size:1.15rem;color:inherit;text-align:
 <div class="ov" id="start"><div class="card">
   <div class="shd"><h1>Marathon Finish Challenge</h1><button type="button" id="coinPill"></button><button type="button" id="infoBtn" class="lang">?</button><a class="lang" href="../">한국어</a></div>
   <div class="tabs" id="tabs" role="tablist"><button type="button" role="tab" data-tb="real"></button><button type="button" role="tab" data-tb="me"></button><button type="button" role="tab" data-tb="coin"></button></div>
-  <div data-pane="real"><div id="homeTop"></div>
+  <div data-pane="real"><div id="homeTop"></div><div id="growBar"></div>
   <section class="two ga" id="gaBox"><h2 id="gaH"></h2>
   <div id="vsBox" class="case" style="display:none;border-left:.4rem solid #facc15;font-size:1.25rem;line-height:1.5"></div>
   <div id="planTop"></div>
@@ -729,13 +734,22 @@ const RPG={
     r=r&&typeof r==='object'?r:{};
     const n=k=>Number.isFinite(+r[k])?+r[k]:0,at=n('at')>0?n('at'):now;
     const fat=clamp(n('fat')-RPG.REC*Math.max(0,now-at)/3.6e6,0,100);
-    return {fat:Math.round(fat*10)/10,at:now,leg:clamp(n('leg')|0,0,5),core:clamp(n('core')|0,0,5),calf:clamp(n('calf')|0,0,5),calfx:Math.max(0,n('calfx')|0),legx:Math.max(0,n('legx')|0),corex:Math.max(0,n('corex')|0),km:Math.max(0,Math.round(n('km')*10)/10),day:Math.max(1,n('day')|0),roll:n('roll')|0};
+    return {fat:Math.round(fat*10)/10,at:now,leg:clamp(n('leg')|0,0,5),core:clamp(n('core')|0,0,5),calf:clamp(n('calf')|0,0,5),calfx:Math.max(0,n('calfx')|0),legx:Math.max(0,n('legx')|0),corex:Math.max(0,n('corex')|0),km:Math.max(0,Math.round(n('km')*10)/10),day:Math.max(1,n('day')|0),roll:n('roll')|0,spd:clamp(n('spd')|0,0,10),sta:clamp(n('sta')|0,0,10),tgh:clamp(n('tgh')|0,0,10),rcv:clamp(n('rcv')|0,0,10)};
   },
   LVXP:[0,30,80,160,280,450],
+  /* 성장 포인트: 경험치 10마다 1개. 네 능력치 중 골라 올린다 (각 10단계) */
+  GROW:{spd:.004,sta:.01,tgh:.025,rcv:.04},GXP:10,GMAX:10,
+  ptsOf(r){const q=RPG.norm(r,0);let used=0;for(const k in RPG.GROW)used+=q[k];const tot=Math.min(RPG.GMAX*4,Math.floor(RPG.xpOf(r)/RPG.GXP));return {tot,used,left:Math.max(0,tot-used)}},
+  grow(r,add,now){
+    if(!add||typeof add!=='object')return null;
+    const q=RPG.norm(r,now);let n=0;
+    for(const k of Object.keys(add)){const v=add[k];if(!Object.hasOwn(RPG.GROW,k)||!Number.isInteger(v)||v<0||q[k]+v>RPG.GMAX)return null;q[k]+=v;n+=v}
+    return n>0&&n<=RPG.ptsOf(r).left?q:null;
+  },
   xpOf(r){const q=RPG.norm(r,0);return Math.round(q.km+8*(q.leg+q.core+q.calf))},
   lvOf(r){const x=RPG.xpOf(r);let l=0;for(let i=1;i<RPG.LVXP.length;i++)if(x>=RPG.LVXP[i])l=i;return l},
   endOf(km){return clamp(Math.floor(Math.sqrt(Math.max(0,km)/4)),0,10)},
-  stOf(r,now){const q=RPG.norm(r,now);return {fat:Math.round(q.fat),leg:q.leg,core:q.core,calf:q.calf,end:RPG.endOf(q.km)}},
+  stOf(r,now){const q=RPG.norm(r,now);return {fat:Math.round(q.fat),leg:q.leg,core:q.core,calf:q.calf,end:RPG.endOf(q.km),spd:q.spd,sta:q.sta,tgh:q.tgh,rcv:q.rcv}},
   rest(r,k,now){
     const q=RPG.norm(r,now),o=RPG.REST[k];if(!o)return null;
     if(k==='roll'&&q.roll===q.day)return null;
@@ -749,7 +763,7 @@ const RPG={
     if(q[k+'x']>=q[k]+1){q[k]++;q[k+'x']=0}
     return q;
   },
-  gain(S){return Math.round(Math.min(S.d,S.E.DIST)/1000*0.8+S.maxM*0.12+(S.end==='injury'?10:0))},
+  gain(S){return Math.round((Math.min(S.d,S.E.DIST)/1000*0.8+S.maxM*0.12+(S.end==='injury'?10:0))*(S.E.rc||1))},
   afterRun(r,S,now){const q=RPG.norm(r,now);q.fat=clamp(q.fat+RPG.gain(S),0,100);q.km=Math.round((q.km+Math.min(S.d,S.E.DIST)/1000)*10)/10;return q}
 };
 /* c: {m,c,r,w,shoe,bag:[젤 종류],prof,demo,st:{fat,leg,core,end}} — st는 v3 설정에서만 계산에 반영한다 */
@@ -763,6 +777,8 @@ function create(c){
   const st=c.v>=3&&c.st&&typeof c.st==='object'?{fat:clamp(+c.st.fat||0,0,100),leg:clamp(c.st.leg|0,0,5),core:clamp(c.st.core|0,0,5),calf:clamp(c.st.calf|0,0,5),end:clamp(c.st.end|0,0,10)}:{fat:0,leg:0,core:0,calf:0,end:0};
   E.st=st;E.fm=(1+0.006*st.fat)*(1-0.04*st.leg);E.em=1-0.01*st.end;E.ck=1-0.12*st.core;E.kf=1-0.05*st.calf;
   const CH=c.v>=3&&CHARS[c.ch]||null;E.ch=CH?c.ch:'';E.goal0=goal;if(CH){E.goal=Math.round(goal*CH.g);E.fm*=CH.m;E.em*=CH.e}
+  /* v7: 골라서 키운 능력치 (스피드·지구력·근력·회복력) */
+  E.rc=1;if(c.v>=7&&c.st&&typeof c.st==='object'){const g=k=>clamp(c.st[k]|0,0,RPG.GMAX)*RPG.GROW[k];E.goal=Math.round(E.goal*(1-g('spd')));E.em*=1-g('sta');E.fm*=1-g('tgh');E.rc=1-g('rcv')}
   E.kit={};E.ht=0;
   const kt=c.kit&&typeof c.kit==='object'?c.kit:{};
   for(const k of ['belt','sun','cap']){const id=kt[k];if(typeof id==='string'&&Object.hasOwn(KITS,id)&&KITS[id].k===k){E.kit[k]=id;E.em*=KITS[id].e;E.fm*=KITS[id].m;E.ht+=KITS[id].h}}
@@ -992,7 +1008,7 @@ const RPG=SIM.RPG;
 function rpgNow(){const q=RPG.norm(SV.rpg,Date.now());return Object.assign(q,{st:RPG.stOf(SV.rpg,Date.now()),end:RPG.endOf(q.km)})}
 function rpgHtml(){
   const q=rpgNow(),f=Math.round(q.fat),col=f>=70?'#f87171':f>=40?'#fbbf24':'#4ade80';
-  return `<div class="rpg"><div><b>${CHN[SV.ch]}</b> · ${q.day} · total ${q.km}km</div><div class="rpgf">Fatigue <b style="color:${col}">${f}</b>/100<i class="fbar"><i style="width:${f}%;background:${col}"></i></i></div><div>Endurance Lv ${q.end} · Leg strength Lv ${q.leg} · Core Lv ${q.core} · Calf Lv ${q.calf}</div><div class="rpgb"><button class="btn" id="restBtn">Rest Room</button><button class="btn" id="gymBtn">Strength Gym</button></div></div>`;
+  return `<div class="rpg"><div><b>${CHN[SV.ch]}</b> · ${q.day} · total ${q.km}km</div><div class="rpgf">Fatigue <b style="color:${col}">${f}</b>/100<i class="fbar"><i style="width:${f}%;background:${col}"></i></i></div><div>Endurance Lv ${q.end} · Leg strength Lv ${q.leg} · Core Lv ${q.core} · Calf Lv ${q.calf}</div><div class="grS">${Object.keys(RPG.GROW).map(k=>GRI[k][0]+' '+tx('g_'+k)+' <b>'+q[k]+'</b>').join(' · ')}</div>${growBarHtml()||`<button type="button" class="btn" data-grow="1">${tx('grBtn')}</button>`}<div class="rpgb"><button class="btn" id="restBtn">Rest Room</button><button class="btn" id="gymBtn">Strength Gym</button></div></div>`;
 }
 const ANI={"mjSquat": {"n": 6, "r": 0.833}, "mjLunge": {"n": 6, "r": 1.061}, "mjDeadbug": {"n": 6, "r": 2.261}, "mjPlank": {"n": 6, "r": 2.766}, "mjSleep": {"n": 4, "r": 2.889}, "mjFoamroll": {"n": 4, "r": 1.97}, "mjCalf": {"n": 6, "r": 0.483},"hySquat": {"n": 6, "r": 0.706}, "hyLunge": {"n": 6, "r": 0.649}, "hyCalf": {"n": 6, "r": 0.502}, "hyPlank": {"n": 6, "r": 2.897}, "hyDeadbug": {"n": 6, "r": 2.04}, "hySleep": {"n": 2, "r": 2.219}, "hyFoamroll": {"n": 2, "r": 1.765}};
 let gymPrev=null;
@@ -1041,10 +1057,10 @@ function runAgain(){
 }
 function fatLine(){
   if(!S||S.demo)return '';
-  const n=fatAfter();return `<p class="fatline">${tx('fatL',RPG.gain(S),n,n>=50?tx('fatHi'):'')}</p>`;
+  const n=fatAfter();return `<p class="fatline">${tx('fatL',RPG.gain(S),n,n>=50?tx('fatHi'):'')}</p>`+(S.run?'':`<p id="grLn" data-km="${S.d/1000}">${growLine(Math.min(S.d,S.E.DIST)/1000)}</p>`);
 }
 function newState(demo,srv){
-  const s=SIM.create({v:6,ch:demo?'':SV.ch,st:demo?null:srv?srv.st:rpgNow().st,m:cfg.m,c:cfg.c,r:cfg.r,w:cfg.w,shoe:demo?'cush':srv?srv.shoe:SV.shoe,bag:demo?Array(MO.gels).fill('normal'):srv?srv.bag:SIM.makeBag(SV.gels,hasBelt()),kit:demo?null:srv?srv.kit:SV.kit,prof:SV.prof,demo:!!demo});
+  const s=SIM.create({v:7,ch:demo?'':SV.ch,st:demo?null:srv?srv.st:rpgNow().st,m:cfg.m,c:cfg.c,r:cfg.r,w:cfg.w,shoe:demo?'cush':srv?srv.shoe:SV.shoe,bag:demo?Array(MO.gels).fill('normal'):srv?srv.bag:SIM.makeBag(SV.gels,hasBelt()),kit:demo?null:srv?srv.kit:SV.kit,prof:SV.prof,demo:!!demo});
   s.others=mkOthers();
   return Object.assign(s,{demo:demo||null,run:srv?srv.run:null,botCd:0,botGel:{},shown:{},overFlags:{},vis:0});
 }
@@ -1846,6 +1862,7 @@ function setPlayer(p){
   if(!p)return;NET.on=true;
   SV.coins=p.coins;SV.shoe=SHOES[p.shoe]?p.shoe:'gomu';SV.shoes=p.shoes||['gomu'];SV.gels=Object.assign({basic:0,normal:0,prem:0,caf:0},p.gels||{});SV.belt=!!p.belt;SV.quiz=p.quiz||{};if(p.wx)SV.wx=p.wx;if(p.week){SV.week=p.week;if(typeof homeBind==='function'&&!document.querySelector('#rlMsg.ok'))try{homeBind()}catch(e){}}if(p.meta){SV.meta=p.meta;SV.kit=p.meta.kit||{};SV.today=p.today;SV.feat=p.feat}if(p.rpg){SV.rpg=Object.assign({},p.rpg,{at:Date.now()})}save();
   document.querySelectorAll('.coinNow').forEach(e=>e.textContent=SV.coins);
+  if(typeof growBarHtml==='function'&&$('#growBar'))try{$('#growBar').innerHTML=growBarHtml()}catch(e){}
   const b=$('#shopBtn2');if(b)b.textContent='Shop ('+SV.coins+' coins)';
 }
 function syncState(){
@@ -2092,6 +2109,7 @@ function afterRunHtml(j){
   if(r.pb)L.push(`<b style="color:#fcd34d">${tx('pbLine',r.pbBonus||0)}</b>`);
   (j.ach||[]).forEach(id=>L.push(`<b style="color:#fcd34d">🏅 ${tx('achLine',tx('a_'+id),ACHS[id])}</b>`));
   if(j.mis)L.push(`<b>${tx('mGet')}</b> <button class="btn mini gold" id="misGet">${tx('claim',MREW.run)}</button>`);
+  if(r.d&&S&&!S.demo)L.push(`<span id="grLn" data-km="${r.d/1000}">${growLine(r.d/1000)}</span>`);
   const ns=nextShoe();
   if(ns){const need=SHOES[ns].price-SV.coins;
     L.push(need>0?`${tx('nudge','<b>'+SHOES[ns].name+'</b>',need,Math.ceil(need/VREW))}${vqTotalLeft()?` <button class="btn mini gold" id="nudgeVq">${tx('nudgeBtn')}</button>`:''}`:`${tx('nudgeOk','<b>'+SHOES[ns].name+'</b>')} <button class="btn mini gold" id="nudgeShop">${tx('nudgeShop')}</button>`)}
@@ -2295,6 +2313,39 @@ function campHome(){
 /* ---------- 대회 신청: 대회 날까지 남은 일수 동안 훈련·보강운동·휴식으로 준비한다 (진행 상황은 이 기기에 저장, 계산과 무관) ---------- */
 Object.assign(TXK,[,{}][0]);
 Object.assign(TXE,{plBtn:'📅 Enter a race',plBtnS:'Train, strengthen and rest until race day, then go for a record',plT:'Enter a race',plSub:'Entering a race starts a build-up period. Each training run, strength session or night of sleep uses one day. On race day you run with the stats you built and the fatigue you have left.',plPick:'{0} · {1} days to prepare',plD:'D-{0}',plDday:'RACE DAY',plHead:'Preparing for {0}',plStat:'Runs {0} · Strength {1} · Rest {2}',plTip:'Today',tipRest:'Fatigue is high. Sleep and recover today.',tipTaper:'Race is close. Keep it to an easy run or rest to shed fatigue.',tipGym:'Do a strength session for legs, core and calves.',tipRun:'Do a training run to build endurance.',tipRace:'Race day! You start with fatigue {0}.',plRun:'Training run',plGym:'Strength',plRest:'Rest',plGo:'🏁 Start the race',plCancel:'Cancel entry',plCancelQ:'Cancel this race entry? The stats you built stay.',plDay:'📅 A day has passed · {0} to race day',plDone:'🏁 {0} race result',plPrep:'{0} days of build-up: {1} runs · {2} strength · {3} rest',plGrow:'Growth: legs {0}→{1} · core {2}→{3} · calves {4}→{5} · endurance {6}→{7}',plFaster:'{0} faster than your previous best!',plSlower:'{0} slower than your previous best. Check your fatigue and fuelling before the race.',plFirst:'Your first finish at this distance. Beat it at your next race.',plDnf:'You did not finish. Enter again and use the build-up better.',plClose:'Close'});
+/* ---------- 성장 포인트: 달려서 모은 경험치로 능력치를 골라 키운다 ---------- */
+Object.assign(TXE,{grT:'Grow your runner',grSub:'Every {0} XP earns 1 point. XP comes from running (1 per km) and strength levels (8 each). Spend points on the stats you want.',grLeft:'Points to spend',grUsed:'XP {0} · {1} of {2} points used · next point in {3} XP',grFull:'XP {0} · all {2} points earned',grOk:'Confirm',grPick:'Tap + to choose a stat',grWarn:'Confirmed points cannot be taken back.',grMax:'MAX',grBar:'⭐ {0} growth points ready',grBarS:'Pick a stat and grow your runner',grVet:'You have run {0}km so far, and it all counts',grBtn:'⭐ Grow stats',grDone:'Your runner grew!',grXp:'⭐ XP +{0}',grPt:'{0} points to spend',grNx:'{0} XP to the next point',g_spd:'Speed',g_spd_d:'Goal pace 0.4% faster per level',g_sta:'Energy saving',g_sta_d:'Energy use -1% per level',g_tgh:'Injury guard',g_tgh_d:'Injury build-up -2.5% per level',g_rcv:'Recovery',g_rcv_d:'Fatigue after a run -4% per level'});
+const GRI={spd:['⚡','#f59e0b'],sta:['🔋','#22c55e'],tgh:['🛡️','#60a5fa'],rcv:['💧','#c084fc']};
+let growAdd={};
+function growNow(){const q=rpgNow(),p=RPG.ptsOf(SV.rpg),x=RPG.xpOf(SV.rpg);return {q,p,x,nx:p.tot>=RPG.GMAX*4?0:RPG.GXP-x%RPG.GXP}}
+function growPips(k,v,a){return `<i class="gpip">${Array.from({length:RPG.GMAX},(_,i)=>`<i style="${i<v?'background:'+GRI[k][1]:i<v+a?'background:#fff;box-shadow:0 0 .5rem '+GRI[k][1]:''}"></i>`).join('')}</i>`}
+function growBarHtml(){
+  const {q,p}=growNow();if(!p.left)return '';
+  return `<button type="button" class="grB" data-grow="1"><b>${tx('grBar',p.left)}</b><small>${!p.used&&p.left>=3?tx('grVet',q.km):tx('grBarS')}</small></button>`;
+}
+function growLine(km){
+  const {p,nx}=growNow();
+  return `${tx('grXp',Math.round(km))} · ${p.left?`<b style="color:#fcd34d">${tx('grPt',p.left)}</b> <button type="button" class="btn mini gold" data-grow="1">${tx('grBtn')}</button>`:tx('grNx',nx)}`;
+}
+function openGrow(msg){
+  const {q,p,x,nx}=growNow(),n=Object.values(growAdd).reduce((a,b)=>a+b,0),left=p.left-n,card=$('#shopCard');
+  card.innerHTML=`<h1>${tx('grT')}</h1><div class="grH"><span>${tx('grLeft')}</span><b>${left}</b></div><p class="sub2">${tx(nx?'grUsed':'grFull',x,p.used,p.tot,nx)}</p>${msg?`<p class="grM">${msg}</p>`:''}${Object.keys(RPG.GROW).map(k=>{const a=growAdd[k]||0,v=q[k];return `<div class="grR"><em style="background:${GRI[k][1]}">${GRI[k][0]}</em><div><b>${tx('g_'+k)} <span>Lv ${v+a}${v+a>=RPG.GMAX?' · '+tx('grMax'):''}</span></b><small>${tx('g_'+k+'_d')}</small>${growPips(k,v,a)}</div><button type="button" class="btn" data-gm="${k}" aria-label="${tx('g_'+k)} -" ${a?'':'disabled'}>−</button><button type="button" class="btn gold" data-gp="${k}" aria-label="${tx('g_'+k)} +" ${left>0&&v+a<RPG.GMAX?'':'disabled'}>+</button></div>`}).join('')}<p class="disc">${tx('grSub',RPG.GXP)} ${tx('grWarn')}</p><div class="grF"><button class="btn pri" id="grOk" ${n?'':'disabled'}>${n?tx('grOk')+' (+'+n+')':tx(p.left?'grPick':'grOk')}</button><button class="btn" id="closeShop">${tx('close')}</button></div>`;
+  $('#shop').classList.remove('hide');
+  card.querySelectorAll('[data-gp]').forEach(b=>b.onclick=()=>{growAdd[b.dataset.gp]=(growAdd[b.dataset.gp]||0)+1;sfx('ui');openGrow()});
+  card.querySelectorAll('[data-gm]').forEach(b=>b.onclick=()=>{growAdd[b.dataset.gm]--;openGrow()});
+  $('#closeShop').onclick=()=>{growAdd={};$('#shop').classList.add('hide');growLeave()};
+  $('#grOk').onclick=()=>{
+    const add={};for(const k in growAdd)if(growAdd[k]>0)add[k]=growAdd[k];
+    const ok=()=>{growAdd={};sfx('lvl');openGrow('🎉 '+tx('grDone'))};$('#grOk').disabled=true;
+    if(srvMode()){api('grow',{add}).then(j=>{setPlayer(j.player);ok()},e=>{growAdd={};syncState();openGrow(errMsg(e))});return}
+    const r=RPG.grow(SV.rpg,add,Date.now());if(r){SV.rpg=r;save();ok()}else{growAdd={};openGrow()}
+  };
+}
+function growLeave(){
+  if(!$('#start').classList.contains('hide'))return buildStart();
+  const a=$('#grLn');if(a)a.innerHTML=growLine(+a.dataset.km);
+}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-grow]');if(b){growAdd={};openGrow()}});
 const PLAN_DAYS={'10k':7,half:10,full:14};let planRace=false;
 function planSt(){const s=RPG.stOf(SV.rpg,Date.now());return {fat:s.fat,leg:s.leg,core:s.core,calf:s.calf,end:s.end}}
 function planD(p){return p.left>0?tx('plD',p.left):tx('plDday')}
@@ -3039,7 +3090,7 @@ function buildStart(){
   $('#courseBox').style.display=cfg.m==='full'?'block':'none';
   optBtns($('#optC'),COURSES,'c',(o,k)=>`${o.name}<small>${k==='std'?'Fictional · flat':['boston','nyc','london'].includes(k)?'World major':'Korean race'}</small>`);
   {const cl=climbs(cfg.m,cfg.c).slice(0,3).sort((x,y)=>x.a-y.a);$('#courseDesc').textContent=COURSES[cfg.c].desc+(cfg.c==='std'||cfg.m!=='full'?'':tx(cfg.c==='seoul'?'elApproxS':'elApprox'))+(cl.length?' · Hill sections: '+cl.map(x=>x.a+'km').join(', '):'')}
-  hubBind();homeBind();campHome();planHome();$('#prep').innerHTML=prepHtml(cfg.m);prepBind($('#prep'));$('#tourBar').innerHTML=tourBarHtml();$('#tourBtn').onclick=()=>openTour();
+  $('#growBar').innerHTML=growBarHtml();hubBind();homeBind();campHome();planHome();$('#prep').innerHTML=prepHtml(cfg.m);prepBind($('#prep'));$('#tourBar').innerHTML=tourBarHtml();$('#tourBtn').onclick=()=>openTour();
   $('#promo').innerHTML=chanHtml();lvBuild();uiBuild();$('#metBar').innerHTML=metBarHtml();if(metMode())$('#metBtn').onclick=()=>{SV.met=SV.met?0:1;save();sndInit();buildStart()};$('#rsBar').innerHTML=MO.train?'':rsBarHtml();if(!MO.train)$('#rsBtn').onclick=openReady;$('#raceMore').classList.toggle('hide',!!MO.train);
   $('#mission').innerHTML=missionHtml();if($('#rankBtn'))$('#rankBtn').onclick=openRank;
   $('#nick').addEventListener('input',e=>{SV.nick=e.target.value.trim().slice(0,12)||'Runner';save()});
@@ -3058,7 +3109,7 @@ function begin(demo){
   if(demo||NET.dead||cfg.r==='me')return launch(demo,null);
   if(NET.starting)return;if(NET.sub){setTimeout(()=>begin(demo),300);return}NET.starting=true;
   const btn=RD?$('#rdGo'):$('#goBtn'),lab=btn.innerHTML;btn.disabled=true;btn.textContent='Connecting to server…';
-  api('start',{cfg:{v:6,ch:SV.ch,m:cfg.m,c:cfg.c,r:cfg.r,w:cfg.w,fx:cfg.fx?1:0}}).then(j=>{setPlayer(j.player);if(RUNNERS[j.r]&&WEATHERS[j.w]){cfg.r=j.r;cfg.w=j.w;cfg.lock=1}return {run:j.run,bag:j.bag,shoe:j.shoe,kit:j.kit||{},st:j.st||{}}},()=>null)
+  api('start',{cfg:{v:7,ch:SV.ch,m:cfg.m,c:cfg.c,r:cfg.r,w:cfg.w,fx:cfg.fx?1:0}}).then(j=>{setPlayer(j.player);if(RUNNERS[j.r]&&WEATHERS[j.w]){cfg.r=j.r;cfg.w=j.w;cfg.lock=1}return {run:j.run,bag:j.bag,shoe:j.shoe,kit:j.kit||{},st:j.st||{}}},()=>null)
     .then(srv=>{NET.starting=false;btn.disabled=false;btn.innerHTML=lab;launch(null,srv)});
 }
 function launch(demo,srv){
