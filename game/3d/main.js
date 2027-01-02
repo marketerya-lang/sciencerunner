@@ -6,7 +6,7 @@ import {makeHero,Crowd,poseRun,poseCheer,poseIdle,poseReady,poseSip,blend,pinFee
 import {dress} from './gear.js?v=2';
 import {snd,step as sndStep,breath,sndTick,wire,SN} from './sound.js?v=2';
 import {plan,strideOf,feedOf} from './guide.js?v=1';
-import {A,sync,start,practice,submit,shop,kit,gels,lv,setCh,why,fat,rolled,rest} from './account.js?v=6';
+import {A,sync,start,practice,submit,shop,kit,gels,lv,setCh,why,fat,rolled,rest,pts,stat,grow} from './account.js?v=7';
 const T=window.THREE,$=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s),clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),PI=Math.PI;
 const ease=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)},mix=(a,b,t)=>a+(b-a)*t;
 const fmt=t=>{t=Math.max(0,Math.round(t));const h=t/3600|0,m=(t%3600)/60|0,s=String(t%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+s:m+':'+s};
@@ -364,7 +364,7 @@ function finish(){
 function reward(ok){const e=$('#eC'),s=S,run=R0&&R0.run;R0=null;e.className='';
   if(!run){e.textContent='서버에 연결되지 않은 연습이라 코인과 랭킹에 반영되지 않습니다.';return}
   e.textContent='서버가 기록을 확인하는 중…';busy=true;goLab();
-  submit(run,s.log).then(j=>{const r=j.res,more=[r.pb?'최고 기록 +'+r.pbBonus:'',j.ach&&j.ach.length?'새 메달 '+j.ach.length+'개':''].filter(Boolean).join(' · ');e.className='ok';snd('coin');e.innerHTML='<b>+'+r.earn+' 코인</b>'+(more?' · '+more:'')+'<small>보유 '+A.sv.coins.toLocaleString()+' 코인'+(r.finished&&j.saved?' · 랭킹에 저장됨':'')+'</small>'},
+  submit(run,s.log).then(j=>{const r=j.res,more=[r.pb?'최고 기록 +'+r.pbBonus:'',j.ach&&j.ach.length?'새 메달 '+j.ach.length+'개':''].filter(Boolean).join(' · ');e.className='ok';snd('coin');e.innerHTML='<b>+'+r.earn+' 코인</b>'+(more?' · '+more:'')+'<small>보유 '+A.sv.coins.toLocaleString()+' 코인'+(r.finished&&j.saved?' · 랭킹에 저장됨':'')+'</small><small>⭐ 경험치 +'+Math.round(r.d/1000)+(pts().left?' · 쓸 수 있는 포인트 '+pts().left+'개 (출발 준비에서 키우기)':'')+'</small>'},
     x=>{e.textContent=why(x)+' 이번 코인은 반영되지 않았습니다.'}).finally(()=>{busy=false;goLab()})}
 const LVN=['입문','서브 4:30','서브 4','서브 3:30','싱글','서브 3'];
 function goLab(t){for(const [i,n] of [['#go','출발 준비 →'],['#rGo','▶ 출발!'],['#again','다시 달리기']]){const b=$(i);b.disabled=busy;b.textContent=busy?(t||'기록 확인 중…'):n}}
@@ -372,7 +372,17 @@ function acct(){const v=A.sv;$('#acc').innerHTML='<span>🏃 <b>'+LVN[lv()]+'</b
 A.change=acct;
 /* ---------- 출발 준비: 캐릭터·장비·피로도를 한 화면에서 확인하고 출발한다 ---------- */
 const WXN={cool:'선선함',cold:'추움',mild:'포근함',hot:'더움'},CHT={mj:'빠르지만 금방 지치고 다치기 쉬워요. 페이스 조절이 관건.',hy:'느리지만 지치지 않고 거의 다치지 않아요. 꾸준함이 무기.'};
-let restOn=false,restB=false;
+let restOn=false,restB=false,growOn=false,growB=false,growA={};
+/* 능력치: 이름과 설명은 원래 게임의 '능력치 키우기'와 같다 */
+const GRW={spd:['⚡','스피드','기록이 빨라져요','1km 목표',n=>fmt(Math.round(SIM.goalOf(MAP,'l'+lv())*SIM.CHARS[ch].g*(1-SIM.RPG.GROW.spd*n)))],sta:['🔋','체력','후반에 에너지가 덜 바닥나요','에너지 소모',n=>n?'-'+n+'%':'0%'],tgh:['🛡️','부상 내성','근육 부담이 천천히 쌓여요','부상 누적',n=>n?'-'+n*2.5+'%':'0%'],rcv:['💧','회복력','달린 뒤 피로가 덜 쌓여요','피로도',n=>n?'-'+n*4+'%':'0%']};
+function drawGrow(){
+  const st=stat(),P=pts(),n=Object.values(growA).reduce((a,b)=>a+b,0),left=P.left-n,off=A.dead||growB,mx=SIM.RPG.GMAX;
+  $('#rdy').classList.toggle('gr',growOn&&n>0);
+  $('#rG').innerHTML=`<button type="button" id="rGt" aria-expanded="${growOn}"${P.left?' class="hot"':''}><span>${Object.entries(GRW).map(([k,g])=>g[0]+g[1]+' <b>'+st[k]+'</b>').join(' ')}</span><em>${P.left?'⭐ 포인트 '+P.left+'개':'능력치'} ${growOn?'▴':'▾'}</em></button>`+(growOn?`<div class="gl">${Object.entries(GRW).map(([k,g])=>{const v=st[k],a=growA[k]||0;return `<div><p><b>${g[0]} ${g[1]}</b> Lv ${v+a}${v+a>=mx?' 최고':''}<small>${g[2]}</small><small>${g[3]} ${a?g[4](v)+' → <u>'+g[4](v+a)+'</u>':g[4](v)}</small></p><button type="button" data-g="${k}" data-n="-1" aria-label="${g[1]} 빼기"${a&&!off?'':' disabled'}>−</button><button type="button" data-g="${k}" data-n="1" aria-label="${g[1]} 올리기"${left>0&&v+a<mx&&!off?'':' disabled'}>+</button></div>`}).join('')}<button type="button" id="rGo2"${n&&!off?'':' disabled'}>${n?'이대로 키우기 (+'+n+') · 확정 후 취소 불가':P.left?'+를 눌러 고르세요 (남은 포인트 '+left+')':'달려서 경험치 10을 모으면 포인트 1개를 받아요'}</button></div>`:'');
+  $('#rGt').onclick=()=>{growOn=!growOn;growA={};drawGrow()};
+  $$('#rG [data-g]').forEach(b=>b.onclick=()=>{const k=b.dataset.g;growA[k]=(growA[k]||0)+ +b.dataset.n;snd('ui');drawGrow()});
+  const go=$('#rGo2');if(go)go.onclick=()=>{const add={};for(const k in growA)if(growA[k]>0)add[k]=growA[k];growB=true;$('#rE').textContent='';drawGrow();
+    grow(add).then(()=>{snd('buy');$('#rE').textContent='능력치가 올랐어요!'},e=>{snd('no');$('#rE').textContent=why(e)}).finally(()=>{growB=false;growA={};drawRdy()})}}
 function drawRdy(){if($('#rdy').classList.contains('hide'))return;
   const v=A.sv,K=SIM.KITS,f=fat(),g=gels(),tired=f>=50,low=v.shoe==='gomu',img=(id,no)=>window.SHOP3D?`<img src="${SHOP3D.file(id,'.webp')}" alt=""${no?' class="no"':''}>`:'';
   $('#rM').textContent=SIM.MODES[MAP].name+' · '+WXN[WX];$('#rT').textContent=CHT[ch];
@@ -380,12 +390,13 @@ function drawRdy(){if($('#rdy').classList.contains('hide'))return;
     kt=(c,n,no)=>{const id=v.kit[c];return K[id]?sl(c,n,id,no,K[id].name):c==='belt'&&v.belt?sl(c,n,'belt',no,SIM.BELT.name):sl(c,n,'',no)};
   const gid=Object.keys(SIM.GELS).filter(k=>v.gels[k]>0).pop();
   $('#rS').innerHTML=sl('shoe','신발',v.shoe,'',SIM.SHOES[v.shoe].name,low?'추천: '+SIM.SHOES.entry.name:'')+sl('gel','에너지젤',g?gid:'','normal',g?g+'개 휴대':'없음')+`<button type="button" data-r="rest" aria-expanded="${restOn}"${tired?' class="wn"':''}><small>피로도</small><em>${tired?'😫':'😊'}</em><b>${f} / 100</b><i>${tired?'휴식 권장':'눌러서 휴식'}</i></button>`+kt('belt','벨트','belt')+kt('sun','선글라스','s_trail')+kt('cap','모자','c_willow');
+  drawGrow();
   const P=SIM.RPG.REST.spa.price,off=A.dead||restB;
   $('#rR').hidden=!restOn;$('#rR').innerHTML=[['sleep','😴 잠자기','피로도 -35',f<=0],['roll','🧘 스트레칭',rolled()?'오늘은 완료':'피로도 -10',f<=0||rolled()],['spa','💆 마사지','-50 · '+P+'코인',f<=0||v.coins<P]].map(([k,n,d,x])=>`<button type="button" data-k="${k}"${x||off?' disabled':''}>${n}<small>${d}</small></button>`).join('');
   if(A.dead)$('#rE').textContent='서버에 연결되지 않아 연습으로 달립니다.';
   $$('#rS [data-r]').forEach(b=>b.onclick=()=>{const k=b.dataset.r;if(k==='rest'){restOn=!restOn;drawRdy()}else shop(acct,k)});
   $$('#rR [data-k]').forEach(b=>b.onclick=()=>{if(restB)return;restB=true;$('#rE').textContent='';$$('#rR button').forEach(x=>x.disabled=true);rest(b.dataset.k).then(()=>snd('ui'),e=>{snd('no');$('#rE').textContent=why(e)}).finally(()=>{restB=false;drawRdy()})})}
-function openRdy(){if(busy)return;mode='menu';S=null;R0=null;restOn=fat()>=50;$('#rE').textContent='';for(const i of ['#start','#end','#hud'])$(i).classList.add('hide');$('#rdy').classList.remove('hide');$('#rdy .card').scrollTop=0;frK=-1;drawRdy()}
+function openRdy(){if(busy)return;mode='menu';S=null;R0=null;restOn=fat()>=50;growOn=false;growA={};$('#rE').textContent='';for(const i of ['#start','#end','#hud'])$(i).classList.add('hide');$('#rdy').classList.remove('hide');$('#rdy .card').scrollTop=0;frK=-1;drawRdy()}
 function toStart(){mode='menu';S=null;R0=null;for(const i of ['#end','#rdy','#hud'])$(i).classList.add('hide');$('#start').classList.remove('hide');$('#cd').textContent='';frK=-1}
 async function launch(){if(busy||mode==='run'||mode==='count')return;busy=true;goLab('서버 연결 중…');R0=await start(ch,WX,MAP);busy=false;goLab();if(!R0)R0=practice(ch,WX,MAP);begin();
   msg((R0.run?'':'연결 안 됨: 연습으로 달립니다. ')+'목표 페이스 '+fmt(S.E.goal)+' /km')}

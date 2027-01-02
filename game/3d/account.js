@@ -26,10 +26,14 @@ export const gels=()=>SIM.makeBag(A.sv.gels,A.sv.belt||!!A.sv.kit.belt).length;
 export const fat=()=>Math.round(RPG.norm(A.sv.rpg||{},Date.now()).fat);
 export const rolled=()=>{const q=RPG.norm(A.sv.rpg||{},Date.now());return q.roll===q.day};
 export const rest=k=>api('rest',{k}).then(j=>{setPlayer(j.player)});
+/* 능력치 키우기: 포인트는 쌓인 경험치로 서버가 계산한다 */
+export const pts=()=>RPG.ptsOf(A.sv.rpg||{});
+export const stat=()=>RPG.norm(A.sv.rpg||{},Date.now());
+export const grow=add=>api('grow',{add}).then(j=>{setPlayer(j.player)});
 /* 출발: 신발·젤·장비·피로도·레벨은 서버가 알려 준 값만 쓴다. 연결이 안 되면 null (연습) */
-export async function start(ch,w,m){try{const j=await api('start',{cfg:{v:6,ch,m,c:'std',r:'l'+lv(),w,fx:1}});setPlayer(j.player);
-  return {run:j.run,cfg:{m,c:'std',r:j.r,w:j.w,shoe:j.shoe,bag:j.bag,v:6,ch,kit:j.kit||{},st:j.st||{}}}}catch(e){return null}}
-export const practice=(ch,w,m)=>({run:null,cfg:{m,c:'std',r:'l'+lv(),w,shoe:A.sv.shoe,bag:SIM.makeBag(A.sv.gels,A.sv.belt||!!A.sv.kit.belt),v:6,ch,kit:{},st:RPG.stOf(A.sv.rpg||{},Date.now())}});
+export async function start(ch,w,m){try{const j=await api('start',{cfg:{v:7,ch,m,c:'std',r:'l'+lv(),w,fx:1}});setPlayer(j.player);
+  return {run:j.run,cfg:{m,c:'std',r:j.r,w:j.w,shoe:j.shoe,bag:j.bag,v:7,ch,kit:j.kit||{},st:j.st||{}}}}catch(e){return null}}
+export const practice=(ch,w,m)=>({run:null,cfg:{m,c:'std',r:'l'+lv(),w,shoe:A.sv.shoe,bag:SIM.makeBag(A.sv.gels,A.sv.belt||!!A.sv.kit.belt),v:7,ch,kit:{},st:RPG.stOf(A.sv.rpg||{},Date.now())}});
 export async function submit(run,log){const j=await api('submit',{run,log});setPlayer(j.player);return j}
 /* ---------- 상점 ---------- */
 let tab='shoe',box=null;const $=s=>box.querySelector(s);
