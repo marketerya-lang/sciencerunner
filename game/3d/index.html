@@ -97,8 +97,8 @@ body[data-q="2"] #gT,body[data-q="3"] #gT,body[data-q="2"] #gL,body[data-q="3"] 
 @media(max-height:700px) and (orientation:portrait){#start .card p:not(.hint){display:none}.hint br{display:none}.card{padding:14px 14px 12px}.go2{padding:8px}#msg{bottom:calc(var(--sb) + 176px)}}
 @media(orientation:landscape) and (max-height:520px){#top{max-width:430px}#mid{position:absolute;left:var(--sl);right:var(--sr);top:var(--st);max-width:none;margin:0}#msg{bottom:calc(var(--sb) + 44px)}#pad{grid-template-rows:repeat(3,44px)}#cd{font-size:96px}.ov{align-items:center;justify-content:flex-end}.card{width:min(440px,60%);max-height:calc(100vh - 16px);padding:12px 16px}#start .card p:not(.hint){display:none}.pick{margin:8px 0}.go1{height:48px}}
 @media(prefers-reduced-motion:reduce){.go1,#act button.go{animation:none!important}}
-#maps{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}#maps button{position:relative;overflow:hidden;padding:0 0 7px;text-align:left;background:rgba(255,255,255,.06);border-radius:18px;border:2px solid transparent;transition:border-color .2s,transform .12s}
-#maps button:active{transform:scale(.97)}#maps button.on{border-color:var(--ac);background:rgba(255,138,61,.14)}#maps img{display:block;width:100%;height:78px;object-fit:cover;margin-bottom:5px;background:#9cc4ea}#maps b,#maps span{display:block;padding:0 10px}#maps b{font-size:15.5px}#maps span{font-size:11.5px;color:#b4c2d9}
+#maps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}#maps button{position:relative;overflow:hidden;padding:0 0 7px;text-align:left;background:rgba(255,255,255,.06);border-radius:18px;border:2px solid transparent;transition:border-color .2s,transform .12s}
+#maps button:active{transform:scale(.97)}#maps button.on{border-color:var(--ac);background:rgba(255,138,61,.14)}#maps img{display:block;width:100%;height:62px;object-fit:cover;margin-bottom:5px;background:#9cc4ea}#maps b,#maps span{display:block;padding:0 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#maps b{font-size:14px}#maps span{font-size:11.5px;color:#b4c2d9}
 #maps button.on::after{content:"✓";position:absolute;right:7px;top:7px;width:24px;height:24px;border-radius:50%;background:var(--ac);color:var(--ink);font-weight:900;font-size:14px;line-height:24px;text-align:center}
 body.ld #start .card{opacity:.6;pointer-events:none}#wd{display:inline-block;margin:7px auto 0;padding:4px 12px;border-radius:99px;background:rgba(58,130,200,.85);font-size:12.5px;font-weight:800}#wdw{text-align:center}
 @media(max-height:700px) and (orientation:portrait),(orientation:landscape) and (max-height:520px){#maps img{height:46px}#start h1{font-size:18px}#maps span,.pick span{display:none}#start .hint{display:none}#go{position:sticky;bottom:0;z-index:2}}
@@ -112,6 +112,15 @@ button.go2{border:0;font-family:inherit;cursor:pointer}.two{display:grid;grid-te
 #shop3 nav{display:flex;gap:6px;margin:8px 0}#eR div:last-child:nth-child(odd){grid-column:1/-1}#shop3 nav button{flex:1 1 auto;padding:0 4px;white-space:nowrap;height:42px;border:0;border-radius:13px;background:rgba(255,255,255,.07);color:#c3cfe3;font:700 14px inherit;font-family:inherit}#shop3 nav [aria-pressed=true]{background:var(--ac2);color:var(--ink)}
 #shop3 .er{color:var(--warn);font-size:14px}#shop3 .er:not(:empty){margin-bottom:6px}#shop3 main{flex:1;overflow:auto;padding-bottom:var(--sb)}
 #shop3 .btn{display:flex;align-items:center;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.1);color:#fff;font-family:inherit;font-weight:800;cursor:pointer}
+/* 출발 준비 창 */
+#start #mD{margin-bottom:10px}#start #themes{margin-top:9px}
+#rdy h1{display:flex;align-items:center;gap:8px}#rdy h1 small{font-size:12.5px;font-weight:600;color:#b4c2d9;margin-left:auto;text-align:right}#rBack{width:40px;height:40px;border-radius:13px;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:19px}
+#rT{font-size:12.5px;margin:0 0 9px;color:#dbe4f0}#rS{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+#rS button{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;padding:6px 4px;border-radius:15px;border:2px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#fff;font:inherit}
+#rS small{font-size:11.5px;color:#b4c2d9}#rS img{height:40px;max-width:100%;object-fit:contain}#rS img.no{filter:grayscale(1) brightness(.5)}#rS em{font-style:normal;font-size:28px;line-height:40px}#rS b{font-size:12.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rS i{font-style:normal;font-size:11.5px;color:#86efac}#rS .wn{border-color:#fbbf24}#rS .wn i{color:#fde68a}
+#rR{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:7px}#rR[hidden]{display:none}#rR button{padding:8px 4px;border:0;border-radius:13px;background:rgba(96,165,250,.24);color:#fff;font:700 12.5px inherit;font-family:inherit}#rR button:disabled{opacity:.45}#rR small{display:block;font-weight:600;color:#c3d6f3;font-size:11.5px}
+#rE{font-size:12.5px;color:#fbbf24;margin:6px 0 0}#rE:empty{display:none}#rGo{margin-top:10px;position:sticky;bottom:0;z-index:2}
+@media(orientation:landscape) and (max-height:520px){#rdy .card{width:min(520px,66%)}#rdy .pick{margin:6px 0}#rdy .pick canvas{width:34px;height:34px}#rdy .pick button{padding:4px 8px}#rT{display:none}#rS{grid-template-columns:repeat(6,1fr)}#rS img{height:30px}#rS em{font-size:22px;line-height:30px}}
 </style></head><body>
 <canvas id="c"></canvas><div class="gr" id="gV"></div><div class="gr" id="gT"></div><div class="gr" id="gL"></div><canvas id="fx"></canvas>
 <div id="hud" class="hide">
@@ -127,13 +136,16 @@ button.go2{border:0;font-family:inherit;cursor:pointer}.two{display:grid;grid-te
  <div id="act"><button id="aW" class="dim">💧<br>물</button><button id="aG">⚡<br>젤 1</button></div>
 </div>
 <div class="ov" id="start"><div class="card"><h1>어디를 달릴까요?<em>3D 시험판</em><button type="button" class="sndB"></button></h1>
- <div id="maps"><button data-m="cc5"><img src="img/cc5.webp" alt="" width="320" height="180"><b>춘천 의암호</b><span>5km · 오르막 연습</span></button><button data-m="hr5"><img src="img/hr5.webp" alt="" width="320" height="180"><b>한강 다리</b><span>5km · 맞바람 연습</span></button></div><p id="mD"></p>
- <div class="pick"><button data-c="mj" class="on"><canvas width="100" height="100"></canvas><div><b>민재</b><span>빠르지만 부상 위험이 큼</span></div></button><button data-c="hy"><canvas width="100" height="100"></canvas><div><b>형님</b><span>느리지만 잘 다치지 않음</span></div></button></div>
+ <div id="maps"><button data-m="cc5"><img src="img/cc5.webp" alt="" width="320" height="180"><b>춘천 의암호</b><span>오르막 연습</span></button><button data-m="hr5"><img src="img/hr5.webp" alt="" width="320" height="180"><b>한강 다리</b><span>맞바람 연습</span></button><button data-m="sm5"><img src="img/sm5.webp" alt="" width="320" height="180"><b>서울 잠실</b><span>평지 페이스</span></button><button data-m="gw5"><img src="img/gw5.webp" alt="" width="320" height="180"><b>광화문</b><span>경복궁 한 바퀴</span></button><button data-m="jj5"><img src="img/jj5.webp" alt="" width="320" height="180"><b>제주 바다</b><span>바닷바람</span></button><button data-m="hc5"><img src="img/hc5.webp" alt="" width="320" height="180"><b>합천 벚꽃길</b><span>짧은 언덕</span></button></div><p id="mD"></p>
  <div id="themes"><button data-t="autumn"><i></i>가을</button><button data-t="winter"><i></i>겨울</button><button data-t="spring"><i></i>봄</button></div>
  <div id="acc"></div>
- <button class="go1" id="go" disabled>불러오는 중…</button><div class="two"><button class="go2 shp" id="shp">🛒 상점</button><a class="go2" href="../">원래 게임으로</a></div><p class="hint">달리는 중 화면을 밀면 시점이 돌아갑니다.</p></div></div>
-<div class="ov hide" id="end"><div class="card"><h1 id="eT"></h1><p id="eS"></p><p id="eC" role="status"></p><div class="res" id="eR"></div><button class="go1" id="again">다시 달리기</button><button class="go2 shp" id="shp2">🛒 상점</button><a class="go2" href="../">원래 게임으로</a></div></div>
+ <button class="go1" id="go" disabled>불러오는 중…</button><a class="go2" href="../">원래 게임으로</a></div></div>
+<div class="ov hide" id="rdy"><div class="card"><h1><button type="button" id="rBack" aria-label="맵 고르기로 돌아가기">←</button>출발 준비<small id="rM"></small></h1>
+ <div class="pick"><button data-c="mj" class="on"><canvas width="100" height="100"></canvas><div><b>민재</b><span>빠르지만 부상 위험이 큼</span></div></button><button data-c="hy"><canvas width="100" height="100"></canvas><div><b>형님</b><span>느리지만 잘 다치지 않음</span></div></button></div>
+ <p id="rT"></p><div id="rS"></div><div id="rR" hidden></div><p id="rE" role="status"></p>
+ <button class="go1" id="rGo">▶ 출발!</button></div></div>
+<div class="ov hide" id="end"><div class="card"><h1 id="eT"></h1><p id="eS"></p><p id="eC" role="status"></p><div class="res" id="eR"></div><button class="go1" id="again">다시 달리기</button><div class="two"><button class="go2" id="shp2">🎒 출발 준비</button><button class="go2" id="toMap">🗺 다른 맵</button></div><a class="go2" href="../">원래 게임으로</a></div></div>
 <script src="../shoes/lib/three.min.js"></script><script src="../shoes/lib/GLTFLoader.js"></script>
-<script src="../shoes/shop3d.js?v=7"></script>
-<script type="module" src="main.js?v=23"></script>
+<script src="../shoes/shop3d.js?v=8"></script>
+<script type="module" src="main.js?v=25"></script>
 </body></html>

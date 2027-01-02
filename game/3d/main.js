@@ -1,12 +1,12 @@
 /* 3D 시험판 (춘천 의암호·한강 다리). 달리기 계산(페이스·에너지·수분·근육 부담)은 원래 게임의 sim.js를 그대로 쓴다 */
 import SIM from '../sim.js';
-import {build,at,gy,lat,DAMS,elev,RS,VS,LAKE,label,FONT,THEMES,loadProps,MAP,INFO} from './world.js?v=8';
+import {build,at,gy,lat,DAMS,elev,RS,VS,LAKE,label,FONT,THEMES,loadProps,MAP,INFO} from './world.js?v=10';
 import {loadHero,makeModel,update as heroUpdate,setOutline,setBase} from './hero.js?v=3';setBase('models/',15);
 import {makeHero,Crowd,poseRun,poseCheer,poseIdle,poseReady,poseSip,blend,pinFeet,GAIT} from './runner.js?v=11';
 import {dress} from './gear.js?v=1';
 import {snd,step as sndStep,breath,sndTick,wire,SN} from './sound.js?v=2';
 import {plan,strideOf,feedOf} from './guide.js?v=1';
-import {A,sync,start,practice,submit,shop,kit,gels,lv,setCh,why} from './account.js?v=5';
+import {A,sync,start,practice,submit,shop,kit,gels,lv,setCh,why,fat,rolled,rest} from './account.js?v=6';
 const T=window.THREE,$=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s),clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),PI=Math.PI;
 const ease=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)},mix=(a,b,t)=>a+(b-a)*t;
 const fmt=t=>{t=Math.max(0,Math.round(t));const h=t/3600|0,m=(t%3600)/60|0,s=String(t%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+s:m+':'+s};
@@ -14,7 +14,7 @@ let rd;
 try{rd=new T.WebGLRenderer({canvas:$('#c'),antialias:true,powerPreference:'high-performance'})}catch(e){$('#start .card').innerHTML='<h1>3D를 쓸 수 없는 기기입니다</h1><p>브라우저가 WebGL을 지원하지 않습니다. 원래 게임을 이용해 주세요.</p><a class="go2" href="../">원래 게임으로</a>';throw e}
 rd.shadowMap.enabled=true;rd.shadowMap.type=T.PCFSoftShadowMap;
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(55,1,.1,1400);
-const QS=new URLSearchParams(location.search),EN=QS.get('from')==='en',TK=THEMES[QS.get('t')]?QS.get('t'):'autumn',TH=THEMES[TK];
+const QS=new URLSearchParams(location.search),EN=QS.get('from')==='en',DEFT={cc5:'autumn',hr5:'autumn',gw5:'autumn',sm5:'spring',jj5:'spring',hc5:'spring'},TK=THEMES[QS.get('t')]?QS.get('t'):DEFT[MAP],TH=THEMES[TK];
 /* ---------- 빛: 따뜻한 주광 + 반대쪽의 차가운 보조광. 화면 색조(가장자리·빛 번짐)도 계절마다 다르다 ---------- */
 const LOOK={autumn:{key:'#ffe6bd',fill:'#a9c2ff',ki:.76,fi:.15,hi:.57,dust:'#d8c6a4',vg:'30,20,44',warm:'255,198,128',cool:'88,128,255'},
   winter:{key:'#ffe4bd',fill:'#a4c2ff',ki:.8,fi:.16,hi:.5,dust:'#ffffff',vg:'30,44,80',warm:'255,226,190',cool:'120,170,255'},
@@ -86,9 +86,9 @@ function view(){if(mode==='menu')return 'menu';if(mode==='count')return 'count';
 const tmp={},hp={},TV={},CV={y:0,d:0,h:0,f:0,a:0,t:0};let lastV='',camH=0,bobA=0,fovK=0,frT=null,frX=0,shX=0,frK=-1;
 /* 메뉴·결과 카드가 화면을 가릴 때 주인공이 남은 빈 곳 가운데에 오도록 시선을 옮긴다 */
 function frame(vn,por){
-  if(clock-frK<.4&&clock>=frK)return;frK=clock;frT=null;frX=0;const el=vn==='menu'?$('#start'):vn==='end'?$('#end'):null;if(!el||el.classList.contains('hide')||!el.firstElementChild)return;
+  if(clock-frK<.4&&clock>=frK)return;frK=clock;frT=null;frX=0;const el=vn==='menu'?($('#rdy').classList.contains('hide')?$('#start'):$('#rdy')):vn==='end'?$('#end'):null;if(!el||el.classList.contains('hide')||!el.firstElementChild)return;
   const r=el.firstElementChild.getBoundingClientRect(),vh=2*V[vn].d*por*Math.tan(V[vn].f*PI/360);
-  if(por>1)frT=clamp(1.3-(.5-r.top/innerHeight*.55)*vh,-.4,1.05);else if(r.left>innerWidth*.2)frX=(.5-r.left/innerWidth/2)*vh*cam.aspect}
+  if(por>1)frT=clamp((ch==='mj'?1.52:1.3)-(.5-r.top/innerHeight*.55)*vh,-.4,1.05);else if(r.left>innerWidth*.2)frX=(.5-r.left/innerWidth/2)*vh*cam.aspect}
 /* 부드럽게 출발해서 부드럽게 멈추는 따라가기 (임계 감쇠 스프링) */
 function damp(k,to,st,dt){const w=2/st,x=w*dt,e=1/(1+x+.48*x*x+.235*x*x*x),c=camS[k]-to,t=(CV[k]+w*c)*dt;CV[k]=(CV[k]-w*t)*e;camS[k]=to+(c+t)*e}
 let ckS=1;
@@ -367,12 +367,29 @@ function reward(ok){const e=$('#eC'),s=S,run=R0&&R0.run;R0=null;e.className='';
   submit(run,s.log).then(j=>{const r=j.res,more=[r.pb?'최고 기록 +'+r.pbBonus:'',j.ach&&j.ach.length?'새 메달 '+j.ach.length+'개':''].filter(Boolean).join(' · ');e.className='ok';snd('coin');e.innerHTML='<b>+'+r.earn+' 코인</b>'+(more?' · '+more:'')+'<small>보유 '+A.sv.coins.toLocaleString()+' 코인'+(r.finished&&j.saved?' · 랭킹에 저장됨':'')+'</small>'},
     x=>{e.textContent=why(x)+' 이번 코인은 반영되지 않았습니다.'}).finally(()=>{busy=false;goLab()})}
 const LVN=['입문','서브 4:30','서브 4','서브 3:30','싱글','서브 3'];
-function goLab(t){for(const [i,n] of [['#go','달리기 시작'],['#again','다시 달리기']]){const b=$(i);b.disabled=busy;b.textContent=busy?(t||'기록 확인 중…'):n}}
-function acct(){const v=A.sv;$('#acc').innerHTML='<span>🏃 <b>'+LVN[lv()]+'</b></span><span>👟 <b>'+SIM.SHOES[v.shoe].name+'</b></span><span>⚡ 젤 <b>'+gels()+'</b></span><span class="cn">🪙 <b>'+v.coins.toLocaleString()+'</b></span>';wearAll()}
+function goLab(t){for(const [i,n] of [['#go','출발 준비 →'],['#rGo','▶ 출발!'],['#again','다시 달리기']]){const b=$(i);b.disabled=busy;b.textContent=busy?(t||'기록 확인 중…'):n}}
+function acct(){const v=A.sv;$('#acc').innerHTML='<span>🏃 <b>'+LVN[lv()]+'</b></span><span>👟 <b>'+SIM.SHOES[v.shoe].name+'</b></span><span>⚡ 젤 <b>'+gels()+'</b></span><span class="cn">🪙 <b>'+v.coins.toLocaleString()+'</b></span>';wearAll();drawRdy()}
 A.change=acct;
+/* ---------- 출발 준비: 캐릭터·장비·피로도를 한 화면에서 확인하고 출발한다 ---------- */
+const WXN={cool:'선선함',cold:'추움',mild:'포근함',hot:'더움'},CHT={mj:'빠르지만 금방 지치고 다치기 쉬워요. 페이스 조절이 관건.',hy:'느리지만 지치지 않고 거의 다치지 않아요. 꾸준함이 무기.'};
+let restOn=false,restB=false;
+function drawRdy(){if($('#rdy').classList.contains('hide'))return;
+  const v=A.sv,K=SIM.KITS,f=fat(),g=gels(),tired=f>=50,low=v.shoe==='gomu',img=(id,no)=>window.SHOP3D?`<img src="${SHOP3D.file(id,'.webp')}" alt=""${no?' class="no"':''}>`:'';
+  $('#rM').textContent=SIM.MODES[MAP].name+' · '+WXN[WX];$('#rT').textContent=CHT[ch];
+  const sl=(t,n,id,no,nm,tip)=>`<button type="button" data-r="${t}"${tip?' class="wn"':''}><small>${n}</small>${img(id||no,!id)}<b>${nm||'없음'}</b>${tip?`<i>${tip}</i>`:''}</button>`,
+    kt=(c,n,no)=>{const id=v.kit[c];return K[id]?sl(c,n,id,no,K[id].name):c==='belt'&&v.belt?sl(c,n,'belt',no,SIM.BELT.name):sl(c,n,'',no)};
+  const gid=Object.keys(SIM.GELS).filter(k=>v.gels[k]>0).pop();
+  $('#rS').innerHTML=sl('shoe','신발',v.shoe,'',SIM.SHOES[v.shoe].name,low?'추천: '+SIM.SHOES.entry.name:'')+sl('gel','에너지젤',g?gid:'','normal',g?g+'개 휴대':'없음')+`<button type="button" data-r="rest" aria-expanded="${restOn}"${tired?' class="wn"':''}><small>피로도</small><em>${tired?'😫':'😊'}</em><b>${f} / 100</b><i>${tired?'휴식 권장':'눌러서 휴식'}</i></button>`+kt('belt','벨트','belt')+kt('sun','선글라스','s_trail')+kt('cap','모자','c_willow');
+  const P=SIM.RPG.REST.spa.price,off=A.dead||restB;
+  $('#rR').hidden=!restOn;$('#rR').innerHTML=[['sleep','😴 잠자기','피로도 -35',f<=0],['roll','🧘 스트레칭',rolled()?'오늘은 완료':'피로도 -10',f<=0||rolled()],['spa','💆 마사지','-50 · '+P+'코인',f<=0||v.coins<P]].map(([k,n,d,x])=>`<button type="button" data-k="${k}"${x||off?' disabled':''}>${n}<small>${d}</small></button>`).join('');
+  if(A.dead)$('#rE').textContent='서버에 연결되지 않아 연습으로 달립니다.';
+  $$('#rS [data-r]').forEach(b=>b.onclick=()=>{const k=b.dataset.r;if(k==='rest'){restOn=!restOn;drawRdy()}else shop(acct,k)});
+  $$('#rR [data-k]').forEach(b=>b.onclick=()=>{if(restB)return;restB=true;$('#rE').textContent='';$$('#rR button').forEach(x=>x.disabled=true);rest(b.dataset.k).then(()=>snd('ui'),e=>{snd('no');$('#rE').textContent=why(e)}).finally(()=>{restB=false;drawRdy()})})}
+function openRdy(){if(busy)return;mode='menu';S=null;R0=null;restOn=fat()>=50;$('#rE').textContent='';for(const i of ['#start','#end','#hud'])$(i).classList.add('hide');$('#rdy').classList.remove('hide');$('#rdy .card').scrollTop=0;frK=-1;drawRdy()}
+function toStart(){mode='menu';S=null;R0=null;for(const i of ['#end','#rdy','#hud'])$(i).classList.add('hide');$('#start').classList.remove('hide');$('#cd').textContent='';frK=-1}
 async function launch(){if(busy||mode==='run'||mode==='count')return;busy=true;goLab('서버 연결 중…');R0=await start(ch,WX,MAP);busy=false;goLab();if(!R0)R0=practice(ch,WX,MAP);begin();
   msg((R0.run?'':'연결 안 됨: 연습으로 달립니다. ')+'목표 페이스 '+fmt(S.E.goal)+' /km')}
-function begin(){fpN=0;if(FP)FP.count=0;guideReset();for(const k in HC)delete HC[k];reset();$('#start').classList.add('hide');$('#end').classList.add('hide');$('#hud').classList.remove('hide');hud(1);mode='count';cdT=3.2;lastCd='';boost=0;hG=0;hQ=0;hL=6;hA=-1;hC=-1;camS=null;qT=0;qStop=false}
+function begin(){fpN=0;if(FP)FP.count=0;guideReset();for(const k in HC)delete HC[k];reset();$('#start').classList.add('hide');$('#rdy').classList.add('hide');$('#end').classList.add('hide');$('#hud').classList.remove('hide');hud(1);mode='count';cdT=3.2;lastCd='';boost=0;hG=0;hQ=0;hL=6;hA=-1;hC=-1;camS=null;qT=0;qStop=false}
 /* ---------- 조작 ---------- */
 const FAIL={u:'지금은 이 속도가 한계입니다',d:'더 늦출 수 없습니다',c:'케이던스 상한입니다',k:'보폭을 더 늘릴 수 없습니다'};
 function act(c){if(mode!=='run')return;
@@ -383,15 +400,16 @@ for(const [i,c] of [['#pu','u'],['#pd','d'],['#pl','c'],['#pr','k'],['#aW','w'],
 const VN={auto:'자동',back:'뒤',side:'옆',front:'앞',top:'위'},VO=Object.keys(VN);
 function setV(v){if(!VN[v])return;vMode=v;dragT=0;$('#vw b').textContent=VN[v];$('#vw').classList.toggle('on',v!=='auto')}
 $('#vw').onclick=()=>setV(VO[(VO.indexOf(vMode)+1)%VO.length]);
-$$('.pick button').forEach(b=>b.onclick=()=>{ch=b.dataset.c;$$('.pick button').forEach(x=>x.classList.toggle('on',x===b));setHero();setCh(ch)});
+$$('.pick button').forEach(b=>b.onclick=()=>{ch=b.dataset.c;$$('.pick button').forEach(x=>x.classList.toggle('on',x===b));setHero();setCh(ch);say(ch)});
 $$('.pick button').forEach(x=>x.classList.toggle('on',x.dataset.c===ch));
 /* 맵·계절을 바꾸면 고른 값을 주소에 담아 다시 연다 */
 const go3=o=>{const p={m:MAP,t:TK,c:ch,...o};document.body.classList.add('ld');location.search='?m='+p.m+'&t='+p.t+'&c='+p.c+(EN?'&from=en':'')};
-$$('#maps button').forEach(b=>{const on=b.dataset.m===MAP,m=SIM.MODES[b.dataset.m];b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.onclick=()=>{if(!on)go3({m:b.dataset.m})}});
-$('#mD').textContent={cc5:'춘천마라톤 8→13km. 의암댐을 건너 호수를 끼고 달립니다. 초반 오르막에서 잔발로!',hr5:'JTBC 서울마라톤 7→12km. 여의도에서 마포대교를 건넙니다. 다리 위 맞바람에서 힘 조절!'}[MAP];
+$$('#maps button').forEach(b=>{const on=b.dataset.m===MAP,m=SIM.MODES[b.dataset.m];b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.onclick=()=>{if(!on)go3({m:b.dataset.m,t:DEFT[b.dataset.m]})}});
+$('#mD').textContent={cc5:'춘천마라톤 8→13km. 의암댐을 건너 호수를 끼고 달립니다. 초반 오르막에서 잔발로!',hr5:'JTBC 서울마라톤 7→12km. 여의도에서 마포대교를 건넙니다. 다리 위 맞바람에서 힘 조절!'}[MAP]||SIM.MODES[MAP].desc;
 $$('#themes button').forEach(b=>{b.classList.toggle('on',b.dataset.t===TK);b.onclick=()=>{if(b.dataset.t!==TK)go3({t:b.dataset.t})}});
-$('#go').onclick=$('#again').onclick=launch;$('#shp').onclick=$('#shp2').onclick=()=>shop(acct);$('#spd').onclick=()=>{rate=rate===1?2:1;$('#spd').textContent=rate+'×'};
-$('#x').onclick=()=>{mode='menu';S=null;R0=null;$('#hud').classList.add('hide');$('#start').classList.remove('hide');$('#cd').textContent=''};
+$('#go').onclick=$('#shp2').onclick=openRdy;$('#rGo').onclick=$('#again').onclick=launch;$('#rBack').onclick=$('#toMap').onclick=()=>{if(!busy)toStart()};$('#spd').onclick=()=>{rate=rate===1?2:1;$('#spd').textContent=rate+'×'};
+$('#x').onclick=toStart;
+function say(k){if(!SN.on)return;try{const u=new SpeechSynthesisUtterance('좋았어!');u.lang='ko-KR';u.pitch=k==='mj'?1.35:.55;u.rate=k==='mj'?1.15:.9;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
 /* 글자가 아니라 자판 위치로 받는다 (한글 입력 상태·Caps Lock에서도 된다) */
 addEventListener('keydown',e=>{if(A.open)return;const c={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'c',ArrowRight:'k',KeyW:'w',KeyG:'g'}[e.code];if(c){e.preventDefault();act(c)}const v={Digit1:'auto',Digit2:'back',Digit3:'side',Digit4:'front',Digit5:'top',Numpad1:'auto',Numpad2:'back',Numpad3:'side',Numpad4:'front',Numpad5:'top'}[e.code];if(v)setV(v)});
 {const c=$('#c');let p=null;c.addEventListener('pointerdown',e=>{p=[e.clientX,e.clientY];c.setPointerCapture(e.pointerId)});c.addEventListener('pointermove',e=>{if(!p)return;dragY-=(e.clientX-p[0])*.008;dragP=clamp(dragP+(e.clientY-p[1])*.008,-.6,3);dragT=3;p=[e.clientX,e.clientY]});for(const n of ['pointerup','pointercancel'])c.addEventListener(n,()=>p=null)}

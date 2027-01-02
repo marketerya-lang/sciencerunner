@@ -22,6 +22,10 @@ export const sync=()=>api('state').then(j=>setPlayer(j.player),e=>{if(!e||!e.sta
 export const lv=()=>RPG.lvOf(A.sv.rpg||{});
 export const kit=()=>({shoe:A.sv.shoe,cap:A.sv.kit.cap||'',sun:A.sv.kit.sun||'',belt:A.sv.kit.belt||(A.sv.belt?'belt':'')});
 export const gels=()=>SIM.makeBag(A.sv.gels,A.sv.belt||!!A.sv.kit.belt).length;
+/* 피로도(0~100)와 휴식. 계산과 저장은 서버가 한다 */
+export const fat=()=>Math.round(RPG.norm(A.sv.rpg||{},Date.now()).fat);
+export const rolled=()=>{const q=RPG.norm(A.sv.rpg||{},Date.now());return q.roll===q.day};
+export const rest=k=>api('rest',{k}).then(j=>{setPlayer(j.player)});
 /* 출발: 신발·젤·장비·피로도·레벨은 서버가 알려 준 값만 쓴다. 연결이 안 되면 null (연습) */
 export async function start(ch,w,m){try{const j=await api('start',{cfg:{v:6,ch,m,c:'std',r:'l'+lv(),w,fx:1}});setPlayer(j.player);
   return {run:j.run,cfg:{m,c:'std',r:j.r,w:j.w,shoe:j.shoe,bag:j.bag,v:6,ch,kit:j.kit||{},st:j.st||{}}}}catch(e){return null}}
@@ -29,7 +33,8 @@ export const practice=(ch,w,m)=>({run:null,cfg:{m,c:'std',r:'l'+lv(),w,shoe:A.sv
 export async function submit(run,log){const j=await api('submit',{run,log});setPlayer(j.player);return j}
 /* ---------- 상점 ---------- */
 let tab='shoe',box=null;const $=s=>box.querySelector(s);
-export function shop(onClose){
+export function shop(onClose,t){
+  if(t)tab=t;
   A.open=true;box=document.createElement('div');box.id='shop3';box.innerHTML='<div class="sh"><header><b>상점</b><span class="coin"></span><button type="button" aria-label="닫기" data-x>✕</button></header><nav>'+[['shoe','신발'],['gel','젤'],['belt','벨트'],['sun','선글라스'],['cap','모자']].map(([k,n])=>`<button type="button" data-tab="${k}">${n}</button>`).join('')+'</nav><p class="er" role="status"></p><main></main></div>';
   document.body.appendChild(box);const close=()=>{removeEventListener('keydown',esc);A.open=false;box.remove();box=null;onClose&&onClose()},esc=e=>{if(e.key==='Escape')close()};
   addEventListener('keydown',esc);$('[data-x]').onclick=close;box.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;$('main').scrollTop=0;draw()});draw();sync().then(()=>box&&draw())}
