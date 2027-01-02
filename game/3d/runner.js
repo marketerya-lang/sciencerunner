@@ -540,7 +540,7 @@ export function makeModel([g,{P,J,ch}],bib,cold){
 /* ---------- 군중 ---------- */
 /* 뼈 행렬과 옷 색을 사람마다 한 줄씩 실수 텍스처에 담고, 몸 전체를 한 번에(instancing) 그린다.
    한 줄 = 뼈 16개×3칸(0~47) + 체형(48) + 색 15칸(49~63) */
-const TW=64,VDECL=`attribute vec4 aB;attribute float aI;uniform sampler2D tD;uniform vec2 tS;varying vec3 vCol;varying float vAo;
+const TW=64,VDECL=`attribute vec4 aB;attribute float aI;uniform highp sampler2D tD;uniform vec2 tS;varying vec3 vCol;varying float vAo;
 vec4 tx(float x){return texture2D(tD,vec2((x+.5)*tS.x,(aI+.5)*tS.y));}`,
 VPRE=`float b3=aB.x*3.;vec4 m0=tx(b3),m1=tx(b3+1.),m2=tx(b3+2.),pr=tx(48.);float kc=aB.z;
 vec3 sc=kc<.5?vec3(1.):kc<1.5?vec3(pr.x,1.,pr.x):kc<2.5?vec3(pr.y,1.,pr.y):kc<3.5?vec3(pr.z,1.,pr.z):vec3(pr.w);
@@ -579,7 +579,7 @@ const M4=new T.Matrix4(),M5=new T.Matrix4();
 export class Crowd{
   /* o.rig = 한 명짜리(주인공 대역): 부모(root)에 붙여 그 기준으로 그린다 */
   constructor(scene,n,outline,o={}){
-    this.n=n;this.rigs=[];this.local=!!o.rig;if(!o.rig)COLD=!!o.cold;this.vis=new Uint8Array(n);this.look=[];this.cam=null;this.hi2=11.5*11.5;
+    this.n=n;this.rigs=[];this.local=!!o.rig;if(!o.rig)COLD=!!o.cold;this.vis=new Uint8Array(n);this.nr=new Uint8Array(n);this.look=[];this.cam=null;this.hi2=11.5*11.5;
     const D=this.D=new Float32Array(TW*n*4),tex=this.tex=new T.DataTexture(D,TW,n,T.RGBAFormat,T.FloatType),U=this.U={tD:{value:tex},tS:{value:new T.Vector2(1/TW,1/n)},uE:{value:1}};
     for(let i=0;i<n;i++){
       if(o.rig){this.rigs.push(o.rig);this.look.push(o.look);continue}
@@ -627,7 +627,8 @@ export class Crowd{
   flush(){
     const cp=this.cam;for(const G of this.G)G.n=0;
     for(let i=0;i<this.n;i++){
-      if(!this.vis[i])continue;const p=this.rigs[i].root.position,near=this.local||!cp||(p.x-cp.x)**2+(p.y-cp.y)**2+(p.z-cp.z)**2<this.hi2;
+      if(!this.vis[i])continue;/* 경계에서 자세한 몸과 가벼운 몸이 번갈아 나오지 않게, 한번 자세해지면 조금 더 멀어질 때까지 유지한다 */
+      const p=this.rigs[i].root.position,near=this.local||!cp||(p.x-cp.x)**2+(p.y-cp.y)**2+(p.z-cp.z)**2<this.hi2*(this.nr[i]?1.5:1);this.nr[i]=near?1:0;
       let G=near?this.hi:this.lo;G.a.array[G.n++]=i;G=this.sh;G.a.array[G.n++]=i;G=this.hair[this.look[i].hair];G.a.array[G.n++]=i;G=this.blob;G.a.array[G.n++]=i;
     }
     for(const G of this.G){G.g.instanceCount=G.n;G.a.needsUpdate=true}

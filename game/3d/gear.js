@@ -3,7 +3,7 @@ const T=window.THREE,BASIC=['gomu','entry','cush','light','carbon','elite'];
 const file=id=>new URL(BASIC.includes(id)||id.startsWith('x_')?'../shoes/':'../items/',import.meta.url).href+(id[1]==='_'?id.slice(2):id)+'.glb';
 /* 캐릭터마다 맞춘 자리: [배율 x, y, z], [x, y, z] (모델 좌표, 서 있는 자세). 모자는 squash 안쪽으로 머리카락을 눌러 넣는다 */
 const FIT={mj:{cap:[[.129,.128,.132],[0,1.778,.006],-.1],sun:[[.107,.107,.113],[0,1.717,.06]],belt:[[.131,.14,.133],[0,.9,.002]],skull:[0,1.8,0,.104,.108,.108],rim:1.79,ank:-.022},
-  hy:{cap:[[.137,.143,.148],[0,1.642,.022],-.05],sun:[[.13,.125,.135],[0,1.566,.09]],belt:[[.184,.15,.214],[0,.862,.036]],skull:null,ank:-.022}};
+  hy:{cap:[[.137,.143,.148],[0,1.65,.02],-.15],sun:[[.13,.125,.135],[0,1.566,.09]],belt:[[.184,.15,.214],[0,.862,.036]],skull:null,ank:-.022}};
 const loader=new T.GLTFLoader(),cache={};
 const load=id=>cache[id]||(cache[id]=new Promise((a,b)=>loader.load(file(id),g=>a(g.scene),undefined,b)).catch(e=>{delete cache[id];throw e}));
 /* 게임 화면은 감마 보정 없이 그리므로 색과 그림을 거기에 맞춘다 */
@@ -11,7 +11,12 @@ function soften(root){const M=new Map();root.traverse(o=>{if(!o.isMesh)return;co
   if(!n){n=new T.MeshPhongMaterial({map:m.map||null,transparent:m.transparent,opacity:m.opacity,side:m.side,alphaTest:m.alphaTest||0,vertexColors:m.vertexColors,shininess:m.roughness<.4?60:12,specular:m.roughness<.4?0x555555:0x111111});
     n.color.copy(m.color).convertLinearToSRGB().multiplyScalar(.86);if(n.map){n.map.encoding=T.LinearEncoding;n.map.needsUpdate=true}M.set(m,n)}
   o.material=n;o.castShadow=false});return root}
-async function piece(id){const s=await load(id);if(!s.userData.soft){s.userData.soft=1;soften(s)}return s.clone()}
+/* 챙이 수평이면 앞에서 얇은 선으로만 보인다. 앞으로 숙이고 양옆을 둥글게 내려 정면에서도 챙의 윗면이 보이게 한다 */
+function bendBrim(root){root.updateMatrixWorld(true);const v=new T.Vector3();let zm=-1.7,ym=.15;root.traverse(o=>{if(o.isMesh&&/^Brim/.test(o.name)){const b=new T.Box3().setFromObject(o);zm=b.min.z;ym=b.min.y}});const sl=Math.min(.27,(ym+.1)/(-zm-.82));
+  root.traverse(o=>{if(!o.isMesh||!/^(Brim|Edge|Stitch)/.test(o.name))return;const q=o.geometry=o.geometry.clone(),P=q.attributes.position,inv=new T.Matrix4().copy(o.matrixWorld).invert(),F=new Float32Array(P.count*3);
+    for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld);const t=Math.max(0,-v.z-.82);v.y-=t*sl+Math.min(1,t*1.3)*v.x*v.x*.17;v.applyMatrix4(inv);F.set([v.x,v.y,v.z],i*3)}
+    q.setAttribute('position',new T.BufferAttribute(F,3));q.computeVertexNormals();if(/^Edge/.test(o.name)){o.material=o.material.clone();o.material.color.lerp(new T.Color('#ffffff'),.35)}else if(/^Brim/.test(o.name)){o.material=o.material.clone();o.material.color.multiplyScalar(1.12)}})}
+async function piece(id){const s=await load(id);if(!s.userData.soft){s.userData.soft=1;soften(s);if(id.startsWith('c_')&&id!=='c_lotus')bendBrim(s)}return s.clone()}
 /* 뼈의 처음 자리 (서 있는 자세) */
 function rest(B,name){const i=B.skeleton.bones.indexOf(B[name]);return new T.Matrix4().copy(B.skeleton.boneInverses[i])}
 function attach(B,bone,obj,scale,pos,ry,rx=0){const g=new T.Group();g.matrixAutoUpdate=false;

@@ -1,9 +1,9 @@
 /* 3D 시험판 (춘천 의암호·한강 다리). 달리기 계산(페이스·에너지·수분·근육 부담)은 원래 게임의 sim.js를 그대로 쓴다 */
 import SIM from '../sim.js';
-import {build,at,gy,lat,DAMS,elev,RS,VS,LAKE,label,FONT,THEMES,loadProps,MAP,INFO} from './world.js?v=12';
+import {build,at,gy,lat,DAMS,elev,RS,VS,LAKE,label,FONT,THEMES,loadProps,MAP,INFO} from './world.js?v=13';
 import {loadHero,makeModel,update as heroUpdate,setOutline,setBase} from './hero.js?v=3';setBase('models/',15);
-import {makeHero,Crowd,poseRun,poseCheer,poseIdle,poseReady,poseSip,blend,pinFeet,GAIT} from './runner.js?v=11';
-import {dress} from './gear.js?v=1';
+import {makeHero,Crowd,poseRun,poseCheer,poseIdle,poseReady,poseSip,blend,pinFeet,GAIT} from './runner.js?v=12';
+import {dress} from './gear.js?v=2';
 import {snd,step as sndStep,breath,sndTick,wire,SN} from './sound.js?v=2';
 import {plan,strideOf,feedOf} from './guide.js?v=1';
 import {A,sync,start,practice,submit,shop,kit,gels,lv,setCh,why,fat,rolled,rest} from './account.js?v=6';
@@ -13,7 +13,7 @@ const fmt=t=>{t=Math.max(0,Math.round(t));const h=t/3600|0,m=(t%3600)/60|0,s=Str
 let rd;
 try{rd=new T.WebGLRenderer({canvas:$('#c'),antialias:true,powerPreference:'high-performance'})}catch(e){$('#start .card').innerHTML='<h1>3D를 쓸 수 없는 기기입니다</h1><p>브라우저가 WebGL을 지원하지 않습니다. 원래 게임을 이용해 주세요.</p><a class="go2" href="../">원래 게임으로</a>';throw e}
 rd.shadowMap.enabled=true;rd.shadowMap.type=T.PCFSoftShadowMap;
-const scene=new T.Scene(),cam=new T.PerspectiveCamera(55,1,.1,1400);
+const scene=new T.Scene(),cam=new T.PerspectiveCamera(55,1,.3,1400);
 const QS=new URLSearchParams(location.search),EN=QS.get('from')==='en',DEFT={cc5:'autumn',hr5:'autumn',gw5:'autumn',sm5:'spring',jj5:'spring',hc5:'spring'},TK=THEMES[QS.get('t')]?QS.get('t'):DEFT[MAP],TH=THEMES[TK];
 /* ---------- 빛: 따뜻한 주광 + 반대쪽의 차가운 보조광. 화면 색조(가장자리·빛 번짐)도 계절마다 다르다 ---------- */
 const LOOK={autumn:{key:'#ffe6bd',fill:'#a9c2ff',ki:.76,fi:.15,hi:.57,dust:'#d8c6a4',vg:'30,20,44',warm:'255,198,128',cool:'88,128,255'},
@@ -256,7 +256,7 @@ function draw(dt){
       if(run||mode==='end'){
         if(fin&&(r.s>r.stop-3.2||r.bs)){r.k*=Math.exp(-dt*2.1);if(r.k<.03)r.k=0}
         const adv=Math.max(0,dt*(run?rate*stF():1)*vb*r.v*r.k-(r.br||0));if(fin&&r.k>0&&adv<dt*.05){r.k*=Math.exp(-dt*2.1);if(r.k<.03)r.k=0}r.s+=adv;const g=r.s-s; /* 앞사람에게 붙으면 늦출 뿐, 뒤로 밀려나지는 않는다 */
-        if(run){let w=0;if(g>48){r.s=s-22-i;r.v=1.07+Math.random()*.08;w=-1}else if(g<-26){r.s=s+45+i;r.v=.84+Math.random()*.08;w=1}
+        if(run){let w=0;const fv=vw==='front'||vw==='side'; /* 앞·옆에서 볼 때는 뒤쪽 러너가 보이므로, 안 보일 만큼 먼 데서 들어오고 나간다 */if(g>48){r.s=s-(fv?56:22)-i;r.v=1.07+Math.random()*.08;w=-1}else if(g<(fv?-74:-26)){r.s=s+45+i;r.v=.84+Math.random()*.08;w=1}
           /* 새로 들어올 때 같은 줄의 다른 러너와 겹치지 않게 한다 */
           if(w){r.dg=r.tg=0;for(let n=0;n<4;n++){let hit=false;for(let j=0;j<NR;j++)if(j!==i&&Math.abs(RN[j].s-r.s)<2&&Math.abs(RN[j].off-r.off)<.7){hit=true;break}if(!hit)break;r.s+=w*2.3}r.ls=r.s}
           r.s=Math.min(r.s,5000*RS+24)}
@@ -270,7 +270,7 @@ function draw(dt){
       else if(mode==='end'){if(fin&&i%3!==1){poseCheer(B,clock,i+2,true);rk='cheer'}else{poseIdle(B,clock,i,fin?0:.0);rk='idle'}}
       else poseReady(B,clock,i+1,crK*.8,pop*.7);
       blend(B,rk,dt,.3);pinFeet(B,dt,slopeAt(r.s,clamp(r.off+r.dg,-4.1,.4)));
-      const g=Math.abs(r.s-s),dx=tmp.x-cp.x,dz=tmp.z-cp.z;show=g<75&&dx*dx+dz*dz>nr2;if(show&&g<48)blobAt(tmp,.58,.9);
+      const g=Math.abs(r.s-s),dx=tmp.x-cp.x,dz=tmp.z-cp.z;/* 경계에서 나타났다 사라졌다 하지 않게, 한번 가까워져 숨은 러너는 넉넉히 멀어져야 다시 나타난다 */r.hd=dx*dx+dz*dz<nr2*(r.hd?1.9:1);show=g<75&&!r.hd;if(show&&g<48)blobAt(tmp,.58,.9);
       if(run&&FXL>1){const st=Math.floor(r.p*2);if(st!==r.st){r.st=st;if(g<16)dust(tmp,1,.8)}}
     }
     crowd.set(i,show);
