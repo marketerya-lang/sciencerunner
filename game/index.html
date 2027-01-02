@@ -387,6 +387,8 @@ body:has(#start:not(.hide)) button.sndB{display:none}
 #segTrain .opts .btn,#segRace #optM .btn{min-height:5.4rem;font-size:1.45rem;font-weight:800}#segTrain .opts .sel,#segRace #optM .sel,.dst .sel{background:var(--acc);border-color:var(--acc);color:#1a0d05}#segTrain .opts .sel small,#segRace #optM .sel small{color:#3a1c08}
 .dst{display:grid;grid-template-columns:auto repeat(3,1fr);gap:.5rem;align-items:center;margin:.2rem 0 .9rem}.dst b{font-size:1.2rem;padding-right:.3rem}.dst .btn{justify-content:center;min-height:44px;padding:.3rem;font-size:1.35rem;font-weight:800}
 #start:not(.info) .wk details.fold{display:none}.rlM:empty{min-height:0;margin:0}
+.two{margin:0 0 1.1rem;padding:1rem 1rem .9rem;border-radius:1.3rem;border:2px solid}.two>h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem .8rem;margin:0 0 .8rem;font-size:1.75rem;font-weight:900}.two>h2 small{font-size:1.15rem;font-weight:700;color:#dbe4f0}
+.two.ga{border-color:#ff8a4c;background:rgba(255,138,76,.10)}.two.re{border-color:#38bdf8;background:rgba(56,189,248,.10)}.two .hub.ls{border:0;background:none;box-shadow:none;padding:0;margin:0}.two .hub:last-child{margin-bottom:0}.two.re #realBox .hub{margin-bottom:.8rem}
 .hub.ls h3{display:flex;justify-content:space-between;align-items:baseline;gap:.8rem}.hub.ls h3 small{font-size:1.1rem;color:var(--mut);font-weight:700}
 .attH{width:100%;justify-content:center;margin:0 0 .9rem}.hub.ls .hfat{display:flex!important;align-items:center;justify-content:space-between;gap:.8rem;margin:.2rem 0 .7rem;font-size:1.15rem;color:#fca5a5}.hfat .btn{flex:none}
 button.hgoal{width:100%;font:inherit;font-size:1.15rem;color:inherit;text-align:left;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:.9rem;padding:.6rem .8rem;cursor:pointer}button.hgoal span::after{content:"›";float:right;font-weight:900;color:#fbbf24}
@@ -1756,7 +1758,7 @@ function finish(why){
   $('#endCard').innerHTML=html;BOX=null;boxEnd();
   $('#againBtn').onclick=()=>{$('#end').classList.add('hide');$('#start').classList.remove('hide');S=null;buildStart()};
   if($('#moreBtn'))$('#moreBtn').onclick=runAgain;if($('#endRest'))$('#endRest').onclick=()=>openRest();
-  {const ag=$('#apGo');if(ag)ag.onclick=()=>{uiTab='real';$('#againBtn').click()}}
+  {const ag=$('#apGo');if(ag)ag.onclick=()=>{uiTab='real';$('#againBtn').click();setTimeout(()=>{const t=document.querySelector('.two.re');if(t)t.scrollIntoView({block:'start'})},60)}}
   $('#caseBtn2').onclick=openCases;$('#shopBtn2').onclick=openShop;$('#shareBtn').onclick=e=>share(e.currentTarget);if($('#rankBtn2'))$('#rankBtn2').onclick=openRank;
   if(ok&&!tr)showPodium(T,res.place,earn);else $('#end').classList.remove('hide');
   submitRun(res);
@@ -2498,7 +2500,7 @@ function setTab(t){uiTab=t;uiSync();$('#start').scrollTop=0}
 function uiSync(){
   const m=SV&&srvMode()&&NET.on?metaNow():null,mp=m&&m.m||{},mc=m&&m.mc||{};
   const dot={me:rpgNow().fat>=50,coin:!!m&&(m.att!==(SV.today|0)||['run','gym','vq'].some(k=>mp[k]&&!mc[k]))};
-  document.querySelectorAll('#tabs [data-tb]').forEach(b=>{const k=b.dataset.tb,on=k===uiTab;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);b.innerHTML={real:'⌚ ',run:'🎮 ',me:'👤 ',coin:'🪙 '}[k]+tx({real:'tbReal',run:'tbRun2',me:'tbMe',coin:'tbCoin'}[k])+(dot[k]?'<i class="dot"></i>':'')});
+  document.querySelectorAll('#tabs [data-tb]').forEach(b=>{const k=b.dataset.tb,on=k===uiTab;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);b.innerHTML={real:'🏠 ',run:'🎮 ',me:'👤 ',coin:'🪙 '}[k]+tx({real:'tbReal',run:'tbRun2',me:'tbMe',coin:'tbCoin'}[k])+(dot[k]?'<i class="dot"></i>':'')});
   document.querySelectorAll('#start [data-pane]').forEach(e=>e.classList.toggle('hide',e.dataset.pane!==uiTab));{const gb=document.querySelector('#start .gobar');if(gb)gb.classList.toggle('hide',uiTab!=='run')}
   $('#coinPill').innerHTML='🪙 <b>'+SV.coins+'</b>';
 }
@@ -2702,7 +2704,7 @@ function realBind(){
         e=>(realBind(),say)(tx(TXK['rl_'+(e&&e.error)]||TXE['rl_'+(e&&e.error)]?'rl_'+e.error:'rl_err'),false))})};
 }
 /* ---------- 첫 화면 구성: 실제 러닝이 중심, 게임은 배우는 곳 ---------- */
-Object.assign(TXK,[/*KO<*/{tbReal:'실제 러닝',tbRun2:'게임',hmT:'게임으로 배우고, 실제로 달려 성장합니다',hm1:'게임으로 배우기',hm1d:'보급·페이스·부상을 시뮬레이션으로 이해',hm2:'실제로 달리기',hm2d:'배운 대로 이번 주 목표 거리 채우기',hm3:'시계 기록 인증',hm3d:'코인·경험치를 받고 레벨 업',hmGoal:'내 목표 · {0} (풀마라톤 {1})',hmOff:'지금은 연습 모드라 실제 러닝 인증을 쓸 수 없습니다. 게임은 그대로 할 수 있어요.',
+Object.assign(TXK,[/*KO<*/{tbReal:'홈',gaT:'🎮 게임하기',gaS:'캐릭터가 달려요',reT:'⌚ 내 러닝 기록 올리기',reS:'내가 밖에서 달린 기록이에요',tbRun2:'게임',hmT:'게임으로 배우고, 실제로 달려 성장합니다',hm1:'게임으로 배우기',hm1d:'보급·페이스·부상을 시뮬레이션으로 이해',hm2:'실제로 달리기',hm2d:'배운 대로 이번 주 목표 거리 채우기',hm3:'시계 기록 인증',hm3d:'코인·경험치를 받고 레벨 업',hmGoal:'내 목표 · {0} (풀마라톤 {1})',hmOff:'지금은 연습 모드라 실제 러닝 인증을 쓸 수 없습니다. 게임은 그대로 할 수 있어요.',
   lsT:'🎮 오늘의 게임 시작',lsGo:'훈련 시작',lsCamp:'🗺️ 전국 정복 모드',ls_t5:'첫 인증 전이라면 이지런 5km로 페이스 조절부터 익혀 보세요.',ls_10k:'10km 메트로놈 모드로 일정한 케이던스를 귀로 익혀 보세요.',ls_half:'긴 거리를 뛰셨네요. 하프에서 젤과 급수 타이밍을 연습해 보세요.',ls_full:'주간 목표를 채웠습니다. 풀마라톤에서 30km 이후의 벽을 미리 겪어 보세요.',
   hsT:'최근 실제 러닝 (이 기기에서 인증한 기록)',hsRow:'{0} · {1}km · {2}/km',hsNone:'아직 인증한 기록이 없습니다.',hsUp:'직전 기록보다 1km당 {0}초 빨라졌어요 👏',
   apT:'🏃 실전에 적용하기',apGo:'실제로 달리고 인증하기',ap_train:'실제 러닝에서도 처음 1km는 목표 페이스보다 천천히 시작하세요.',ap_10k:'실제 10km에서도 보폭을 무리하게 늘리지 말고 케이던스를 일정하게 유지하세요.',ap_half:'실제 하프에서도 목마르기 전에 급수대마다 조금씩, 젤은 물과 함께 드세요.',ap_full:'실제 풀마라톤에서도 초반 5km 과속을 피하고, 벽이 오기 전부터 일정 간격으로 보급하세요.'}/*>KO*/,{}][0]);
@@ -2721,13 +2723,13 @@ function homeHtml(){
   const step=(n,a,b)=>`<div class="hms"><i>${n}</i><b>${tx(a)}</b><small>${tx(b)}</small></div>`;
   let h=`<div class="hm"><h2>${tx('hmT')}</h2><div class="hmg">${step(1,'hm1','hm1d')}${step(2,'hm2','hm2d')}${step(3,'hm3','hm3d')}</div><p class="hmgoal">${tx('hmGoal',R.name,fmtT(R.goals.full*42.195))}</p></div>`;
   const fat=Math.round(rpgNow().fat),mt=metaNow(),on=srvMode()&&NET.on;
-  h+=`<div class="hub ls"><h3>${tx('lsT')}</h3>${dstHtml(ls)}<p>${lsPick?MODES[ls].desc:tx('ls_'+ls)}</p>${fat>=50?`<p class="hfat"><span>${tx('homeFat',fat)}</span><button type="button" class="btn mini" id="lsRest">${tx('goRest')}</button></p>`:''}<div class="rbtn"><button class="btn pri" id="lsGo" data-m="${ls}">${goTx(ls)}</button><button class="btn" id="lsCamp">${tx('lsCamp')}</button><button class="btn" id="ls3d">🏔️ 3D로 달리기</button></div></div>`;
-  if(on&&mt.att!==(SV.today|0)){const t=SV.today|0,st=mt.att===t-1?mt.streak|0:0;h+=`<button type="button" class="btn gold attH" id="attH">🔥 ${tx('attBtn',STREAKREW[st%7])}</button>`}
-  h+=`<div id="realBox"></div>`;
+  const att=on&&mt.att!==(SV.today|0);if(att){const t=SV.today|0,st=mt.att===t-1?mt.streak|0:0;h+=`<button type="button" class="btn gold attH" id="attH">🔥 ${tx('attBtn',STREAKREW[st%7])}</button>`}
+  h+=`<section class="two ga"><h2>${tx('gaT')}<small>${tx('gaS')}</small></h2><div class="hub ls">${dstHtml(ls)}<p>${lsPick?MODES[ls].desc:tx('ls_'+ls)}</p>${fat>=50?`<p class="hfat"><span>${tx('homeFat',fat)}</span><button type="button" class="btn mini" id="lsRest">${tx('goRest')}</button></p>`:''}<div class="rbtn"><button class="btn pri" id="lsGo" data-m="${ls}">${goTx(ls)}</button><button class="btn" id="lsCamp">${tx('lsCamp')}</button><button class="btn" id="ls3d">🏔️ 3D로 달리기</button></div></div></section>`;
+  h+=`<section class="two re"><h2>${tx('reT')}<small>${tx('reS')}</small></h2><div id="realBox"></div>`;
   if(srvMode()&&NET.on)h+=plqHtml();
   if(on){if(log.length)h+=`<div class="hub hs"><p class="lbl" style="margin-top:0">${tx('hsT')}</p>${log.length?log.slice(0,5).map(r=>`<p>${tx('hsRow',new Date(r.t0*1000).toLocaleDateString(document.documentElement.lang==='en'?'en-US':'ko-KR',{month:'short',day:'numeric'}),r.km.toFixed(1),fmtP(pc(r)))}</p>`).join(''):`<p class="disc">${tx('hsNone')}</p>`}${log.length>1&&pc(log[1])-pc(log[0])>=1?`<p class="rlM ok">${tx('hsUp',Math.round(pc(log[1])-pc(log[0])))}</p>`:''}</div>`}
   else if(!srvMode())h+=`<div class="hub hs"><p class="disc" style="margin:0">${tx('hmOff')}</p></div>`;
-  h+=recHtml();
+  h+='</section>'+recHtml();
   return h;
 }
 /* 준비 화면을 거치지 않고 지금 고른 종목으로 바로 출발한다 */

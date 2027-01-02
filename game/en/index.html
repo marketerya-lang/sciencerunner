@@ -388,6 +388,8 @@ body:has(#start:not(.hide)) button.sndB{display:none}
 #segTrain .opts .btn,#segRace #optM .btn{min-height:5.4rem;font-size:1.45rem;font-weight:800}#segTrain .opts .sel,#segRace #optM .sel,.dst .sel{background:var(--acc);border-color:var(--acc);color:#1a0d05}#segTrain .opts .sel small,#segRace #optM .sel small{color:#3a1c08}
 .dst{display:grid;grid-template-columns:auto repeat(3,1fr);gap:.5rem;align-items:center;margin:.2rem 0 .9rem}.dst b{font-size:1.2rem;padding-right:.3rem}.dst .btn{justify-content:center;min-height:44px;padding:.3rem;font-size:1.35rem;font-weight:800}
 #start:not(.info) .wk details.fold{display:none}.rlM:empty{min-height:0;margin:0}
+.two{margin:0 0 1.1rem;padding:1rem 1rem .9rem;border-radius:1.3rem;border:2px solid}.two>h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:.2rem .8rem;margin:0 0 .8rem;font-size:1.75rem;font-weight:900}.two>h2 small{font-size:1.15rem;font-weight:700;color:#dbe4f0}
+.two.ga{border-color:#ff8a4c;background:rgba(255,138,76,.10)}.two.re{border-color:#38bdf8;background:rgba(56,189,248,.10)}.two .hub.ls{border:0;background:none;box-shadow:none;padding:0;margin:0}.two .hub:last-child{margin-bottom:0}.two.re #realBox .hub{margin-bottom:.8rem}
 .hub.ls h3{display:flex;justify-content:space-between;align-items:baseline;gap:.8rem}.hub.ls h3 small{font-size:1.1rem;color:var(--mut);font-weight:700}
 .attH{width:100%;justify-content:center;margin:0 0 .9rem}.hub.ls .hfat{display:flex!important;align-items:center;justify-content:space-between;gap:.8rem;margin:.2rem 0 .7rem;font-size:1.15rem;color:#fca5a5}.hfat .btn{flex:none}
 button.hgoal{width:100%;font:inherit;font-size:1.15rem;color:inherit;text-align:left;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:.9rem;padding:.6rem .8rem;cursor:pointer}button.hgoal span::after{content:"›";float:right;font-weight:900;color:#fbbf24}
@@ -1757,7 +1759,7 @@ function finish(why){
   $('#endCard').innerHTML=html;BOX=null;boxEnd();
   $('#againBtn').onclick=()=>{$('#end').classList.add('hide');$('#start').classList.remove('hide');S=null;buildStart()};
   if($('#moreBtn'))$('#moreBtn').onclick=runAgain;if($('#endRest'))$('#endRest').onclick=()=>openRest();
-  {const ag=$('#apGo');if(ag)ag.onclick=()=>{uiTab='real';$('#againBtn').click()}}
+  {const ag=$('#apGo');if(ag)ag.onclick=()=>{uiTab='real';$('#againBtn').click();setTimeout(()=>{const t=document.querySelector('.two.re');if(t)t.scrollIntoView({block:'start'})},60)}}
   $('#caseBtn2').onclick=openCases;$('#shopBtn2').onclick=openShop;$('#shareBtn').onclick=e=>share(e.currentTarget);if($('#rankBtn2'))$('#rankBtn2').onclick=openRank;
   if(ok&&!tr)showPodium(T,res.place,earn);else $('#end').classList.remove('hide');
   submitRun(res);
@@ -2456,7 +2458,7 @@ function setTab(t){uiTab=t;uiSync();$('#start').scrollTop=0}
 function uiSync(){
   const m=SV&&srvMode()&&NET.on?metaNow():null,mp=m&&m.m||{},mc=m&&m.mc||{};
   const dot={me:rpgNow().fat>=50,coin:!!m&&(m.att!==(SV.today|0)||['run','gym','vq'].some(k=>mp[k]&&!mc[k]))};
-  document.querySelectorAll('#tabs [data-tb]').forEach(b=>{const k=b.dataset.tb,on=k===uiTab;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);b.innerHTML={real:'⌚ ',run:'🎮 ',me:'👤 ',coin:'🪙 '}[k]+tx({real:'tbReal',run:'tbRun2',me:'tbMe',coin:'tbCoin'}[k])+(dot[k]?'<i class="dot"></i>':'')});
+  document.querySelectorAll('#tabs [data-tb]').forEach(b=>{const k=b.dataset.tb,on=k===uiTab;b.classList.toggle('on',on);b.setAttribute('aria-selected',on);b.innerHTML={real:'🏠 ',run:'🎮 ',me:'👤 ',coin:'🪙 '}[k]+tx({real:'tbReal',run:'tbRun2',me:'tbMe',coin:'tbCoin'}[k])+(dot[k]?'<i class="dot"></i>':'')});
   document.querySelectorAll('#start [data-pane]').forEach(e=>e.classList.toggle('hide',e.dataset.pane!==uiTab));{const gb=document.querySelector('#start .gobar');if(gb)gb.classList.toggle('hide',uiTab!=='run')}
   $('#coinPill').innerHTML='🪙 <b>'+SV.coins+'</b>';
 }
@@ -2660,7 +2662,7 @@ function realBind(){
 }
 /* ---------- 첫 화면 구성: 실제 러닝이 중심, 게임은 배우는 곳 ---------- */
 Object.assign(TXK,[,{}][0]);
-Object.assign(TXE,{tbReal:'Real runs',tbRun2:'Game',hmT:'Learn in the game, grow by running for real',hm1:'Learn in the game',hm1d:'Understand fuelling, pacing and injury by simulation',hm2:'Run for real',hm2d:'Fill this week\'s distance the way you learned',hm3:'Verify with your watch',hm3d:'Get coins and XP, level up',hmGoal:'My goal · {0} (marathon {1})',hmOff:'Practice mode: real-run verification is unavailable right now. You can still learn in the game.',
+Object.assign(TXE,{tbReal:'Home',gaT:'🎮 Play the game',gaS:'Your character runs',reT:'⌚ Upload my real runs',reS:'Runs you did outside',tbRun2:'Game',hmT:'Learn in the game, grow by running for real',hm1:'Learn in the game',hm1d:'Understand fuelling, pacing and injury by simulation',hm2:'Run for real',hm2d:'Fill this week\'s distance the way you learned',hm3:'Verify with your watch',hm3d:'Get coins and XP, level up',hmGoal:'My goal · {0} (marathon {1})',hmOff:'Practice mode: real-run verification is unavailable right now. You can still learn in the game.',
   lsT:'🎮 Start today\'s game',lsGo:'Start training',lsCamp:'🗺️ Conquest mode',ls_t5:'Before your first verified run, learn pacing with the 5 km easy run.',ls_10k:'Use the 10 km metronome mode to learn a steady cadence by ear.',ls_half:'You ran long. Practise gel and water timing in the half marathon.',ls_full:'Weekly goal done. Meet the wall after 30 km in the marathon before race day.',
   hsT:'Recent real runs (verified on this device)',hsRow:'{0} · {1} km · {2}/km',hsNone:'No verified runs yet.',hsUp:'{0} s/km faster than your previous run 👏',
   apT:'🏃 Apply it for real',apGo:'Run for real and verify',ap_train:'On real runs too, start the first km slower than goal pace.',ap_10k:'In a real 10 km, keep your cadence steady instead of over-striding.',ap_half:'In a real half, sip at every aid station before you are thirsty and take gels with water.',ap_full:'In a real marathon, avoid a fast first 5 km and fuel at steady intervals before the wall arrives.'});
@@ -2675,13 +2677,13 @@ function homeHtml(){
   const step=(n,a,b)=>`<div class="hms"><i>${n}</i><b>${tx(a)}</b><small>${tx(b)}</small></div>`;
   let h=`<div class="hm"><h2>${tx('hmT')}</h2><div class="hmg">${step(1,'hm1','hm1d')}${step(2,'hm2','hm2d')}${step(3,'hm3','hm3d')}</div><p class="hmgoal">${tx('hmGoal',R.name,fmtT(R.goals.full*42.195))}</p></div>`;
   const fat=Math.round(rpgNow().fat),mt=metaNow(),on=srvMode()&&NET.on;
-  h+=`<div class="hub ls"><h3>${tx('lsT')}</h3>${dstHtml(ls)}<p>${lsPick?MODES[ls].desc:tx('ls_'+ls)}</p>${fat>=50?`<p class="hfat"><span>${tx('homeFat',fat)}</span><button type="button" class="btn mini" id="lsRest">${tx('goRest')}</button></p>`:''}<div class="rbtn"><button class="btn pri" id="lsGo" data-m="${ls}">${goTx(ls)}</button><button class="btn" id="lsCamp">${tx('lsCamp')}</button><button class="btn" id="ls3d">🏔️ Run in 3D</button></div></div>`;
-  if(on&&mt.att!==(SV.today|0)){const t=SV.today|0,st=mt.att===t-1?mt.streak|0:0;h+=`<button type="button" class="btn gold attH" id="attH">🔥 ${tx('attBtn',STREAKREW[st%7])}</button>`}
-  h+=`<div id="realBox"></div>`;
+  const att=on&&mt.att!==(SV.today|0);if(att){const t=SV.today|0,st=mt.att===t-1?mt.streak|0:0;h+=`<button type="button" class="btn gold attH" id="attH">🔥 ${tx('attBtn',STREAKREW[st%7])}</button>`}
+  h+=`<section class="two ga"><h2>${tx('gaT')}<small>${tx('gaS')}</small></h2><div class="hub ls">${dstHtml(ls)}<p>${lsPick?MODES[ls].desc:tx('ls_'+ls)}</p>${fat>=50?`<p class="hfat"><span>${tx('homeFat',fat)}</span><button type="button" class="btn mini" id="lsRest">${tx('goRest')}</button></p>`:''}<div class="rbtn"><button class="btn pri" id="lsGo" data-m="${ls}">${goTx(ls)}</button><button class="btn" id="lsCamp">${tx('lsCamp')}</button><button class="btn" id="ls3d">🏔️ Run in 3D</button></div></div></section>`;
+  h+=`<section class="two re"><h2>${tx('reT')}<small>${tx('reS')}</small></h2><div id="realBox"></div>`;
   if(srvMode()&&NET.on)h+=plqHtml();
   if(on){if(log.length)h+=`<div class="hub hs"><p class="lbl" style="margin-top:0">${tx('hsT')}</p>${log.length?log.slice(0,5).map(r=>`<p>${tx('hsRow',new Date(r.t0*1000).toLocaleDateString(document.documentElement.lang==='en'?'en-US':'ko-KR',{month:'short',day:'numeric'}),r.km.toFixed(1),fmtP(pc(r)))}</p>`).join(''):`<p class="disc">${tx('hsNone')}</p>`}${log.length>1&&pc(log[1])-pc(log[0])>=1?`<p class="rlM ok">${tx('hsUp',Math.round(pc(log[1])-pc(log[0])))}</p>`:''}</div>`}
   else if(!srvMode())h+=`<div class="hub hs"><p class="disc" style="margin:0">${tx('hmOff')}</p></div>`;
-  h+=recHtml();
+  h+='</section>'+recHtml();
   return h;
 }
 /* 준비 화면을 거치지 않고 지금 고른 종목으로 바로 출발한다 */
