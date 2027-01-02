@@ -191,13 +191,22 @@ const RPG={
     r=r&&typeof r==='object'?r:{};
     const n=k=>Number.isFinite(+r[k])?+r[k]:0,at=n('at')>0?n('at'):now;
     const fat=clamp(n('fat')-RPG.REC*Math.max(0,now-at)/3.6e6,0,100);
-    return {fat:Math.round(fat*10)/10,at:now,leg:clamp(n('leg')|0,0,5),core:clamp(n('core')|0,0,5),calf:clamp(n('calf')|0,0,5),calfx:Math.max(0,n('calfx')|0),legx:Math.max(0,n('legx')|0),corex:Math.max(0,n('corex')|0),km:Math.max(0,Math.round(n('km')*10)/10),day:Math.max(1,n('day')|0),roll:n('roll')|0};
+    return {fat:Math.round(fat*10)/10,at:now,leg:clamp(n('leg')|0,0,5),core:clamp(n('core')|0,0,5),calf:clamp(n('calf')|0,0,5),calfx:Math.max(0,n('calfx')|0),legx:Math.max(0,n('legx')|0),corex:Math.max(0,n('corex')|0),km:Math.max(0,Math.round(n('km')*10)/10),day:Math.max(1,n('day')|0),roll:n('roll')|0,spd:clamp(n('spd')|0,0,10),sta:clamp(n('sta')|0,0,10),tgh:clamp(n('tgh')|0,0,10),rcv:clamp(n('rcv')|0,0,10)};
   },
   LVXP:[0,30,80,160,280,450],
+  /* 성장 포인트: 경험치 10마다 1개. 네 능력치 중 골라 올린다 (각 10단계) */
+  GROW:{spd:.004,sta:.01,tgh:.025,rcv:.04},GXP:10,GMAX:10,
+  ptsOf(r){const q=RPG.norm(r,0);let used=0;for(const k in RPG.GROW)used+=q[k];const tot=Math.min(RPG.GMAX*4,Math.floor(RPG.xpOf(r)/RPG.GXP));return {tot,used,left:Math.max(0,tot-used)}},
+  grow(r,add,now){
+    if(!add||typeof add!=='object')return null;
+    const q=RPG.norm(r,now);let n=0;
+    for(const k of Object.keys(add)){const v=add[k];if(!Object.hasOwn(RPG.GROW,k)||!Number.isInteger(v)||v<0||q[k]+v>RPG.GMAX)return null;q[k]+=v;n+=v}
+    return n>0&&n<=RPG.ptsOf(r).left?q:null;
+  },
   xpOf(r){const q=RPG.norm(r,0);return Math.round(q.km+8*(q.leg+q.core+q.calf))},
   lvOf(r){const x=RPG.xpOf(r);let l=0;for(let i=1;i<RPG.LVXP.length;i++)if(x>=RPG.LVXP[i])l=i;return l},
   endOf(km){return clamp(Math.floor(Math.sqrt(Math.max(0,km)/4)),0,10)},
-  stOf(r,now){const q=RPG.norm(r,now);return {fat:Math.round(q.fat),leg:q.leg,core:q.core,calf:q.calf,end:RPG.endOf(q.km)}},
+  stOf(r,now){const q=RPG.norm(r,now);return {fat:Math.round(q.fat),leg:q.leg,core:q.core,calf:q.calf,end:RPG.endOf(q.km),spd:q.spd,sta:q.sta,tgh:q.tgh,rcv:q.rcv}},
   rest(r,k,now){
     const q=RPG.norm(r,now),o=RPG.REST[k];if(!o)return null;
     if(k==='roll'&&q.roll===q.day)return null;
@@ -211,7 +220,7 @@ const RPG={
     if(q[k+'x']>=q[k]+1){q[k]++;q[k+'x']=0}
     return q;
   },
-  gain(S){return Math.round(Math.min(S.d,S.E.DIST)/1000*0.8+S.maxM*0.12+(S.end==='injury'?10:0))},
+  gain(S){return Math.round((Math.min(S.d,S.E.DIST)/1000*0.8+S.maxM*0.12+(S.end==='injury'?10:0))*(S.E.rc||1))},
   afterRun(r,S,now){const q=RPG.norm(r,now);q.fat=clamp(q.fat+RPG.gain(S),0,100);q.km=Math.round((q.km+Math.min(S.d,S.E.DIST)/1000)*10)/10;return q}
 };
 /* c: {m,c,r,w,shoe,bag:[젤 종류],prof,demo,st:{fat,leg,core,end}} — st는 v3 설정에서만 계산에 반영한다 */
@@ -227,6 +236,8 @@ function create(c){
   const st=c.v>=3&&c.st&&typeof c.st==='object'?{fat:clamp(+c.st.fat||0,0,100),leg:clamp(c.st.leg|0,0,5),core:clamp(c.st.core|0,0,5),calf:clamp(c.st.calf|0,0,5),end:clamp(c.st.end|0,0,10)}:{fat:0,leg:0,core:0,calf:0,end:0};
   E.st=st;E.fm=(1+0.006*st.fat)*(1-0.04*st.leg);E.em=1-0.01*st.end;E.ck=1-0.12*st.core;E.kf=1-0.05*st.calf;
   const CH=c.v>=3&&CHARS[c.ch]||null;E.ch=CH?c.ch:'';E.goal0=goal;if(CH){E.goal=Math.round(goal*CH.g);E.fm*=CH.m;E.em*=CH.e}
+  /* v7: 골라서 키운 능력치 (스피드·지구력·근력·회복력) */
+  E.rc=1;if(c.v>=7&&c.st&&typeof c.st==='object'){const g=k=>clamp(c.st[k]|0,0,RPG.GMAX)*RPG.GROW[k];E.goal=Math.round(E.goal*(1-g('spd')));E.em*=1-g('sta');E.fm*=1-g('tgh');E.rc=1-g('rcv')}
   E.kit={};E.ht=0;
   const kt=c.kit&&typeof c.kit==='object'?c.kit:{};
   for(const k of ['belt','sun','cap']){const id=kt[k];if(typeof id==='string'&&Object.hasOwn(KITS,id)&&KITS[id].k===k){E.kit[k]=id;E.em*=KITS[id].e;E.fm*=KITS[id].m;E.ht+=KITS[id].h}}
