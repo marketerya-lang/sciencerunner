@@ -1,6 +1,6 @@
 /* 3D 시험판 (춘천 의암호·한강 다리). 달리기 계산(페이스·에너지·수분·근육 부담)은 원래 게임의 sim.js를 그대로 쓴다 */
 import SIM from '../sim.js';
-import {build,at,gy,lat,DAMS,elev,RS,VS,LAKE,label,FONT,THEMES,loadProps,MAP,INFO} from './world.js?v=11';
+import {build,at,gy,lat,DAMS,elev,RS,VS,LAKE,label,FONT,THEMES,loadProps,MAP,INFO} from './world.js?v=12';
 import {loadHero,makeModel,update as heroUpdate,setOutline,setBase} from './hero.js?v=3';setBase('models/',15);
 import {makeHero,Crowd,poseRun,poseCheer,poseIdle,poseReady,poseSip,blend,pinFeet,GAIT} from './runner.js?v=11';
 import {dress} from './gear.js?v=1';

@@ -149,9 +149,10 @@ if(JJ){const g={crown:['#5f9a52','#74ab5c','#4f8a4e','#86b565'],mass:['#5f9652',
 if(GW)Object.assign(THEMES.autumn,{crown:['#f2c230','#f6d24a','#eab42c','#f3b53c','#e07a3c'],mass:['#e9b73a','#dd8a3c','#c9663a','#b9a14a'],part:['#f6d24a','#f2c230','#e8a63a']});
 if(HAP)Object.assign(THEMES.spring,{crown:['#f7b7cf','#f9cfe0','#fbe3ec','#fff0f5','#f7b7cf'],pn:560});
 /* Blender로 만든 배경 소품 */
-export const loadProps=()=>new Promise((ok,no)=>new T.GLTFLoader().load('models/props.glb?v=4',g=>{const P={};g.scene.traverse(o=>{if(!o.isMesh)return;const q=o.geometry,c=q.attributes.color;if(!c||!q.attributes.normal)return;const n=c.count,f=new Float32Array(n*3),d=c.normalized?(c.array instanceof Uint16Array?65535:255):1;for(let i=0;i<n;i++){f[i*3]=Math.pow(c.getX(i)/d,.4545);f[i*3+1]=Math.pow(c.getY(i)/d,.4545);f[i*3+2]=Math.pow(c.getZ(i)/d,.4545)}q.setAttribute('color',new T.BufferAttribute(f,3));
+export const loadProps=async()=>{const P=await loadGlb('models/props.glb?v=4');try{Object.assign(P,await loadGlb('models/kit.glb?v=1',1))}catch(e){console.warn('kit',e)}return P};
+const loadGlb=(url,raw)=>new Promise((ok,no)=>new T.GLTFLoader().load(url,g=>{const P={};g.scene.updateMatrixWorld(true);g.scene.traverse(o=>{if(!o.isMesh)return;const q=o.geometry,c=q.attributes.color;if(!c||!q.attributes.normal)return;if(raw){for(const k of ['position','normal']){const b=q.attributes[k],f=new Float32Array(b.count*3),v=new T.Vector3();for(let i=0;i<b.count;i++){v.fromBufferAttribute(b,i);if(b.normalized&&!(b.array instanceof Float32Array)){const d=b.array instanceof Int8Array?127:b.array instanceof Uint16Array?65535:b.array instanceof Uint8Array?255:32767;v.multiplyScalar(1/d)}if(k==='position')v.applyMatrix4(o.matrixWorld);else v.normalize();f[i*3]=v.x;f[i*3+1]=v.y;f[i*3+2]=v.z}q.setAttribute(k,new T.BufferAttribute(f,3))}}const n=c.count,f=new Float32Array(n*3),d=c.normalized?(c.array instanceof Uint16Array?65535:255):1;for(let i=0;i<n;i++){f[i*3]=Math.pow(c.getX(i)/d,.4545);f[i*3+1]=Math.pow(c.getY(i)/d,.4545);f[i*3+2]=Math.pow(c.getZ(i)/d,.4545)}q.setAttribute('color',new T.BufferAttribute(f,3));
   /* 같은 자리의 꼭짓점끼리 법선과 색을 평균 내서 각진 면을 둥글게 보이게 한다 */
-  {const p=q.attributes.position,nm=q.attributes.normal,M=new Map();for(let i=0;i<n;i++){const k=Math.round(p.getX(i)*500)+','+Math.round(p.getY(i)*500)+','+Math.round(p.getZ(i)*500);let a=M.get(k);if(!a)M.set(k,a=[0,0,0,0,0,0,0,[]]);a[0]+=nm.getX(i);a[1]+=nm.getY(i);a[2]+=nm.getZ(i);a[3]+=f[i*3];a[4]+=f[i*3+1];a[5]+=f[i*3+2];a[6]++;a[7].push(i)}
+  if(!raw){const p=q.attributes.position,nm=q.attributes.normal,M=new Map();for(let i=0;i<n;i++){const k=Math.round(p.getX(i)*500)+','+Math.round(p.getY(i)*500)+','+Math.round(p.getZ(i)*500);let a=M.get(k);if(!a)M.set(k,a=[0,0,0,0,0,0,0,[]]);a[0]+=nm.getX(i);a[1]+=nm.getY(i);a[2]+=nm.getZ(i);a[3]+=f[i*3];a[4]+=f[i*3+1];a[5]+=f[i*3+2];a[6]++;a[7].push(i)}
    const hard=/arch|cone|snowman|tuft/.test(o.name);for(const a of M.values()){const l=Math.hypot(a[0],a[1],a[2])||1;for(const i of a[7]){nm.setXYZ(i,a[0]/l,a[1]/l,a[2]/l);if(!hard){f[i*3]=a[3]/a[6];f[i*3+1]=a[4]/a[6];f[i*3+2]=a[5]/a[6]}}}}
   P[o.name]=q});ok(P)},null,no));
 /* 햇빛 방향 (main.js의 조명과 같은 방위). 하늘의 해는 보기 좋게 조금 낮춰 그린다 */
@@ -363,20 +364,20 @@ void main(){float n=texture2D(tN,w.xz*.09+vec2(t*.012,0.)).r,x=max(0.,(u.x-.27)/
     A(.05,20,'sung',18,9);A(.56,17,'dae',14,8,-HP);A(1.34,36,'sejongc',31,14,-HP);A(2.98,34,'blue',52,15,-HP);{const p=at(GWB*KM,-9.2);C(p.x,p.z+3,'dong',8,8)}
     {const p=at(.64*KM,-21);GWL.push({x:p.x,z:p.z,w:17,d:23,h:1,ry:p.h,rad:12,skip:1,y:0,lawn:1})}GWL.forEach(b=>{if(b.lawn)b.ry=b.ry+HP;else if(b.k==='sung')b.ry=b.ry});}
   const city=()=>{const B=GW?GWL.slice():SM?[{x:-270.8,z:-423.2,w:24,d:24,h:1,ry:0,rad:17,skip:1,y:0},{x:-794.6,z:-472.2,w:88,d:76,h:1,ry:0,rad:48,skip:1,y:0}]:[],put1=(x,z,w,d,h,ry,st,c,rad)=>{const [u]=uv(x,z);if(u>-6-rad&&u<RV.L+6+rad||GW&&(inP(x,z)||z<at(2.6*KM,0).z))return 0;const g=ground(x,z,0,N,8);if(Math.abs(g[1])<rad+9)return 0;
-      for(const b of B)if((b.x-x)**2+(b.z-z)**2<((b.rad+rad)*.95)**2)return 0;B.push({x,z,w,d,h,ry,st,c,rad,y:g[0]});return 1};
+      for(const b of B)if((b.x-x)**2+(b.z-z)**2<((b.rad+rad)*.95)**2)return 0;const nr=Math.abs(g[1])<rad+26&&Math.abs(g[1])<48;B.push({x,z,w,d,h,ry,st,c,rad,y:g[0],s:nr?g[2]:0,sd:nr?Math.sign(g[1]):0});return 1};
     const apt=['#f3ead9','#efe3d0','#e9e6df','#f6efe6','#e6d8c6','#dfe6ea'],off=['#a9c7dc','#8fb4cc','#b9d0d6','#9fb8cf','#c9d3d8'],low=['#e2c7a8','#d9b39a','#efe2cc','#c9d1cf','#e8cfc0'];
     /* 랜드마크: 여의도 강가의 금빛 고층 건물 (위치는 어림) */
     if(RIV){const [x,z]=xz(-20,-235);put1(x,z,17,11,86,Math.atan2(RV.dz,-RV.dx)+.2,1,'#e0b04e',10)}
     const G2=(s,sd,w,d,h,st,c)=>{const pz=GW&&sd>0&&s>GP0*KM-6&&s<GP1*KM+6,lw=GW&&s>1.7*KM&&s<4.1*KM;if(GW&&(lw&&(sd<0||s>2.45*KM&&s<3.5*KM)||pz&&Math.abs(s-1.34*KM)<22))return;if(lw){h=5+rnd()*5;st=3;c=pick(low)}else if(GW)h=Math.max(h,16);const off0=(pz?27:12.2)+d/2+rnd()*2.4;at(s,sd*off0,o);const x=o.x,z=o.z,ry=o.h+(sd>0?HP:-HP);
-      const [u]=uv(x,z);if(u>-6-w/2&&u<RV.L+6+w/2||GW&&inP(x,z))return;const g=ground(x,z,0,N,8);if(Math.abs(g[1])<d/2+9.6)return;const rad=Math.max(w,d)/2;for(const b of B)if((b.x-x)**2+(b.z-z)**2<((b.rad+rad)*.93)**2)return;B.push({x,z,w,d,h,ry,st,c,rad,y:g[0]})};
+      const [u]=uv(x,z);if(u>-6-w/2&&u<RV.L+6+w/2||GW&&inP(x,z))return;const g=ground(x,z,0,N,8);if(Math.abs(g[1])<d/2+9.6)return;const rad=Math.max(w,d)/2;for(const b of B)if((b.x-x)**2+(b.z-z)**2<((b.rad+rad)*.93)**2)return;B.push({x,z,w,d,h,ry,st,c,rad,y:g[0],s,sd})};
     for(const sd of [1,-1])for(let s=S0+6;s<S1-6;){const w=10+rnd()*7,yd=RIV?s<BR0:s>2.05*KM||s<0,k=rnd();G2(s+w/2,sd,w,8+rnd()*4,yd?14+rnd()*rnd()*40:9+rnd()*rnd()*26,yd||k<.35?1:k<.7?0:3,pick(yd||k<.35?off:k<.7?apt:low));s+=w+1.5+rnd()*2.5}
     /* 뒤쪽: 강을 따라 늘어선 아파트 단지와 높은 건물 */
     if(CT)for(let t=0;t<2600&&B.length<420;t++){const s=S0+rnd()*(S1-S0),d=(rnd()<.5?1:-1)*(30+rnd()*190);at(s,d,o);const x=o.x,z=o.z,ap=vn(x*.01,z*.01)>.42,w=ap?18+rnd()*8:11+rnd()*7,dd=ap?7+rnd()*2:10+rnd()*5;put1(x,z,w,dd,GW&&s>1.7*KM&&s<4.1*KM?5+rnd()*6:ap?24+rnd()*18:14+rnd()*rnd()*46,ap?.3+Math.round(vn(x*.006,z*.006)*3)*.5:o.h,ap?0:1,pick(ap?apt:off),Math.hypot(w,dd)/2)}
     else for(let t=0;t<1500&&B.length<330;t++){const n=rnd()<.5,u=n?RV.L+16+rnd()*rnd()*230:-(16+rnd()*rnd()*200),v=(rnd()-.5)*640,[x,z]=xz(u,v),ap=vn(x*.012,z*.012)>.45,w=ap?18+rnd()*8:11+rnd()*7,d=ap?7+rnd()*2:10+rnd()*5;put1(x,z,w,d,ap?26+rnd()*20:16+rnd()*rnd()*58,Math.atan2(RV.dz,-RV.dx)+(ap?0:rnd()*.5),ap?0:1,pick(ap?apt:off),Math.hypot(w,d)/2)}
-    const all=[];for(const b of B){if(b.skip)continue;all.push([b.x,b.y-1,b.z,b.w,b.h+1,b.d,b.ry,b.st,b.c]);
+    const all=[];for(const b of B){if(b.skip)continue;all.push([b.x,b.y-1,b.z,b.w,b.h+1,b.d,b.ry,b.st,b.c,b]);
       const k=.3+rnd()*.25;all.push([b.x,b.y+b.h-.1,b.z,b.w*k,1.6+rnd()*2,b.d*.55,b.ry,2,b.c]);if(b.h>30&&rnd()<.5)all.push([b.x,b.y+b.h+1.5,b.z,.25,5+rnd()*5,.25,b.ry,2,'#d9dee4'])}
     const g=new T.BoxGeometry(1,1,1).translate(0,.5,0),n=all.length,a=new Float32Array(n*4),m=L({});m.extensions={derivatives:true};
-    const im=new T.InstancedMesh(g,m,n);all.forEach((q,i)=>{dum.position.set(q[0],q[1],q[2]);dum.rotation.set(0,q[6],0);dum.scale.set(q[3],q[4],q[5]);dum.updateMatrix();im.setMatrixAt(i,dum.matrix);im.setColorAt(i,col.set(q[8]));a.set([q[3],q[4],q[5],q[7]+((rnd()*32|0)+.5)/32],i*4)});
+    const im=new T.InstancedMesh(g,m,n);all.forEach((q,i)=>{dum.position.set(q[0],q[1],q[2]);dum.rotation.set(0,q[6],0);dum.scale.set(q[3],q[4],q[5]);dum.updateMatrix();im.setMatrixAt(i,dum.matrix);im.setColorAt(i,col.set(q[8]));const hs=rnd()*32|0;if(q[9])q[9].hs=hs;a.set([q[3],q[4],q[5],q[7]+(hs+.5)/32],i*4)});
     g.setAttribute('bS',new T.InstancedBufferAttribute(a,4));im.frustumCulled=false;scene.add(im);
     m.onBeforeCompile=sh=>{Object.assign(sh.uniforms,{uSn:{value:TH.snow},cSky:C(TH.mid),cHz:C(TH.hor)});
       sh.vertexShader='attribute vec4 bS;varying vec3 bP;varying vec3 bN;varying vec4 bT;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nbP=position*bS.xyz;bN=normal;bT=bS;');
@@ -385,7 +386,7 @@ float h1(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5);}
 float bx(float x,float a,float b,float w){w=max(w,.02);return smoothstep(a-w,a+w,x)*(1.-smoothstep(b-w,b+w,x));}
 `+sh.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
  {vec3 c=diffuseColor.rgb;float st=floor(bT.w),hs=(floor(fract(bT.w)*32.)+.5)/32.;
- if(bN.y>.5){c=mix(c*.86,vec3(.96,.98,1.),uSn*.9);}
+ if(bN.y>.5){vec3 rf=mix(c*.86,hs<.5?vec3(.40,.60,.47):vec3(.62,.64,.64),st>1.5&&st<2.5?0.:bT.y<32.?.8:.25);vec2 e=.5*bT.xz-abs(bP.xz);rf*=mix(1.12,.96,smoothstep(.25,.45,min(e.x,e.y)));c=mix(rf,vec3(.96,.98,1.),uSn*.9);}
  else{bool sx=abs(bN.x)>.5;float W=sx?bT.z:bT.x,u=(sx?bP.z:bP.x)+W*.5,y=bP.y-1.,H=bT.y-1.;
   if(st<1.5||st>2.5){
    float gl=st>.5&&st<1.5?1.:0.,n=max(1.,floor(W/mix(2.1,1.7,gl))),cw=W/n,fh=mix(2.5,2.3,gl),yy=y-3.3;
@@ -395,6 +396,7 @@ float bx(float x,float a,float b,float w){w=max(w,.02);return smoothstep(a-w,a+w
    wn=mix(wn,av,smoothstep(.35,.9,max(fw.x,fw.y)))*step(0.,yy)*(1.-step(H-1.,y));
    float r=h1(id+hs*37.),fd=smoothstep(.3,.8,max(fw.x,fw.y));
    vec3 g=mix(cSky*.62,mix(cSky,cHz,.5),clamp(y/45.+.15,0.,1.));g=mix(g,c*.9,gl*.55);g*=mix(.82+.36*r,1.,fd);if(r>.9)g=mix(g,vec3(1.,.93,.76),.55*(1.-fd));
+   {vec2 w=clamp((f-lo)/(hi-lo),0.,1.);float nr=1.-fd;g*=1.-nr*.34*(1.-smoothstep(.0,.2,1.-w.y))-nr*.14*(1.-smoothstep(0.,.1,w.x));g+=nr*.13*smoothstep(.06,.0,abs(fract(w.x*.8+w.y*.55+r*3.)-.5)-.1);float cu=h1(id+hs*11.+3.);if(gl<.5&&cu>.45)g=mix(g,mix(vec3(.96,.93,.86),vec3(.80,.86,.88),step(.75,cu)),nr*.72*step(.62-.35*cu,abs(w.x-.5)+.18*step(.8,cu)));}
    vec3 wall=mix(c,c*.8+.12,gl);
    if(gl<.5)wall*=1.-.13*bx(f.y,-.1,.1,fw.y)*(1.-fd);
    c=mix(wall,g,wn);
@@ -405,7 +407,56 @@ float bx(float x,float a,float b,float w){w=max(w,.02);return smoothstep(a-w,a+w
    c*=.86+.14*smoothstep(0.,9.,y);
   }}
  diffuseColor.rgb=c;totalEmissiveRadiance+=c*mix(vec3(.34,.33,.33),vec3(.24,.27,.33),uSn);}`)};
+    if(PR&&PR.kAc)cityKit(B);
     return B};
+  /* ---------- 길가 건물에 붙이는 입체 부품 (models/kit.glb): 창틀·층 띠·난간·실외기·상가·차양·한글 간판·옥상 설비 ----------
+     창 자리는 위 셰이더의 창 격자와 똑같이 계산한다. 50m 구간마다 하나로 묶어, 멀면 그리지 않는다 */
+  function cityKit(B){
+    const SH=['카페','빵집','약국','서점','꽃집','분식','안경','세탁소','국수','김밥','러닝화','스포츠','편의점','문구점','사진관','미용실'],SC=['#e8503a','#f2b21f','#2f9e6b','#3c6fc0','#e0708f','#d9482b','#2b5f8a','#5a7fc4','#a8672f','#3b8f4f','#ff6a2b','#2456b8','#1f9a8a','#c9862b','#5b4b8a','#b5487a'];
+    /* 간판 그림 한 장: 위 절반은 가로 간판 16개, 아래 절반은 세로 간판 16개, 오른쪽 아래 구석은 흰 바탕 */
+    const AT=tex(1024,512,g=>{g.fillStyle='#fff';g.fillRect(0,0,1024,512);g.textAlign='center';g.textBaseline='middle';const F=w=>`${w} ${FONT||'sans-serif'}`;
+      SH.forEach((t,i)=>{const x=(i%4)*256,y=(i>>2)*64,lt=i%3===1;g.fillStyle=lt?'#fffaf0':SC[i];g.fillRect(x,y,256,64);g.fillStyle=lt?SC[i]:'#fff';g.font=`800 40px ${FONT||'sans-serif'}`;g.save();g.translate(x+128+(i%2?0:18),y+34);g.fillText(t,0,0);g.restore();if(!(i%2)){g.beginPath();g.arc(x+128-g.measureText(t).width/2-12,y+32,13,0,7);g.fill()}
+        const vx=i*60,vy=256;g.fillStyle=SC[(i+5)%16];g.fillRect(vx,vy,60,250);g.fillStyle='#fff';const v=SH[(i+5)%16],fs=v.length>2?50:56;g.font=`800 ${fs}px ${FONT||'sans-serif'}`;[...v].forEach((c,j)=>g.fillText(c,vx+30,vy+125+(j-(v.length-1)/2)*(fs+16)))})});
+    AT.anisotropy=4;const WU=1000/1024,WV=20/512,CH=new Map(),q=new T.Color(),M=new T.Matrix4();let K=null,cs=1,sn=0,ox=0,oy=0,oz=0;
+    /* 벽면 좌표(x 가로, y 위, z 바깥) → 월드 */
+    const V=(x,y,z,nx,ny,nz,r,g,b,u=WU,v=WV)=>{K.p.push(ox+x*cs+z*sn,oy+y,oz-x*sn+z*cs);K.n.push(Math.round((nx*cs+nz*sn)*127),Math.round(ny*127),Math.round((-nx*sn+nz*cs)*127),0);K.c.push(Math.min(255,r*255),Math.min(255,g*255),Math.min(255,b*255),255);K.u.push(u*65535,v*65535);return K.k++},
+      Q=(a,b,c,d,n,k,uv)=>{const i=V(...a,...n,k.r,k.g,k.b,...(uv?[uv[0],uv[1]]:[]));V(...b,...n,k.r,k.g,k.b,...(uv?[uv[2],uv[1]]:[]));V(...c,...n,k.r,k.g,k.b,...(uv?[uv[2],uv[3]]:[]));V(...d,...n,k.r,k.g,k.b,...(uv?[uv[0],uv[3]]:[]));K.i.push(i,i+1,i+2,i,i+2,i+3)},
+      D=(k,f)=>({r:k.r*f,g:k.g*f,b:k.b*f}),
+      /* 벽에 붙은 상자 (뒷면 없음) */
+      BX=(x0,x1,y0,y1,z,k,z0=0)=>{Q([x0,y0,z],[x1,y0,z],[x1,y1,z],[x0,y1,z],[0,0,1],k);Q([x0,y1,z],[x1,y1,z],[x1,y1,z0],[x0,y1,z0],[0,1,0],D(k,1.08));Q([x0,y0,z0],[x1,y0,z0],[x1,y0,z],[x0,y0,z],[0,-1,0],D(k,.72));Q([x1,y0,z],[x1,y0,z0],[x1,y1,z0],[x1,y1,z],[1,0,0],D(k,.92));Q([x0,y0,z0],[x0,y0,z],[x0,y1,z],[x0,y1,z0],[-1,0,0],D(k,.92))},
+      /* 창틀: 앞면 테두리와 안쪽으로 꺾인 면 */
+      RG=(x0,x1,y0,y1,t,z,k)=>{const a=x0-t,b=x1+t,c=y0-t,d=y1+t,F=[0,0,1],e=D(k,.7),l=D(k,.95);Q([a,d-t,z],[b,d-t,z],[b,d,z],[a,d,z],F,k);Q([a,c,z],[b,c,z],[b,y0,z],[a,y0,z],F,k);Q([a,y0,z],[x0,y0,z],[x0,y1,z],[a,y1,z],F,k);Q([x1,y0,z],[b,y0,z],[b,y1,z],[x1,y1,z],F,k);
+        Q([x0,y1,0],[x1,y1,0],[x1,y1,z],[x0,y1,z],[0,-1,0],e);Q([x0,y0,z],[x1,y0,z],[x1,y0,0],[x0,y0,0],[0,1,0],l);Q([x0,y0,z],[x0,y0,0],[x0,y1,0],[x0,y1,z],[1,0,0],l);Q([x1,y0,0],[x1,y0,z],[x1,y1,z],[x1,y1,0],[-1,0,0],e)},
+      /* Blender 부품 놓기 */
+      MD=(n,x,y,z,sx=1,sy=1,sz=1,k=null,ry=0)=>{const g=PR[n];if(!g)return;const p=g.attributes.position,m=g.attributes.normal,c=g.attributes.color,b=K.k,a=Math.cos(ry),e=Math.sin(ry);for(let i=0;i<p.count;i++){const X=p.getX(i)*sx,Z=p.getZ(i)*sz,N=m.getX(i),W2=m.getZ(i);V(x+X*a+Z*e,y+p.getY(i)*sy,z-X*e+Z*a,N*a+W2*e,m.getY(i),-N*e+W2*a,c.getX(i)*(k?k.r:1),c.getY(i)*(k?k.g:1),c.getZ(i)*(k?k.b:1))}const ix=g.index;for(let i=0;i<ix.count;i++)K.i.push(b+ix.getX(i))};
+    const near=B.filter(b=>b.sd&&!b.skip);let R=1;const rr=()=>{R=(R*16807)%2147483647;return R/2147483647};
+    for(const b of near){R=Math.floor(Math.abs(b.x*131+b.z*977))%99991+7;for(let i=0;i<3;i++)rr();
+      const key=Math.floor(b.s/50)+'|'+b.sd;K=CH.get(key);if(!K)CH.set(key,K={p:[],n:[],c:[],u:[],i:[],k:0,x:0,z:0,m:0,r:0});K.x+=b.x;K.z+=b.z;K.m++;
+      at(b.s,0,o);const fx=Math.sin(b.ry),fz=Math.cos(b.ry),sg=(o.x-b.x)*fx+(o.z-b.z)*fz>0?1:-1;let kq=0,kb=-1e9;for(let k=0;k<4;k++){const a=b.ry+k*HP,v=(o.x-b.x)*Math.sin(a)+(o.z-b.z)*Math.cos(a);if(v>kb){kb=v;kq=k}}
+      const fr=[0,1,2,3].map(k=>{if(k===kq)return 1;const a=b.ry+k*HP,e=(k&1?b.w:b.d)/2+9;return Math.abs(ground(b.x+Math.sin(a)*e,b.z+Math.cos(a)*e,0,N,8)[1])<13});const gl=b.st===1,H=b.h,base=new T.Color(b.c),wall=gl?new T.Color(base.r*.8+.12,base.g*.8+.12,base.b*.8+.12):base.clone(),lt=new T.Color().copy(wall).lerp(new T.Color('#ffffff'),.28),dk=new T.Color().copy(wall).multiplyScalar(.82),mt=new T.Color(gl?'#dfe7ec':'#f7f4ec');
+      /* 앞면과 두 옆면. 옆면은 길 쪽 두 칸만 */
+      for(let k=0;k<4;k++){const f=fr[k]?0:fr[(k+3)%4]?1:fr[(k+1)%4]?2:3;if(f===3)continue;const ev=!(k&1),W=ev?b.w:b.d,off=ev?b.d/2:b.w/2,ang=b.ry+k*HP;cs=Math.cos(ang);sn=Math.sin(ang);ox=b.x+sn*off;oz=b.z+cs*off;oy=b.y;
+        const n=Math.max(1,Math.floor(W/(gl?1.7:2.1))),cw=W/n,fh=gl?2.3:2.5,lo=gl?[.05,.12]:[.17,.3],hi=gl?[.95,.93]:[.83,.82],nf=Math.floor((H-1-3.3)/fh),top=3.3+nf*fh,side=i=>f===0||(f===1?i<2:i>=n-2),x0=f===2?W/2-Math.min(W,2*cw):-W/2,x1=f===1?-W/2+Math.min(W,2*cw):W/2;
+        if(gl){/* 유리 건물: 세로 핀과 층마다 가로 띠 */for(let j=0;j<=nf;j++)BX(x0,x1,3.3+j*fh-.09,3.3+j*fh+.1,.13,j%4?lt:mt);for(let i=0;i<=n;i++){const x=-W/2+i*cw;if(x<x0-.01||x>x1+.01)continue;const e=i%3===0?.11:.05;BX(Math.max(-W/2,x-e),Math.min(W/2,x+e),3.3,top,i%3===0?.3:.18,i%3===0?mt:lt)}}
+        else{const ap=b.st===0,bal=ap&&f===0;for(let j=0;j<nf;j++){const y=3.3+j*fh;if(j<16)for(let i=0;i<n;i++){if(!side(i))continue;const x=-W/2+i*cw,a=x+lo[0]*cw,e=x+hi[0]*cw,c=y+lo[1]*fh,d=y+hi[1]*fh;RG(a,e,c,d,.09,.1,mt);
+              if(bal&&(i+((b.hs||0)&1))%3!==2&&j<12)MD('kBal',(a+e)/2,c-.28,.02,(e-a)*1.16,1,1,lt);else BX(a-.13,e+.13,c-.2,c-.09,.2,lt);
+              if(j<12)BX((a+e)/2-.035,(a+e)/2+.035,c,d,.05,mt);if(f===0&&rr()<(ap?.16:.3)&&j<10&&!(bal&&(i+((b.hs||0)&1))%3!==2))MD('kAc',(a+e)/2+(rr()-.5)*.2,c-.78,.03)}
+            if(ap||j%2===0)BX(x0,x1,y-.08,y+.07,.09,lt)}}
+        /* 처마 띠와 난간벽 */
+        BX(-W/2-.12,W/2+.12,H-.42,H-.08,.22,lt);BX(-W/2-.02,W/2+.02,H-.08,H+.55,.03,wall,-.25);BX(-W/2-.1,W/2+.1,H+.55,H+.68,.12,mt,-.35);
+        /* 1층: 상가 또는 현관 */
+        if(f===0){const sw=W/Math.max(1,Math.floor(W/3.6)),m=Math.round(W/sw),lob=(b.st===1&&H>18||b.st===0)?m>>1:-1;BX(-W/2,W/2,3.14,3.3,.34,lt);
+          for(let i=0;i<m;i++){const x=-W/2+(i+.5)*sw;if(i===lob){MD('kLobby',x,0,.02,sw/4.3);continue}
+            const t=rr(),id=Math.floor(rr()*16),sc=q.set(SC[id]),k={r:sc.r,g:sc.g,b:sc.b};MD(t<.34?'kShopA':t<.62?'kShopB':t<.9?'kShopC':'kShopD',x,0,.01,sw/3.62);
+            BX(x-sw*.46,x+sw*.46,2.42,3.1,.3,k);{const u=(id%4)*.25,v=1-((id>>2)+1)*.125,z=.31,hw=Math.min(sw*.44,1.36);Q([x-hw,2.44,z],[x+hw,2.44,z],[x+hw,3.08,z],[x-hw,3.08,z],[0,0,1],{r:1,g:1,b:1},[u+.004,v+.008,u+.246,v+.117])}
+            if(t<.9&&rr()<.42)MD('kAwn',x,1.5,.2,sw/3.7,.95,.92,k);
+            /* 돌출 간판 */
+            if(rr()<.5&&nf>1){const j=Math.floor(rr()*16),X=x+sw*.47*(rr()<.5?-1:1),u0=j*60/1024,u1=(j+1)*60/1024,y0=3.5,y1=Math.min(H-1.2,y0+2.7),c=q.set(SC[(j+5)%16]),kk={r:c.r,g:c.g,b:c.b},w={r:1,g:1,b:1};BX(X-.11,X+.11,y0,y1,.98,kk,.26);for(const e of [1,-1])e>0?Q([X+.115,y0+.05,.95],[X+.115,y0+.05,.29],[X+.115,y1-.05,.29],[X+.115,y1-.05,.95],[1,0,0],w,[u0+.002,.014,u1-.002,.498]):Q([X-.115,y0+.05,.29],[X-.115,y0+.05,.95],[X-.115,y1-.05,.95],[X-.115,y1-.05,.29],[-1,0,0],w,[u0+.002,.014,u1-.002,.498])}}}}
+      /* 옥상 설비 */
+      cs=Math.cos(b.ry);sn=Math.sin(b.ry);ox=b.x;oz=b.z;oy=b.y+H;if(H<34){const e=()=>(rr()-.5)*.62;if(!gl&&rr()<.75)MD('kTank',b.w*.36*(rr()<.5?1:-1),0,b.d*e()*.5,1,1,1,rr()<.35?{r:.5,g:.85,b:1.9}:null,rr()*6);for(let i=0;i<2;i++)if(rr()<.7)MD('kChil',b.w*e(),0,b.d*.3*sg,1,1,1,null,0);for(let i=0;i<3;i++)MD('kVent',b.w*e(),0,b.d*.38*(rr()<.5?1:-1))}}
+    const mat=L({vertexColors:true,map:AT,side:T.FrontSide});mat.onBeforeCompile=sh=>{let f=sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n totalEmissiveRadiance+=diffuseColor.rgb*'+(TH.snow?'vec3(.24,.27,.33)':'vec3(.34,.33,.33)')+';');if(TH.snow){sh.vertexShader='varying float vUp;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvUp=normal.y;');f='varying float vUp;\n'+f.replace('#include <color_fragment>','#include <color_fragment>\n diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.95,.97,1.),smoothstep(.45,.8,vUp)*.92);')}sh.fragmentShader=f};
+    W.kit=[];for(const k of CH.values()){if(!k.k)continue;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(k.p,3));g.setAttribute('normal',new T.BufferAttribute(new Int8Array(k.n),4,true));g.setAttribute('color',new T.BufferAttribute(new Uint8Array(k.c),4,true));g.setAttribute('uv',new T.BufferAttribute(new Uint16Array(k.u),2,true));g.setIndex(k.k>65535?new T.BufferAttribute(new Uint32Array(k.i),1):new T.BufferAttribute(new Uint16Array(k.i),1));g.computeBoundingSphere();const m=new T.Mesh(g,mat);m.matrixAutoUpdate=false;m.receiveShadow=true;m.userData={x:g.boundingSphere.center.x,z:g.boundingSphere.center.z,r:g.boundingSphere.radius*.6};scene.add(m);W.kit.push(m)}
+    W.kitTri=W.kit.reduce((a,m)=>a+m.geometry.index.count/3,0)}
   const inst=(g,m,n)=>{const q=new T.InstancedMesh(g,m,n);q.frustumCulled=false;scene.add(q);return q},put=(m,i,x,y,z,ry,sx=1,sy=1,sz=1)=>{dum.position.set(x,y,z);dum.rotation.set(0,ry,0);dum.scale.set(sx,sy,sz);dum.updateMatrix();m.setMatrixAt(i,dum.matrix)};
   const VCm=L({vertexColors:true});
   /* 수문 기둥과 조작실: 둥근 모서리, 창문 띠, 살짝 내민 둥근 지붕. 아래로 갈수록 물때로 어둡다 */
@@ -471,7 +522,7 @@ float bx(float x,float a,float b,float w){w=max(w,.02);return smoothstep(a-w,a+w
   KIND.shade={g:new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),mat:new T.MeshBasicMaterial({map:shadeTex,color:TH.shade,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),far:70,p:1,tilt:1,r:.8};KIND.shade.g.userData.r=.8;
   /* 나무 밑의 부드러운 그늘 */
   const shade=(s,x,y,z,r)=>{const n=slope(x,z,s);add('shade',s,x,y+.07,z,0,r,1,r,null,n.x,n.z)};
-  const hasCrown=TH.crown.length>0,trunk=G('trunk',()=>new T.CylinderGeometry(.13,.22,2.7,8).translate(0,1.35,0),'#7a5a44');
+  const hasCrown=TH.crown.length>0,hasKit=!!(PR&&PR.crownAm&&PR.trunkH),trunk=G('trunk',()=>new T.CylinderGeometry(.13,.22,2.7,8).translate(0,1.35,0),'#7a5a44');
   {const cA=G('crownA',()=>new T.SphereGeometry(1.6,12,9).translate(0,3.5,0)),cB=G('crownB',()=>new T.SphereGeometry(1.3,12,9).scale(1,1.5,1).translate(0,3.9,0)),st={g:lodStem(trunk),t:0};
    /* 멀리서 쓰는 잎 뭉치: 큰 덩이 하나에 작은 덩이 둘을 비켜 붙여서 공처럼 보이지 않게 한다. 나무마다 방향·크기·색이 달라 줄지어 서도 제각각이다 */
    const lodCrown=g=>{g.computeBoundingBox();const b=g.boundingBox,cx=(b.min.x+b.max.x)/2,cy=(b.min.y+b.max.y)/2,cz=(b.min.z+b.max.z)/2,rx=(b.max.x-b.min.x)*.5,ry=(b.max.y-b.min.y)*.5,rz=(b.max.z-b.min.z)*.5,k=avgC(g);
@@ -479,8 +530,8 @@ float bx(float x,float a,float b,float w){w=max(w,.02);return smoothstep(a-w,a+w
      const o=new T.BufferGeometry(),n=q.attributes.position.count,ix=new Uint16Array(n);for(let i=0;i<n;i++)ix[i]=i;o.setAttribute('position',q.attributes.position);o.setAttribute('normal',q.attributes.normal);o.setIndex(new T.BufferAttribute(ix,1));
      return paint(o,k,(c,x,y)=>c.multiplyScalar(.74+.34*c01((y-b.min.y)/(b.max.y-b.min.y))))};
    /* 나무 그림자는 그림자 지도에 찍지 않는다 (각진 그림자가 생긴다). 밑에 깔린 둥글고 흐린 그늘이 대신한다 */
-   const tA=prep([[trunk,0],[cA,1]],.1),tB=prep([[trunk,0],[cB,1]],.1),lA=[st,{g:lodCrown(cA),t:1}],lB=[st,{g:lodCrown(cB),t:1}];
-   kind('treeA',tA,430,205000,{far:LODD,lod:lA,hd:34});kind('treeB',tB,370,175000,{far:LODD,lod:lB,hd:34});
+   const mid=(c,n)=>prep([[trunk,0],[hasKit?PR[n+'m']:c,1]],.1),high=n=>hasKit?prep([[PR.trunkH,0],[PR[n+'h'],1]],.1):null,tA=mid(cA,'crownA'),tB=mid(cB,'crownB'),lA=[st,{g:lodCrown(cA),t:1}],lB=[st,{g:lodCrown(cB),t:1}];
+   kind('treeA',tA,430,hasKit?262000:205000,{far:LODD,lod:lA,hd:34,hi:high('crownA')});kind('treeB',tB,370,hasKit?225000:175000,{far:LODD,lod:lB,hd:34,hi:high('crownB')});
    /* 잎 진 나무 두 가지 (겨울에는 가지 위에 눈). 멀리서는 줄기와 벌어진 가지 몇 개로 */
    const sn=TH.snow,bareK=(nm,g0)=>{const br=g0;br.computeBoundingBox();const bb=br.boundingBox,h=bb.max.y,kc=avgC(br),parts=[new T.CylinderGeometry(.05,.19,h*.72,5,1,true).translate(0,h*.36,0)];
        for(let i=0;i<4;i++){const a=i*1.7+.4,l=h*(.5-.06*i);parts.push(new T.CylinderGeometry(.015,.07,l,3,1,true).translate(0,l/2,0).rotateZ(.55+.12*(i%2)).rotateY(a).translate(0,h*(.42+.1*i),0))}
@@ -490,7 +541,7 @@ float bx(float x,float a,float b,float w){w=max(w,.02);return smoothstep(a-w,a+w
    const pn=G('pine',()=>new T.ConeGeometry(1.4,5.4,12).translate(0,3.3,0),'#5c8f5e'),ps=sn&&PR&&PR.pineSnow,pl=lodBall(pn,7,2,1);if(ps)paint(pl,avgC(pn).lerp(avgC(PR.pineSnow),.5),(c,x,y)=>c.multiplyScalar(.8+.05*y));
    kind('pine',prep(ps?[[pn,1],[PR.pineSnow,0]]:[[pn,1]],.06),TH.snow?330:210,TH.snow?110000:54000,{far:LODD,lod:[{g:pl,t:1}],hd:34})}
   const bushG=G('bush',()=>new T.SphereGeometry(.7,10,7).scale(1,.75,1).translate(0,.3,0));
-  kind('bush',prep([[bushG,1]],.035),520,45000,{far:76,hd:15});kind('mass',prep([[lodBall(bushG,8,4),1]],0),470,60000,{big:1});
+  kind('bush',prep([[bushG,1]],.035),520,45000,{far:76,hd:hasKit?20:15,hi:hasKit?prep([[PR.bushH,1]],.035):null});kind('mass',prep([[lodBall(bushG,8,4),1]],0),470,60000,{big:1});
   kind('rockA',prep([[G('rockA',()=>new T.SphereGeometry(.9,10,7).scale(1,.7,.85).translate(0,.4,0)),1]],0),170,22000,{far:76,hd:15});
   kind('rockB',prep([[G('rockB',()=>new T.SphereGeometry(.8,10,7).scale(.9,.95,1.2).translate(0,.5,0)),1]],0),170,22000,{far:76,hd:15});
   if(TH.tuft.length)kind('tuft',prep([[G('tuft',()=>new T.ConeGeometry(.09,.45,5).translate(0,.22,0)),1]],.05),3000,47000,{far:46,mat:VMG});
@@ -559,8 +610,8 @@ float bx(float x,float a,float b,float w){w=max(w,.02);return smoothstep(a-w,a+w
         for(let i=0;i<3;i++)r[po+i]-=al*.5*(da*a[no+i]+db*b[no+i]);const l=Math.hypot(r[no],r[no+1],r[no+2])||1;for(let i=0;i<3;i++)r[no+i]/=l;return r};
     for(let t=0;t<n;t+=3){const a=get(t),b=get(t+1),c=get(t+2),ab=mid(a,b),bc=mid(b,c),ca=mid(c,a);for(const r of [a,ab,ca,ab,b,bc,ca,bc,c,ab,bc,ca]){O.set(r,k);k+=w}}
     const q=new T.BufferGeometry();nm.forEach((kk,j)=>{const sz=A[j].itemSize,arr=new Float32Array(n*4*sz);for(let i=0;i<n*4;i++)for(let c=0;c<sz;c++)arr[i*sz+c]=O[i*w+off[j]+c];q.setAttribute(kk,new T.BufferAttribute(arr,sz))});return q};
-  const HG=new Map(),HD={},HDT=36000;
-  for(const n in KIND){const K=KIND[n];if(!K.hd||!SEC.some(S=>S.it[n]))continue;const g=tess(K.g),m=new T.InstancedMesh(g,K.mat,26);m.setColorAt(0,col.set('#ffffff'));m.count=0;m.visible=false;m.frustumCulled=false;m.castShadow=!!K.cast;scene.add(m);HD[n]={m,t:g.attributes.position.count/3}}
+  const HG=new Map(),HD={},HDT=hasKit?50000:36000;
+  for(const n in KIND){const K=KIND[n];if(!K.hd||!SEC.some(S=>S.it[n]))continue;const g=K.hi||tess(K.g),m=new T.InstancedMesh(g,K.mat,26);m.setColorAt(0,col.set('#ffffff'));m.count=0;m.visible=false;m.frustumCulled=false;m.castShadow=!!K.cast;scene.add(m);HD[n]={m,t:g.attributes.position.count/3}}
   /* 구간별로 실제 메시를 만든다 */
   const share=g=>{const q=new T.BufferGeometry();q.index=g.index;for(const k in g.attributes)q.attributes[k]=g.attributes[k];return q};
   for(const S of SEC)for(const n in S.it){const K=KIND[n],a=S.it[n],cnt=a.length/12,g=share(K.g),m=new T.InstancedMesh(g,K.mat,cnt),gr=K.g.userData.r||1;let R=0;
@@ -729,7 +780,7 @@ void main(){vec2 q=gl_PointCoord-.5;float s=sin(vr.x),k=cos(vr.x);q=vec2(k*q.x-s
     for(const n in HD)HD[n].m.count=0;
     for(const r of nx){const m=HD[r.n].m;m.setMatrixAt(m.count,tm.fromArray(r.wm));m.setColorAt(m.count,col.setRGB(r.c[0],r.c[1],r.c[2]));m.count++}
     for(const n in HD){const m=HD[n].m;m.visible=m.count>0;m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true}};
-  W.tick=(dt,t,cam,q)=>{const c=cam.position;UT.value=t;hdUp(c);W.sky.position.copy(c);W.cloud.rotation.y=t*.004;W.lake.position.x=c.x;W.lake.position.z=c.z;
+  W.tick=(dt,t,cam,q)=>{const c=cam.position;if(W.kit)for(const m of W.kit)m.visible=!W.low&&Math.hypot(m.userData.x-c.x,m.userData.z-c.z)<m.userData.r+118*W.farK;UT.value=t;hdUp(c);W.sky.position.copy(c);W.cloud.rotation.y=t*.004;W.lake.position.x=c.x;W.lake.position.z=c.z;
     for(const r of SPIN)r.rotation.z-=dt*.9;
     W.leaf.material.uniforms.c.value.set(q.x,q.y+5.5,q.z);
     const fk=W.farK,lo=!!W.low;W.leaf.visible=!lo;for(const S of SEC){const d=Math.hypot(S.x-c.x,S.z-c.z)/fk;for(const m of S.m)m.visible=d<m.userData.far&&d>=(m.userData.near||0)&&!(lo&&m.userData.fluff)}};
