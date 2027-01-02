@@ -394,6 +394,9 @@ body:has(#start:not(.hide)) button.sndB{display:none}
 .ga .gobar{position:static;flex-direction:column;align-items:stretch;gap:.4rem;margin:.9rem 0 .8rem;padding:0;border:0;background:none;box-shadow:none}.ga .gobar .btn.pri{width:100%}.ga .gobar span{text-align:center;font-size:1.1rem}
 .two2{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}.two2 .btn{flex-direction:column;gap:.1rem;justify-content:center;min-height:5rem;padding:.5rem}.two2 b{font-size:1.25rem}.two2 small{color:var(--mut);font-size:1.02rem}.ga .hfat{display:flex;align-items:center;justify-content:space-between;gap:.8rem;margin:0 0 .7rem;font-size:1.15rem;color:#fca5a5}
 #start:not(.info) .hm{padding:.7rem 1.1rem}#start:not(.info) .hm h2{display:none}#start:not(.info) .hmgoal{margin:0}.lvc{margin:0 0 .9rem}
+.rsg{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}.rs{display:flex;flex-direction:column;align-items:center;gap:.1rem;min-width:0;padding:.5rem .3rem;border:1px solid rgba(255,255,255,.16);border-radius:.9rem;background:rgba(255,255,255,.05);color:inherit;font:inherit;cursor:pointer}.rs small{font-size:1rem;color:var(--mut)}.rs img{height:4.2rem;max-width:100%;object-fit:contain}.rs em{font-style:normal;font-size:3rem;line-height:4.2rem}.rs b{font-size:1.15rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rs i{font-style:normal;font-size:1rem;color:#86efac}.rs.wn{border-color:#fbbf24}.rs.wn i{color:#fde68a}
+#readyCard .chs{margin:0}#readyCard .chc{display:flex;align-items:center;gap:.7rem;border-width:2px}#readyCard .chc img{width:5rem;height:5rem;flex:none}#readyCard .chn b{font-size:1.5rem}#readyCard .chn em{font-style:normal;color:#ff8a4c;font-weight:900;margin-left:.4rem}.rcd{margin:.4rem 0 0;font-size:1.15rem;color:#dbe4f0}#readyCard .lbl{margin:.9rem 0 .4rem}#readyCard .lbl small{font-weight:400;color:var(--mut)}#readyCard .prep{margin:0;padding:0;border:0;background:none}
+.rgo{position:sticky;bottom:0;padding:.8rem 0 .2rem;margin-top:.4rem;background:linear-gradient(transparent,#111b30 30%)}.rgo .btn{width:100%;justify-content:center;min-height:5rem;font-size:1.8rem}
 .attH{width:100%;justify-content:center;margin:0 0 .9rem}.hub.ls .hfat{display:flex!important;align-items:center;justify-content:space-between;gap:.8rem;margin:.2rem 0 .7rem;font-size:1.15rem;color:#fca5a5}.hfat .btn{flex:none}
 button.hgoal{width:100%;font:inherit;font-size:1.15rem;color:inherit;text-align:left;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:.9rem;padding:.6rem .8rem;cursor:pointer}button.hgoal span::after{content:"›";float:right;font-weight:900;color:#fbbf24}
 .hbtns.qz{display:grid;grid-template-columns:1fr 1fr}.hbtns.qz .btn{flex-direction:column;gap:0;justify-content:center;min-height:4.4rem}.hbtns.qz small{font-size:1rem;color:var(--mut);font-weight:700}
@@ -486,8 +489,7 @@ button.hgoal{width:100%;font:inherit;font-size:1.15rem;color:inherit;text-align:
     <p id="courseDesc" class="sub2" style="margin:.2rem 0 0;font-size:1.15rem"></p></div>
   <p id="modeDesc" class="sub2" style="margin:.2rem 0 0;font-size:1.15rem"></p>
   <div class="gobar"><button class="btn pri" id="goBtn">▶ Start run</button><span id="goSum"></span></div>
-  <div id="fatBox"></div><div class="two2" id="moreGo"></div>
-  <details class="fold" id="prepBox"><summary id="prepSum"></summary><div id="prep"></div></details>
+  <div class="two2" id="moreGo"></div>
   <details class="fold" id="raceMore"><summary><b>Enter a race · courses · ready shot</b></summary><div><div class="duo" id="duo"><div id="planSlot"><div id="planBar"></div></div><div id="tourBar"></div></div><div id="rsBar"></div></div></details>
   <details class="more fold"><summary>Settings · controls</summary><div>
     <div id="metBar"></div>
@@ -507,7 +509,7 @@ button.hgoal{width:100%;font:inherit;font-size:1.15rem;color:inherit;text-align:
   </div></details>
   </section>
   <div id="homeBox"></div>
-  <div class="hide"><div id="seg"></div><div id="segTrain"><div id="optT"></div></div><div id="segRace"><div id="optM"></div></div><div class="hide"><span id="condSum"></span><p id="lbR"></p><div id="optR"></div><p id="lbW"></p><div id="optW"></div></div></div>
+  <div class="hide"><div id="fatBox"></div><details class="fold" id="prepBox"><summary id="prepSum"></summary><div id="prep"></div></details><div id="seg"></div><div id="segTrain"><div id="optT"></div></div><div id="segRace"><div id="optM"></div></div><div class="hide"><span id="condSum"></span><p id="lbR"></p><div id="optR"></div><p id="lbW"></p><div id="optW"></div></div></div>
   </div>
   <div data-pane="me" class="hide"><div class="lvc"><div id="lvCard"></div><p id="lvHow"></p></div><div id="optCh" class="chs"></div><div id="gear"></div>
   <details class="fold" id="meBox"><summary><b id="meT"></b><span id="meSum"></span></summary><div><p class="sub2" id="meNote" style="font-size:1.1rem"></p><button type="button" class="btn" id="meTog" style="margin:.4rem 0 .8rem"></button>
@@ -526,6 +528,7 @@ button.hgoal{width:100%;font:inherit;font-size:1.15rem;color:inherit;text-align:
   <p class="disc">This game is a simplified model for learning and people differ a lot. It is not medical advice. In a real race, only use strategies you have tested in training.</p>
 </div></div>
 
+<div class="ov hide" id="ready"><button class="xB" type="button" data-x title="Close">✕</button><div class="card" id="readyCard"></div></div>
 <div class="ov hide" id="podium"><button class="xB" type="button" data-x title="Close">✕</button><canvas id="conf" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none"></canvas><div class="card" id="podCard" style="position:relative"></div></div>
 <div class="ov hide" id="end"><button class="xB" type="button" data-x title="Close">✕</button><div class="card" id="endCard"></div></div>
 <div class="ov hide" id="bye" style="z-index:70"><div class="card" style="text-align:center;max-width:46rem"><h1>Game closed</h1><p class="sub2">You can close this tab. Your coins, gear and records are saved.</p><div id="byeBtns" style="display:flex;gap:.8rem;flex-wrap:wrap;justify-content:center;margin-top:1.2rem"><button class="btn pri" id="byeBack">Play again</button></div></div></div>
@@ -533,7 +536,7 @@ button.hgoal{width:100%;font:inherit;font-size:1.15rem;color:inherit;text-align:
 <div class="ov hide" id="quiz"><button class="xB" type="button" data-x title="Close">✕</button><div class="card" id="quizCard"></div></div>
 <div class="ov hide" id="rank"><button class="xB" type="button" data-x title="Close">✕</button><div class="card" id="rankCard"></div></div>
 <div class="ov hide" id="shop"><button class="xB" type="button" data-x title="Close">✕</button><div class="card" id="shopCard"></div></div>
-<script src="../shoes/shop3d.js?v=7"></script>
+<script src="../shoes/shop3d.js?v=8"></script>
 <script src="../items/wear.js?v=5"></script>
 
 <div id="metChip" class="hide" aria-hidden="true"></div><button class="sndB" type="button" title="Sound">🔊</button>
@@ -2189,8 +2192,8 @@ addEventListener('keydown',e=>{if(e.key==='m'||e.key==='M'){if(!/INPUT|TEXTAREA/
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.sndB');if(b){sndSet(!SND.on);return}if(e.target.closest&&e.target.closest('.btn,.vid,.ch')&&!e.target.closest('#bar'))sfx('tap')},true);
 SND.timer=setInterval(musTick,80);
 document.querySelectorAll('.sndB').forEach(b=>{b.textContent=SND.on?'🔊':'🔇'});
-function topModal(){return ['shop','quiz','rank','cases','end','podium'].map(i=>$('#'+i)).find(e=>e&&!e.classList.contains('hide'))}
-function closeModal(o){const b=o&&o.querySelector('.card [id^=close],#againBtn,#againP');if(b)b.click();else if(o)o.classList.add('hide')}
+function topModal(){return ['shop','quiz','rank','cases','ready','end','podium'].map(i=>$('#'+i)).find(e=>e&&!e.classList.contains('hide'))}
+function closeModal(o){if(o&&o.id==='ready'){const c=closeGo();if(c!=null)openCamp(c);return}const b=o&&o.querySelector('.card [id^=close],#againBtn,#againP');if(b)b.click();else if(o)o.classList.add('hide')}
 document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('[data-x]');if(x)closeModal(x.parentNode)});
 addEventListener('keydown',e=>{if(e.key==='Escape'){const o=topModal();if(o){e.preventDefault();closeModal(o)}}});
 function quitRun(){
@@ -2204,7 +2207,7 @@ $('#quitB').onclick=quitRun;$('#bQuit').onclick=quitRun;
 function exitGame(){
   if(!confirm('Exit the game?'))return;
   running=false;paused=false;if(S)S.done=true;S=null;
-  ['shop','quiz','rank','cases','end','podium'].forEach(i=>$('#'+i).classList.add('hide'));
+  ['shop','quiz','rank','cases','ready','end','podium'].forEach(i=>$('#'+i).classList.add('hide'));
   try{window.close()}catch(e){}
   if(!$('#byeCh')&&PROMO.url)$('#byeBtns').insertAdjacentHTML('beforeend','<span id="byeCh">'+chanHtml()+'</span>');
   $('#start').classList.remove('hide');buildStart();$('#bye').classList.remove('hide');
@@ -2267,7 +2270,7 @@ function openCamp(sel){
   <p class="disc">${tx('cNote')}<br>${tx('cBy')}</p></div></div><div style="margin-top:1rem"><button class="btn" id="closeQuiz">${tx('close')}</button></div>`;
   $('#closeQuiz').onclick=()=>{$('#quiz').classList.add('hide');if(!$('#start').classList.contains('hide'))buildStart()};
   card.querySelectorAll('[data-c]').forEach(g=>g.onclick=()=>openCamp(+g.dataset.c));
-  $('#campGo').onclick=()=>campStart(i);
+  $('#campGo').onclick=()=>{$('#quiz').classList.add('hide');openGo({m:s.m,w:s.w,camp:i,go:()=>campStart(i)})};
 }
 function campStart(i){
   const s=CAMP[i],T=campT(i),D=MODES[s.m].dist,d=[];
@@ -2311,7 +2314,7 @@ function planHome(){
   on('plRun',()=>{planSet(p.left<=3?'t5':p.m==='full'?'t25':p.m==='half'?'t10':'t5');$('#goBtn').scrollIntoView({behavior:'smooth',block:'center'})});
   on('plGym',()=>openGym());on('plRest',()=>openRest());
   on('plCancel',()=>{if(confirm(tx('plCancelQ'))){SV.plan=null;save();buildStart()}});
-  on('plGo',()=>{cfg.m=p.m;if(p.m==='full'&&COURSES[p.c])cfg.c=p.c;applyCfg();buildStart();planRace=true;$('#goBtn').click()});
+  on('plGo',()=>{cfg.m=p.m;if(p.m==='full'&&COURSES[p.c])cfg.c=p.c;applyCfg();buildStart();openGo({plan:1})});
 }
 function openPlan(){
   const card=$('#quizCard');$('#quiz').classList.remove('hide');
@@ -2414,6 +2417,30 @@ function prepHtml(m){
 }
 function prepBind(root){root.querySelectorAll('[data-pshop]').forEach(b=>b.onclick=()=>{const p=prepCalc(cfg.m);shopTab=p.gelMiss?'gel':p.beltMiss?'gear':'shoe';openShop()});root.querySelectorAll('[data-pquiz]').forEach(b=>b.onclick=()=>openVq())}
 function prepMini(m){const p=prepCalc(m);return tx('pMini',p.need,p.beltNeed?' + '+BELT.name:'',tx('pShoeMin',SHOES[p.min].name))+(p.items.length?' · <b style="color:var(--warn)">'+tx('pNeed',p.items.join(', '))+'</b>':' · <b style="color:var(--ok)">✓</b>')}
+/* ---------- 출발 준비: 시작을 누르면 캐릭터·장비·보급품을 한 화면에서 확인하고 출발한다 ---------- */
+const RT={t:'Get ready',who:'Who is running?',gear:'Gear and fuel',hint:'Tap to change',shoe:'Shoes',belt:'Belt',sun:'Sunglasses',cap:'Cap',gel:'Gels',fat:'Fatigue',none:'None',n:n=>n+' carried',rec:x=>'Need: '+x,gels:n=>n+' gels',rest:'Rest advised',ok:'Good',go:'▶ Go!',kit:'What this event needs',say:'All right!'};
+let RD=null;   /* {m 종목, go 출발 함수, plan 신청한 대회, camp 정복 지역, w 날씨} */
+function openGo(o){RD=Object.assign({m:cfg.m,go:()=>begin(null)},o);const e=$('#ready');drawGo();e.classList.remove('hide');e.scrollTop=0}
+function drawGo(){
+  if(!RD||NET.starting)return;
+  const p=prepCalc(RD.m),K=SV.kit||{},fat=Math.round(rpgNow().fat),W=WEATHERS[RD.w||cfg.w],img=id=>window.SHOP3D?SHOP3D.file(id,'.webp'):'';
+  const slot=(k,tab,id,name,warn)=>`<button type="button" class="rs${warn?' wn':''}" data-rs="${tab}"><small>${RT[k]}</small>${id?`<img src="${img(id)}" alt="">`:`<img src="${img({belt:'belt',sun:'s_trail',cap:'c_willow',gel:'normal'}[k])}" alt="" style="filter:grayscale(1) brightness(.5)">`}<b>${name||RT.none}</b>${warn?`<i>${warn}</i>`:''}</button>`;
+  const kit=c=>KITS[K[c]]?[K[c],KITS[K[c]].name]:c==='belt'&&SV.belt?['belt',BELT.name]:['',''];
+  const gel=Object.keys(GELS).filter(id=>SV.gels[id]>0).pop()||'';
+  const ch=k=>{const c=CHINFO[k],on=SV.ch===k;return `<button type="button" class="chc${on?' sel':''}" data-rc="${k}" aria-pressed="${on}"><img src="${c.img()}" alt=""><span class="chn"><b>${CHN[k]}</b>${on?'<em>✓</em>':''}</span></button>`};
+  const nm=RD.camp!=null?tx('c'+RD.camp+'n')+' · '+MODES[RD.m].name:MODES[RD.m].name;
+  $('#readyCard').innerHTML=`<h1>${RT.t}</h1><p class="sub2">${nm} · ${W.name}</p>
+  <p class="lbl">${RT.who}</p><div class="chs">${ch('mj')}${ch('hy')}</div><p class="rcd">${CHINFO[SV.ch].d}</p>
+  <p class="lbl">${RT.gear} <small>${RT.hint}</small></p><div class="rsg">${slot('shoe','shoe',SV.shoe,SHOES[SV.shoe].name,p.shoeMiss?RT.rec(SHOES[p.min].name):'')}${slot('belt','gear',...kit('belt'),p.beltMiss?RT.rec(BELT.name):'')}${slot('gel','gel',p.bag?gel:'',p.bag?RT.n(p.bag):'',p.bag<p.need?RT.rec(RT.gels(p.need)):'')}${slot('sun','sun',...kit('sun'))}${slot('cap','cap',...kit('cap'))}<button type="button" class="rs${fat>=50?' wn':''}" data-rs="rest"><small>${RT.fat}</small><em>${fat>=50?'😫':'😊'}</em><b>${fat} / 100</b><i>${fat>=50?RT.rest:RT.ok}</i></button></div>
+  <details class="fold"${RD.op?' open':''}><summary><b>${RT.kit}</b></summary><div>${prepHtml(RD.m)}</div></details>
+  <div class="rgo"><button type="button" class="btn pri" id="rdGo">${RT.go}</button></div>`;
+  const c=$('#readyCard');
+  c.querySelectorAll('[data-rc]').forEach(b=>b.onclick=()=>{const k=b.dataset.rc;if(SV.ch===k)return;SV.ch=k;save();chVoice(k);buildStart()});
+  c.querySelectorAll('[data-rs]').forEach(b=>b.onclick=()=>{const k=b.dataset.rs;if(k==='rest')openRest();else{shopTab=k;openShop()}});
+  c.querySelector('details').ontoggle=e=>{if(RD)RD.op=e.target.open};prepBind(c);
+  $('#rdGo').onclick=()=>{if(RD.plan)planRace=true;RD.go()};
+}
+function closeGo(){const c=RD&&RD.camp;RD=null;$('#ready').classList.add('hide');return c}
 /* ---------- 시작 / 루프 ---------- */
 const CHN={mj:'Minjae',hy:'Hyungnim'};
 const CHINFO={
@@ -2696,7 +2723,7 @@ function homeHtml(){
 /* 준비 화면을 거치지 않고 지금 고른 종목으로 바로 출발한다 */
 /* 3D 시험판 (game/3d): 같은 계정과 캐릭터로 달린다 */
 function go3d(){location.href='../3d/?from=en'}
-function goNow(){cfg.lock=0;uiTab='real';buildStart();$('#goBtn').click()}
+function goNow(){cfg.lock=0;uiTab='real';buildStart();begin(null)}
 function homeBind(){homeBind0();crewCard()}
 function homeBind0(){
   const e=$('#homeBox');if(!e)return;e.innerHTML=homeHtml();realBind();plqBind();recBind();
@@ -3024,18 +3051,19 @@ function buildStart(){
   optBtns($('#optW'),WEATHERS,'w',o=>`${o.name}<small>${o.desc}</small>`);
   const el=$('#optS');el.innerHTML='';
   SPEEDS.forEach(s=>{const mins=Math.max(1,Math.round(R.goal*DIST/1000/(s*MO.tm)/60*2)/2);const b=document.createElement('button');b.className='btn'+(cfg.s===s?' sel':'');b.innerHTML=`×${s}<small>About ${mins} min</small>`;b.onclick=()=>{cfg.s=s;applyCfg();buildStart()};el.appendChild(b)});
+  drawGo();
 }
 function begin(demo){
   applyCfg();
   if(demo||NET.dead||cfg.r==='me')return launch(demo,null);
   if(NET.starting)return;if(NET.sub){setTimeout(()=>begin(demo),300);return}NET.starting=true;
-  const btn=$('#goBtn'),lab=btn.innerHTML;btn.disabled=true;btn.textContent='Connecting to server…';
+  const btn=RD?$('#rdGo'):$('#goBtn'),lab=btn.innerHTML;btn.disabled=true;btn.textContent='Connecting to server…';
   api('start',{cfg:{v:6,ch:SV.ch,m:cfg.m,c:cfg.c,r:cfg.r,w:cfg.w,fx:cfg.fx?1:0}}).then(j=>{setPlayer(j.player);if(RUNNERS[j.r]&&WEATHERS[j.w]){cfg.r=j.r;cfg.w=j.w;cfg.lock=1}return {run:j.run,bag:j.bag,shoe:j.shoe,kit:j.kit||{},st:j.st||{}}},()=>null)
     .then(srv=>{NET.starting=false;btn.disabled=false;btn.innerHTML=lab;launch(null,srv)});
 }
 function launch(demo,srv){
   applyCfg();S=newState(demo,srv);paused=false;acc=0;floats.length=0;FX.p.length=0;FX.finDone=0;FX.wall=0;FX.shake=0;FX.flash=0;toasts.innerHTML='';
-  $('#start').classList.add('hide');$('#end').classList.add('hide');
+  closeGo();$('#start').classList.add('hide');$('#end').classList.add('hide');
   buildHud();resize();
   if(!demo&&!srv&&SUPA.url&&!NET.dead)toast('offl','Server connection failed','This run will not count for ranking or coins.','warn');
   let n=3;const big=$('#big');big.style.display='flex';big.textContent=n;sfx('cd');
@@ -3071,7 +3099,7 @@ addEventListener('keydown',e=>{
 $('#bGel').onclick=actGel;$('#bW').onclick=()=>actDrink('w');$('#bE').onclick=()=>actDrink('i');$('#bS').onclick=()=>actDrink('s');
 $('#bCk').onclick=()=>doAct('k');$('#bCc').onclick=()=>doAct('c');$('#bUp').onclick=()=>actPace(-5);$('#bDn').onclick=()=>actPace(5);$('#bPause').onclick=togglePause;$('#bFs').onclick=fs;
 $('#bSpd').onclick=()=>{sfx('ui');const i=(SPEEDS.indexOf(cfg.s)+1)%SPEEDS.length;cfg.s=SPEEDS[i];applyCfg()};
-$('#goBtn').onclick=()=>begin(null);$('#demoGood').onclick=()=>begin('good');$('#demoBad').onclick=()=>begin('bad');$('#casesBtn').onclick=openCases;
+$('#goBtn').onclick=()=>openGo();$('#demoGood').onclick=()=>begin('good');$('#demoBad').onclick=()=>begin('bad');$('#casesBtn').onclick=openCases;
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&!paused)togglePause()});
 resize();applyCfg();pfInit();buildStart();buildHud();syncState();loadGhost();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(resize);
